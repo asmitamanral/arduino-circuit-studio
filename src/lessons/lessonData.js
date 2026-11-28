@@ -83,7 +83,7 @@ void loop() {
     recommendedBadges: [
       { id: 'b-gnd', anchorId: 'uno-gnd-top', label: 'GND' },
       { id: 'b-d13', anchorId: 'uno-d13', label: 'PIN 13' },
-      { id: 'b-led', anchorId: 'bb-e-16', label: 'LED' },
+      { id: 'b-led', anchorId: 'bb-e-18', label: 'LED' },
       { id: 'b-res', anchorId: 'bb-d-12', label: 'RESISTOR' }
     ],
     checks: [

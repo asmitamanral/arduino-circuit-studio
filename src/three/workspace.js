@@ -7,7 +7,9 @@ import {
   createResistorComponent,
   createButtonComponent,
   createPotentiometerComponent,
-  createBuzzerComponent
+  createBuzzerComponent,
+  createServoComponent,
+  createUltrasonicComponent
 } from './models/components.js';
 import { createJumperWire } from './models/wire.js';
 
@@ -35,19 +37,18 @@ export class Workspace3D {
     this.raycastTargets = [];
 
     // Interaction State
-    this.currentTool = 'select'; // 'select' | 'wire' | 'move' | 'delete'
+    this.currentTool = 'select';
     this.wireColor = '#e4a966';
     this.pendingWireStart = null;
     this.hoveredAnchor = null;
     this.hoveredWire = null;
     this.selectedWire = null;
-    this.previewWire = null;
 
     // Camera animation state
     this.targetCameraPos = null;
     this.targetControlsTarget = null;
 
-    // Badges to project to screen space
+    // Screen-space badges
     this.projectedBadges = [];
     this.onBadgeUpdate = null;
     this.onHoverInfo = null;
@@ -62,69 +63,74 @@ export class Workspace3D {
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
 
-    // 1. Scene
+    // 1. Scene with Warm Cozy Buttermilk Background
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xf6f1ea); // Warm Editorial Parchment
+    this.scene.background = new THREE.Color(0xfaf6ef); // Warm Eggshell / Buttermilk Cream
 
-    // 2. Camera with tuned FOV for balanced framing
-    this.camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    // Exact isometric angle inspired by Dilum Sanjaya's reel
-    this.camera.position.set(0, 14.5, 17.5);
+    // 2. Isometric Diorama Camera (Low FOV = 23° removes mechanical distortion and creates charming miniature look)
+    this.camera = new THREE.PerspectiveCamera(23, width / height, 0.1, 120);
+    this.camera.position.set(-0.6, 26, 28);
 
-    // 3. Renderer with soft shadows & Tone Mapping
+    // 3. Renderer with High-Quality Soft Shadows & Warm Tone Mapping
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.05;
     this.container.appendChild(this.renderer.domElement);
 
-    // 4. Orbit Controls
+    // 4. Smooth Orbit Controls
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.05;
-    this.controls.target.set(0, 0, 0);
-    this.controls.maxPolarAngle = Math.PI / 2.08;
-    this.controls.minDistance = 5;
-    this.controls.maxDistance = 28;
+    this.controls.target.set(-0.4, 0.4, 0);
+    this.controls.maxPolarAngle = Math.PI / 2.1;
+    this.controls.minDistance = 8;
+    this.controls.maxDistance = 42;
 
-    // 5. Studio Three-Point Lighting with Warm Ambient Fill
-    const ambientLight = new THREE.AmbientLight(0xfff9f2, 0.96);
+    // 5. Warm Golden Sunlight & Cozy Ambient Lighting
+    const ambientLight = new THREE.AmbientLight(0xfff7ed, 1.15); // Warm peach/parchment
     this.scene.add(ambientLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2d7c9, 0.65);
-    hemiLight.position.set(0, 20, 0);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe8dacb, 0.85);
+    hemiLight.position.set(0, 25, 0);
     this.scene.add(hemiLight);
 
-    // Warm Key Light casting soft contact shadow
-    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.4);
-    keyLight.position.set(12, 24, 14);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
-    keyLight.shadow.bias = -0.0003;
-    keyLight.shadow.camera.near = 4;
-    keyLight.shadow.camera.far = 45;
-    keyLight.shadow.camera.left = -16;
-    keyLight.shadow.camera.right = 16;
-    keyLight.shadow.camera.top = 16;
-    keyLight.shadow.camera.bottom = -16;
-    this.scene.add(keyLight);
+    // Key Light: Warm golden sunlight casting soft buttery shadows diagonally toward bottom-right
+    const sunLight = new THREE.DirectionalLight(0xfff3db, 1.4);
+    sunLight.position.set(-14, 28, 14);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.bias = -0.0002;
+    sunLight.shadow.radius = 3.5; // Soft diffused shadow edges
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 50;
+    sunLight.shadow.camera.left = -18;
+    sunLight.shadow.camera.right = 18;
+    sunLight.shadow.camera.top = 18;
+    sunLight.shadow.camera.bottom = -18;
+    this.scene.add(sunLight);
 
-    // Rim / Back light for crisp edges
-    const rimLight = new THREE.DirectionalLight(0xdce9f5, 0.55);
-    rimLight.position.set(-14, 16, -12);
+    // Warm Bounce Fill Light from bottom-left
+    const bounceLight = new THREE.DirectionalLight(0xffeed9, 0.55);
+    bounceLight.position.set(-15, 14, -10);
+    this.scene.add(bounceLight);
+
+    // Subtle sky rim light
+    const rimLight = new THREE.DirectionalLight(0xdcebf5, 0.4);
+    rimLight.position.set(-10, 18, 14);
     this.scene.add(rimLight);
 
-    // 6. Ground Table with Isometric Diamond Grid
+    // 6. Ground Table with Warm Isometric Diamond Grid
     this.createIsometricGround();
 
-    // 7. Setup Uno & Breadboard with Contact Drop Shadows
+    // 7. Setup Uno & Breadboard with Soft Contact Shadows
     this.setupHardware();
 
-    // 8. Hover Highlight Ring Indicator
+    // 8. Glowing Hover Ring Indicator
     this.createHoverIndicator();
 
     // 9. Event Listeners
@@ -135,46 +141,43 @@ export class Workspace3D {
     requestAnimationFrame(this.animate);
   }
 
-  /**
-   * Creates the signature isometric diamond grid background matching the Reel
-   */
   createIsometricGround() {
-    // Generate isometric diamond grid pattern on canvas
     const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
+    canvas.width = 512;
+    canvas.height = 512;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#f6f1ea';
-    ctx.fillRect(0, 0, 256, 256);
+    // Warm Ivory Buttermilk Paper
+    ctx.fillStyle = '#faf6ef';
+    ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle 45-degree diamond grid lines
-    ctx.strokeStyle = '#dfd6c7';
-    ctx.lineWidth = 1.2;
+    // Warm crisp 45-degree isometric diamond grid lines (Dilum Sanjaya aesthetic)
+    ctx.strokeStyle = '#dfd2c0';
+    ctx.lineWidth = 2.2;
 
-    for (let x = -256; x <= 512; x += 32) {
+    for (let x = -512; x <= 1024; x += 64) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
-      ctx.lineTo(x + 256, 256);
+      ctx.lineTo(x + 512, 512);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(x, 256);
-      ctx.lineTo(x + 256, 0);
+      ctx.moveTo(x, 512);
+      ctx.lineTo(x + 512, 0);
       ctx.stroke();
     }
 
     const gridTexture = new THREE.CanvasTexture(canvas);
     gridTexture.wrapS = THREE.RepeatWrapping;
     gridTexture.wrapT = THREE.RepeatWrapping;
-    gridTexture.repeat.set(24, 24);
+    gridTexture.repeat.set(14, 14);
     gridTexture.anisotropy = 8;
 
-    const groundGeo = new THREE.PlaneGeometry(64, 64);
+    const groundGeo = new THREE.PlaneGeometry(80, 80);
     const groundMat = new THREE.MeshStandardMaterial({
       map: gridTexture,
-      roughness: 0.9,
-      metalness: 0.02
+      roughness: 0.92,
+      metalness: 0.0
     });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -183,9 +186,6 @@ export class Workspace3D {
     this.scene.add(ground);
   }
 
-  /**
-   * Contact shadow generator underneath boards
-   */
   createContactShadow(width, depth, x, z) {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
@@ -193,15 +193,15 @@ export class Workspace3D {
     const ctx = canvas.getContext('2d');
 
     const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 120);
-    grad.addColorStop(0, 'rgba(38, 32, 28, 0.42)');
-    grad.addColorStop(0.5, 'rgba(45, 38, 34, 0.18)');
-    grad.addColorStop(1, 'rgba(45, 38, 34, 0)');
+    grad.addColorStop(0, 'rgba(46, 36, 28, 0.38)');
+    grad.addColorStop(0.5, 'rgba(56, 44, 34, 0.14)');
+    grad.addColorStop(1, 'rgba(56, 44, 34, 0)');
 
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
 
     const shadowTex = new THREE.CanvasTexture(canvas);
-    const shadowGeo = new THREE.PlaneGeometry(width * 1.25, depth * 1.25);
+    const shadowGeo = new THREE.PlaneGeometry(width * 1.35, depth * 1.35);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
@@ -215,13 +215,12 @@ export class Workspace3D {
   }
 
   setupHardware() {
-    // 1. Arduino Uno on left with contact shadow
+    // 1. Arduino Uno on left with soft warm shadow & cozy rotation
     this.uno = createArduinoUno();
-    this.uno.group.position.set(-4.4, 0, 0);
-    // Subtle jaunty tilt for that handcrafted editorial look
-    this.uno.group.rotation.y = 0.04;
+    this.uno.group.position.set(-4.0, 0, 0);
+    this.uno.group.rotation.y = 0.32; // Charming editorial angle matching Dilum Sanjaya Image 1
     this.scene.add(this.uno.group);
-    this.createContactShadow(7.2, 5.6, -4.4, 0);
+    this.createContactShadow(7.8, 6.2, -4.0, 0);
 
     this.uno.anchors.forEach(a => {
       const worldPos = a.position.clone().applyEuler(this.uno.group.rotation).add(this.uno.group.position);
@@ -230,14 +229,15 @@ export class Workspace3D {
       this.raycastTargets.push(a.mesh);
     });
 
-    // 2. Breadboard on right with contact shadow
+    // 2. Breadboard on right with soft warm shadow
     this.breadboard = createBreadboard();
-    this.breadboard.group.position.set(3.6, 0, 0);
+    this.breadboard.group.position.set(4.2, 0, 0);
+    this.breadboard.group.rotation.y = 0.05;
     this.scene.add(this.breadboard.group);
-    this.createContactShadow(9.2, 6.0, 3.6, 0);
+    this.createContactShadow(9.6, 6.4, 4.2, 0);
 
     this.breadboard.anchors.forEach(a => {
-      const worldPos = a.position.clone().add(this.breadboard.group.position);
+      const worldPos = a.position.clone().applyEuler(this.breadboard.group.rotation).add(this.breadboard.group.position);
       const entry = { ...a, worldPos, source: 'breadboard' };
       this.anchorLookup.set(a.id, entry);
       this.raycastTargets.push(a.mesh);
@@ -245,16 +245,16 @@ export class Workspace3D {
   }
 
   createHoverIndicator() {
-    const ringGeo = new THREE.RingGeometry(0.12, 0.18, 24);
+    const ringGeo = new THREE.RingGeometry(0.12, 0.19, 24);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x00e5c8, // Glowing Cyan
+      color: 0x2dd4bf, // Friendly Mint / Cyan
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0
     });
     this.hoverRing = new THREE.Mesh(ringGeo, ringMat);
-    this.hoverRing.position.y = 0.1;
+    this.hoverRing.position.y = 0.08;
     this.scene.add(this.hoverRing);
   }
 
@@ -327,6 +327,14 @@ export class Workspace3D {
       compObj = createBuzzerComponent(config);
       const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
       if (a1) compObj.group.position.set(a1.worldPos.x + 0.25, 0, a1.worldPos.z);
+    } else if (type === 'servo') {
+      compObj = createServoComponent(config);
+      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
+      if (a1) compObj.group.position.set(a1.worldPos.x + 0.3, 0, a1.worldPos.z);
+    } else if (type === 'ultrasonic') {
+      compObj = createUltrasonicComponent(config);
+      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
+      if (a1) compObj.group.position.set(a1.worldPos.x + 0.4, 0, a1.worldPos.z);
     }
 
     if (compObj) {
@@ -357,18 +365,18 @@ export class Workspace3D {
 
   setCameraPreset(presetName) {
     if (presetName === 'topdown') {
-      this.targetCameraPos = new THREE.Vector3(0, 21, 0.1);
+      this.targetCameraPos = new THREE.Vector3(0, 24, 0.1);
       this.targetControlsTarget = new THREE.Vector3(0, 0, 0);
     } else if (presetName === 'uno') {
-      this.targetCameraPos = new THREE.Vector3(-4.4, 7.5, 7.5);
-      this.targetControlsTarget = new THREE.Vector3(-4.4, 0.5, 0);
+      this.targetCameraPos = new THREE.Vector3(-4.5, 9.5, 10.5);
+      this.targetControlsTarget = new THREE.Vector3(-4.5, 0.5, 0);
     } else if (presetName === 'breadboard') {
-      this.targetCameraPos = new THREE.Vector3(3.6, 7.5, 7.5);
-      this.targetControlsTarget = new THREE.Vector3(3.6, 0.5, 0);
+      this.targetCameraPos = new THREE.Vector3(3.8, 9.5, 10.5);
+      this.targetControlsTarget = new THREE.Vector3(3.8, 0.5, 0);
     } else {
-      // Default isometric hero view
-      this.targetCameraPos = new THREE.Vector3(0, 14.5, 17.5);
-      this.targetControlsTarget = new THREE.Vector3(0, 0, 0);
+      // Default cozy isometric diorama matching Dilum Sanjaya perspective
+      this.targetCameraPos = new THREE.Vector3(-0.6, 26, 28);
+      this.targetControlsTarget = new THREE.Vector3(-0.4, 0.4, 0);
     }
   }
 
@@ -417,7 +425,6 @@ export class Workspace3D {
           this.hoveredAnchor = hit;
           dom.style.cursor = 'crosshair';
 
-          // Position glowing hover ring
           this.hoverRing.position.set(hit.position.x, hit.position.y + 0.02, hit.position.z);
           this.hoverRing.material.opacity = 0.9;
 
@@ -510,7 +517,6 @@ export class Workspace3D {
     requestAnimationFrame(this.animate);
     const delta = this.clock.getDelta();
 
-    // Smooth camera transition if preset active
     if (this.targetCameraPos) {
       this.camera.position.lerp(this.targetCameraPos, 0.08);
       this.controls.target.lerp(this.targetControlsTarget, 0.08);
@@ -522,14 +528,13 @@ export class Workspace3D {
 
     this.controls.update();
 
-    // Update animated electrical current pulses on wires
     for (const [id, wire] of this.wires) {
       if (wire.updateAnimation) {
         wire.updateAnimation(delta);
       }
     }
 
-    // Screen-space badge projection with collision mitigation
+    // Screen-space badge projection with collision avoidance
     if (this.projectedBadges.length > 0 && this.onBadgeUpdate) {
       const containerRect = this.container.getBoundingClientRect();
       const screenBadges = [];
@@ -542,7 +547,7 @@ export class Workspace3D {
         }
 
         if (worldPos) {
-          const elevatedPos = worldPos.clone().add(new THREE.Vector3(0, 1.25, 0));
+          const elevatedPos = worldPos.clone().add(new THREE.Vector3(0, 1.35, 0));
           const proj = elevatedPos.project(this.camera);
 
           if (proj.z < 1) {
@@ -559,7 +564,6 @@ export class Workspace3D {
         }
       });
 
-      // Avoid badge overlaps by staggering close badges
       for (let i = 0; i < screenBadges.length; i++) {
         for (let j = i + 1; j < screenBadges.length; j++) {
           const b1 = screenBadges[i];
@@ -567,8 +571,8 @@ export class Workspace3D {
           const dx = b1.x - b2.x;
           const dy = b1.y - b2.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 42) {
-            b2.y -= (42 - dist) * 0.8;
+          if (dist < 44) {
+            b2.y -= (44 - dist) * 0.85;
           }
         }
       }

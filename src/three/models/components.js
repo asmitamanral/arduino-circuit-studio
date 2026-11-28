@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addInkOutline } from '../utils/edges.js';
 
 /**
  * Enhanced 3D Components with Physical Materials & Interactive States
@@ -60,6 +61,7 @@ export function createLedComponent(config = {}) {
   const rimGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.06, 32);
   const rimMesh = new THREE.Mesh(rimGeo, ledMat);
   rimMesh.position.y = -0.18;
+  addInkOutline(rimMesh, 25, 0x1a1a1a, 0.85);
   lensGroup.add(rimMesh);
 
   // 2. Internal Leadframe: Anvil & Post
@@ -157,6 +159,7 @@ export function createResistorComponent(config = {}) {
   const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
   bodyMesh.position.y = 0.55;
   bodyMesh.castShadow = true;
+  addInkOutline(bodyMesh, 20, 0x1f1912, 0.88);
   group.add(bodyMesh);
 
   const endCapGeo = new THREE.SphereGeometry(bodyRadius * 1.06, 24, 16);

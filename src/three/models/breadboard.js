@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addInkOutline } from '../utils/edges.js';
 
 /**
  * Ultra-Realistic Procedural 3D Model for Half-Size Solderless Breadboard
@@ -53,125 +54,140 @@ export function createBreadboard() {
   const extrudeSettings = {
     depth: boardHeight,
     bevelEnabled: true,
-    bevelThickness: 0.05,
-    bevelSize: 0.05,
+    bevelThickness: 0.04,
+    bevelSize: 0.04,
     bevelSegments: 4
   };
 
   const baseGeo = new THREE.ExtrudeGeometry(baseShape, extrudeSettings);
   baseGeo.rotateX(Math.PI / 2); // Lay flat on XZ plane
 
-  // Canvas Silkscreen for Breadboard (High-res 2048x1024)
+  // Porcelain bone-cream material for body
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0xf8f5ee,
+    roughness: 0.75,
+    metalness: 0.03
+  });
+
+  const baseMesh = new THREE.Mesh(baseGeo, bodyMat);
+  baseMesh.castShadow = true;
+  baseMesh.receiveShadow = true;
+  addInkOutline(baseMesh, 20, 0x1b232a, 0.88);
+  group.add(baseMesh);
+
+  // Canvas Silkscreen for Breadboard Top Face (High-res 2048x1024)
   const canvas = document.createElement('canvas');
   canvas.width = 2048;
   canvas.height = 1024;
   const ctx = canvas.getContext('2d');
 
   // Ivory/Bone ABS plastic background
-  ctx.fillStyle = '#f8f7f2';
+  ctx.fillStyle = '#faf7f2';
   ctx.fillRect(0, 0, 2048, 1024);
 
   // Red (+) and Blue (-) power rail silkscreen lines
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 12;
 
   // Top rails
-  ctx.strokeStyle = '#2563eb'; // Blue (-)
+  ctx.strokeStyle = '#2b6cb0'; // Blue (-)
   ctx.beginPath();
-  ctx.moveTo(140, 100);
-  ctx.lineTo(1908, 100);
+  ctx.moveTo(140, 95);
+  ctx.lineTo(1908, 95);
   ctx.stroke();
 
-  ctx.strokeStyle = '#dc2626'; // Red (+)
+  ctx.strokeStyle = '#e53e3e'; // Red (+)
   ctx.beginPath();
-  ctx.moveTo(140, 170);
-  ctx.lineTo(1908, 170);
+  ctx.moveTo(140, 165);
+  ctx.lineTo(1908, 165);
   ctx.stroke();
 
   // Bottom rails
-  ctx.strokeStyle = '#dc2626'; // Red (+)
+  ctx.strokeStyle = '#e53e3e'; // Red (+)
   ctx.beginPath();
-  ctx.moveTo(140, 854);
-  ctx.lineTo(1908, 854);
+  ctx.moveTo(140, 858);
+  ctx.lineTo(1908, 858);
   ctx.stroke();
 
-  ctx.strokeStyle = '#2563eb'; // Blue (-)
+  ctx.strokeStyle = '#2b6cb0'; // Blue (-)
   ctx.beginPath();
-  ctx.moveTo(140, 924);
-  ctx.lineTo(1908, 924);
+  ctx.moveTo(140, 928);
+  ctx.lineTo(1908, 928);
   ctx.stroke();
 
   // Polarity symbols (+ and −)
-  ctx.font = 'bold 44px sans-serif';
-  ctx.fillStyle = '#dc2626';
-  ctx.fillText('+', 80, 185);
-  ctx.fillText('+', 1940, 185);
-  ctx.fillText('+', 80, 870);
-  ctx.fillText('+', 1940, 870);
+  ctx.font = 'bold 52px sans-serif';
+  ctx.fillStyle = '#e53e3e';
+  ctx.fillText('+', 70, 182);
+  ctx.fillText('+', 1945, 182);
+  ctx.fillText('+', 70, 876);
+  ctx.fillText('+', 1945, 876);
 
-  ctx.fillStyle = '#2563eb';
-  ctx.fillText('−', 80, 114);
-  ctx.fillText('−', 1940, 114);
-  ctx.fillText('−', 80, 938);
-  ctx.fillText('−', 1940, 938);
+  ctx.fillStyle = '#2b6cb0';
+  ctx.fillText('−', 70, 112);
+  ctx.fillText('−', 1945, 112);
+  ctx.fillText('−', 70, 944);
+  ctx.fillText('−', 1945, 944);
 
   // Column numbers (1, 5, 10, 15, 20, 25, 30)
-  ctx.fillStyle = '#6b7280';
-  ctx.font = 'bold 30px monospace';
+  ctx.fillStyle = '#4a5568';
+  ctx.font = 'bold 34px monospace';
   const xStart = 200;
   const xStep = (1848 - xStart) / 29;
   for (let c = 1; c <= 30; c++) {
     if (c === 1 || c % 5 === 0) {
       const cx = xStart + (c - 1) * xStep;
-      ctx.fillText(String(c), cx - 14, 250);
-      ctx.fillText(String(c), cx - 14, 790);
+      ctx.fillText(String(c), cx - 16, 245);
+      ctx.fillText(String(c), cx - 16, 800);
     }
   }
 
   // Row letters (a-e, f-j)
-  ctx.font = 'bold 28px monospace';
+  ctx.font = 'bold 32px monospace';
   const lettersUpper = ['a', 'b', 'c', 'd', 'e'];
   const lettersLower = ['f', 'g', 'h', 'i', 'j'];
   lettersUpper.forEach((l, idx) => {
-    ctx.fillText(l, 140, 310 + idx * 44);
-    ctx.fillText(l, 1880, 310 + idx * 44);
+    ctx.fillText(l, 130, 310 + idx * 44);
+    ctx.fillText(l, 1890, 310 + idx * 44);
   });
   lettersLower.forEach((l, idx) => {
-    ctx.fillText(l, 140, 550 + idx * 44);
-    ctx.fillText(l, 1880, 550 + idx * 44);
+    ctx.fillText(l, 130, 560 + idx * 44);
+    ctx.fillText(l, 1890, 560 + idx * 44);
   });
 
   const bbTexture = new THREE.CanvasTexture(canvas);
   bbTexture.anisotropy = 8;
 
-  const bbMat = new THREE.MeshStandardMaterial({
+  // Dedicated razor-sharp top surface plate
+  const topPlateGeo = new THREE.PlaneGeometry(totalLength - 0.22, totalWidth - 0.22);
+  topPlateGeo.rotateX(-Math.PI / 2);
+  const topPlateMat = new THREE.MeshStandardMaterial({
     map: bbTexture,
-    roughness: 0.45,
-    metalness: 0.05,
-    color: 0xffffff
+    roughness: 0.72,
+    metalness: 0.02
   });
-
-  const baseMesh = new THREE.Mesh(baseGeo, bbMat);
-  baseMesh.castShadow = true;
-  baseMesh.receiveShadow = true;
-  group.add(baseMesh);
+  const topPlateMesh = new THREE.Mesh(topPlateGeo, topPlateMat);
+  topPlateMesh.position.y = 0.02;
+  topPlateMesh.receiveShadow = true;
+  group.add(topPlateMesh);
 
   // 2. Center Divider Groove (DIP trench)
-  const grooveGeo = new THREE.BoxGeometry(totalLength - 0.5, 0.22, 0.38);
-  const grooveMat = new THREE.MeshStandardMaterial({ color: 0xd6d3c7, roughness: 0.8 });
+  const grooveGeo = new THREE.BoxGeometry(totalLength - 0.45, 0.08, 0.36);
+  const grooveMat = new THREE.MeshStandardMaterial({ color: 0x3d3934, roughness: 0.9 });
   const groove = new THREE.Mesh(grooveGeo, grooveMat);
-  groove.position.set(0, 0.06, 0);
+  groove.position.set(0, 0.025, 0);
+  addInkOutline(groove, 30, 0x1b232a, 0.9);
   group.add(groove);
 
   // 3. Grid of Holes with Metallic Leaf Spring Contacts inside!
-  const holeRimGeo = new THREE.BoxGeometry(0.125, 0.02, 0.125);
-  const holeRimMat = new THREE.MeshBasicMaterial({ color: 0x222625 });
+  const holeRimGeo = new THREE.BoxGeometry(0.125, 0.03, 0.125);
+  const holeRimMat = new THREE.MeshBasicMaterial({ color: 0x1f2428 });
 
-  // Shiny nickel/brass spring contact clip inside each hole
-  const contactGeo = new THREE.BoxGeometry(0.065, 0.04, 0.065);
+  // Shiny brass spring contact clip inside each hole
+  const contactGeo = new THREE.BoxGeometry(0.065, 0.035, 0.065);
   const contactMat = new THREE.MeshStandardMaterial({
-    color: 0xc8b273, // Brass/nickel leaf spring
-    metalness: 0.85,
-    roughness: 0.2
+    color: 0xd4af37, // Brass leaf spring
+    metalness: 0.88,
+    roughness: 0.18
   });
 
   const hitGeo = new THREE.BoxGeometry(0.2, 0.3, 0.2);
@@ -201,27 +217,27 @@ export function createBreadboard() {
   const botMinusZ = 2.15;
 
   function registerHole(id, label, x, z, metadata) {
-    const pos = new THREE.Vector3(x, 0.02, z);
+    const pos = new THREE.Vector3(x, 0.026, z);
 
     // Dark square socket rim
     const rim = new THREE.Mesh(holeRimGeo, holeRimMat);
     rim.position.copy(pos);
     group.add(rim);
 
-    // Inner spring contact
+    // Inner brass spring contact
     const contact = new THREE.Mesh(contactGeo, contactMat);
-    contact.position.set(x, 0.015, z);
+    contact.position.set(x, 0.024, z);
     group.add(contact);
 
     // Hit collider box
     const hitBox = new THREE.Mesh(hitGeo, hitMat);
-    hitBox.position.set(x, 0.06, z);
+    hitBox.position.set(x, 0.08, z);
 
     const anchor = {
       id,
       label,
       type: 'breadboard',
-      position: pos.clone().setY(0.06),
+      position: pos.clone().setY(0.065),
       mesh: hitBox,
       ...metadata
     };

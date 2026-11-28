@@ -68,7 +68,7 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-// 2. Render Lesson Carousel
+// 2. Render Lesson Carousel matching Dilum Sanjaya Image 2
 function renderCarousel() {
   lessonsTrack.innerHTML = '';
   LESSONS.forEach((lesson, index) => {
@@ -86,7 +86,7 @@ function renderCarousel() {
     card.innerHTML = `
       <span class="card-icon">${icon}</span>
       <div class="card-info">
-        <span class="card-title">${lesson.codeNumber}. ${lesson.title} ›</span>
+        <span class="card-title">${lesson.id}. ${lesson.title.toUpperCase()} ›</span>
         <span class="card-subtitle">${lesson.category}</span>
       </div>
     `;
@@ -150,48 +150,59 @@ function selectLesson(index) {
     workspace.setBadges(lesson.recommendedBadges);
   }
 
+  if (lesson.id === 1) {
+    showHoverCard('ATMEGA328P', 'The 8-bit microcontroller that runs your code, controls the I/O pins, and executes instructions at 16 MHz.');
+  } else if (lesson.id === 2) {
+    showHoverCard('LED & 220Ω RESISTOR', 'Current flows from Pin 13 through the current-limiting resistor and forward-biased diode to Ground.');
+  } else if (lesson.id === 3) {
+    showHoverCard('MOMENTARY PUSHBUTTON', 'Pulls input Pin 2 LOW when pressed; internal pull-up resistor keeps pin HIGH when unpressed.');
+  } else {
+    showHoverCard(lesson.title.toUpperCase(), lesson.description);
+  }
+
   updateCircuitChecks();
 }
 
-// 4. Render Right-Sidebar Tab Contents
+// 4. Render Right-Sidebar Tab Contents (matching Image 2)
 function renderTabContent() {
   const lesson = LESSONS[currentLessonIndex];
 
   if (activeTab === 'overview') {
     featuresList.innerHTML = `
-      <div class="feature-item">
-        <span class="feature-icon">⚡</span>
-        <span>Digital output with <code>digitalWrite()</code></span>
+      <div class="feature-item-pill">
+        <span class="pill-icon-box">⚡</span>
+        <span class="pill-text">Digital output with <code>digitalWrite()</code></span>
       </div>
-      <div class="feature-item">
-        <span class="feature-icon">〰️</span>
-        <span>${lesson.category === 'Digital output' ? '220Ω resistor limits current to protect LED' : 'Interactive electrical feedback'}</span>
+      <div class="feature-item-pill">
+        <span class="pill-icon-box">〰️</span>
+        <span class="pill-text">${lesson.category === 'Digital output' ? 'Click the resistor to try other values' : 'Interactive circuit resistance tracking'}</span>
       </div>
-      <div class="feature-item">
-        <span class="feature-icon">⏱️</span>
-        <span>Real-time C++ sketch execution and electric current flow</span>
+      <div class="feature-item-pill">
+        <span class="pill-icon-box">⏱️</span>
+        <span class="pill-text">${lesson.category === 'Digital output' ? 'Click the LED to change its colour and timing' : 'Real-time C++ sketch execution and electric current flow'}</span>
       </div>
     `;
   } else if (activeTab === 'pinout') {
     featuresList.innerHTML = `
-      <div class="feature-item">
-        <span class="feature-icon">📌</span>
-        <span>${lesson.pinoutNotes}</span>
+      <div class="feature-item-pill">
+        <span class="pill-icon-box">📌</span>
+        <span class="pill-text">${lesson.pinoutNotes}</span>
       </div>
     `;
   } else if (activeTab === 'example') {
     featuresList.innerHTML = `
-      <div class="feature-item">
-        <span class="feature-icon">💡</span>
-        <span>${lesson.overview}</span>
+      <div class="feature-item-pill">
+        <span class="pill-icon-box">💡</span>
+        <span class="pill-text">${lesson.overview}</span>
       </div>
     `;
   } else if (activeTab === 'specifications') {
     let specsHtml = '';
     lesson.specifications.forEach(s => {
       specsHtml += `
-        <div class="feature-item">
-          <b>${s.key}:</b> &nbsp; <span>${s.val}</span>
+        <div class="feature-item-pill">
+          <span class="pill-icon-box">📋</span>
+          <span class="pill-text"><b>${s.key}:</b> &nbsp; ${s.val}</span>
         </div>
       `;
     });
@@ -518,12 +529,11 @@ soundToggleBtn.addEventListener('click', () => {
   soundToggleBtn.title = soundEnabled ? 'Mute Sounds' : 'Unmute Sounds';
 });
 
-// 12. Left Sidebar Tool Buttons
-document.querySelectorAll('.tool-button[data-tool]').forEach(btn => {
+// 12. Floating Tool Dock Buttons
+document.querySelectorAll('.tool-pill-btn[data-tool]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tool-button[data-tool]').forEach(b => {
+    document.querySelectorAll('.tool-pill-btn[data-tool]').forEach(b => {
       b.classList.remove('active');
-      b.classList.remove('multimeter-active');
     });
     btn.classList.add('active');
     activeTool = btn.dataset.tool;
@@ -531,7 +541,6 @@ document.querySelectorAll('.tool-button[data-tool]').forEach(btn => {
     if (soundEnabled) soundManager.playClick();
 
     if (activeTool === 'multimeter') {
-      btn.classList.add('multimeter-active');
       dmmStatusBox.style.display = 'flex';
       dmmReadout.textContent = 'Touch any point A, then point B';
       showHoverCard('MULTIMETER PROBE ACTIVE', 'Click any two pins or holes to test voltage or continuity.');
@@ -547,10 +556,29 @@ document.querySelectorAll('.tool-button[data-tool]').forEach(btn => {
   });
 });
 
+// Component Tray Drawer Toggle
+const floatingComponentTray = document.getElementById('floatingComponentTray');
+const trayToggleBtn = document.getElementById('trayToggleBtn');
+const trayCloseBtn = document.getElementById('trayCloseBtn');
+
+if (trayToggleBtn) {
+  trayToggleBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    const isVisible = floatingComponentTray.style.display === 'block';
+    floatingComponentTray.style.display = isVisible ? 'none' : 'block';
+  });
+}
+if (trayCloseBtn) {
+  trayCloseBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    floatingComponentTray.style.display = 'none';
+  });
+}
+
 // Color picker dots
-document.querySelectorAll('.wire-color-dot').forEach(dot => {
+document.querySelectorAll('.wire-dot').forEach(dot => {
   dot.addEventListener('click', () => {
-    document.querySelectorAll('.wire-color-dot').forEach(d => d.classList.remove('active'));
+    document.querySelectorAll('.wire-dot').forEach(d => d.classList.remove('active'));
     dot.classList.add('active');
     activeColor = dot.dataset.color;
     workspace.wireColor = activeColor;
@@ -619,6 +647,37 @@ document.getElementById('carouselRight').addEventListener('click', () => {
   lessonsTrack.scrollBy({ left: 220, behavior: 'smooth' });
 });
 
+// Bottom Dock Navigation Buttons
+const dockHomeBtn = document.getElementById('dockHomeBtn');
+const dockLessonsBtn = document.getElementById('dockLessonsBtn');
+const dockPartBtn = document.getElementById('dockPartBtn');
+const dockRunBtn = document.getElementById('dockRunBtn');
+
+if (dockHomeBtn) {
+  dockHomeBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    workspace.setCameraPreset('isometric');
+  });
+}
+if (dockLessonsBtn) {
+  dockLessonsBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    document.querySelector('.lessons-track')?.scrollIntoView({ behavior: 'smooth' });
+  });
+}
+if (dockPartBtn) {
+  dockPartBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    const isVisible = floatingComponentTray.style.display === 'block';
+    floatingComponentTray.style.display = isVisible ? 'none' : 'block';
+  });
+}
+if (dockRunBtn) {
+  dockRunBtn.addEventListener('click', () => {
+    runSimulationBtn.click();
+  });
+}
+
 // Component Tray placement buttons
 document.querySelectorAll('.component-card-btn[data-part]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -643,11 +702,16 @@ document.querySelectorAll('.component-card-btn[data-part]').forEach(btn => {
       });
       updateCircuitChecks();
       showHoverCard(`${partType.toUpperCase()} PLACED`, `Added ${partType} to the breadboard.`);
+      floatingComponentTray.style.display = 'none';
     } else {
       showHoverCard(`${partType.toUpperCase()}`, `${partType} is already placed on the breadboard.`);
     }
   });
 });
+
+// Expose for inspection and debugging
+window.__workspace = workspace;
+window.__netlist = netlist;
 
 // Initial boot
 renderCarousel();

@@ -1,44 +1,37 @@
 import * as THREE from 'three';
+import { addInkOutline } from '../utils/edges.js';
 
 /**
- * Ultra-Detailed Procedural 3D Model for Arduino Uno R3
- * Authentic PCB outline with corner cutouts, gold mounting holes, ATmega328P DIP-28,
- * ATmega16U2, ICSP headers, USB-B port, DC barrel jack, crystal, voltage regulator,
- * realistic capacitors, built-in LEDs (L, ON, TX, RX), and pin sockets.
+ * Ultra-Detailed 3D Model for Arduino Uno R3 with Technical Ink Outlines
+ * Matching the signature isometric illustration aesthetic.
  */
 export function createArduinoUno() {
   const group = new THREE.Group();
   group.name = 'ArduinoUno';
 
-  const anchors = []; // List of interactive pin targets
+  const anchors = [];
 
   const pcbWidth = 6.86;
   const pcbDepth = 5.34;
   const pcbThick = 0.16;
 
-  // 1. Authentic Uno PCB Shape with realistic stepped edge notches & rounded corners
+  // 1. Authentic Uno PCB Shape with edge notches & rounded corners
   const pcbShape = new THREE.Shape();
   const w2 = pcbWidth / 2;
   const d2 = pcbDepth / 2;
 
-  // Start at top-left corner
   pcbShape.moveTo(-w2 + 0.3, -d2);
-  // Top edge towards top-right
   pcbShape.lineTo(w2 - 0.25, -d2);
   pcbShape.quadraticCurveTo(w2, -d2, w2, -d2 + 0.25);
-  // Right edge
   pcbShape.lineTo(w2, d2 - 0.25);
   pcbShape.quadraticCurveTo(w2, d2, w2 - 0.25, d2);
-  // Bottom edge towards bottom-left with power jack cutout notch
   pcbShape.lineTo(-w2 + 1.2, d2);
   pcbShape.lineTo(-w2 + 1.2, d2 - 0.15);
   pcbShape.lineTo(-w2 + 0.25, d2 - 0.15);
   pcbShape.quadraticCurveTo(-w2, d2 - 0.15, -w2, d2 - 0.4);
-  // Left edge with USB notch
   pcbShape.lineTo(-w2, -d2 + 0.3);
   pcbShape.quadraticCurveTo(-w2, -d2, -w2 + 0.3, -d2);
 
-  // 4 Standard Mounting Holes (Gold annular ring pads)
   const holeOffsets = [
     { x: -w2 + 1.4, z: -d2 + 0.25 },
     { x: w2 - 0.6, z: -d2 + 0.7 },
@@ -56,13 +49,13 @@ export function createArduinoUno() {
     steps: 1,
     depth: pcbThick,
     bevelEnabled: true,
-    bevelThickness: 0.025,
-    bevelSize: 0.025,
+    bevelThickness: 0.03,
+    bevelSize: 0.03,
     bevelSegments: 3
   };
 
   const pcbGeo = new THREE.ExtrudeGeometry(pcbShape, extrudeSettings);
-  pcbGeo.rotateX(Math.PI / 2); // Lay flat on XZ plane
+  pcbGeo.rotateX(Math.PI / 2);
 
   // High-Resolution 2048x2048 Canvas Silkscreen
   const canvas = document.createElement('canvas');
@@ -70,14 +63,14 @@ export function createArduinoUno() {
   canvas.height = 2048;
   const ctx = canvas.getContext('2d');
 
-  // Background Solder Mask: Deep Teal Arduino Navy Blue
-  ctx.fillStyle = '#00878f';
+  // Rich Italian Arduino Slate-Cobalt / Navy Solder Mask (Dilum Sanjaya aesthetic)
+  ctx.fillStyle = '#24456c';
   ctx.fillRect(0, 0, 2048, 2048);
 
-  // Subtle copper track mesh & ground plane fill
-  ctx.strokeStyle = '#00757d';
-  ctx.lineWidth = 4;
-  for (let i = 120; i < 1920; i += 50) {
+  // Subtle copper trace grid
+  ctx.strokeStyle = '#1d3a58';
+  ctx.lineWidth = 5;
+  for (let i = 120; i < 1920; i += 60) {
     ctx.beginPath();
     ctx.moveTo(i, 80);
     ctx.lineTo(i + 160, 1960);
@@ -86,7 +79,7 @@ export function createArduinoUno() {
 
   // Gold annular pads for mounting holes
   ctx.fillStyle = '#d4af37';
-  ctx.strokeStyle = '#aa8a26';
+  ctx.strokeStyle = '#997a20';
   ctx.lineWidth = 10;
   const mapCoord = (x, z) => ({
     cx: ((x + w2) / pcbWidth) * 2048,
@@ -99,41 +92,39 @@ export function createArduinoUno() {
     ctx.arc(pt.cx, pt.cy, 58, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Inner hole
-    ctx.fillStyle = '#00878f';
+    ctx.fillStyle = '#24456c';
     ctx.beginPath();
     ctx.arc(pt.cx, pt.cy, 42, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#d4af37';
   });
 
-  // Silkscreen Graphics (Crisp White)
+  // Silkscreen Graphics (High-Contrast Crisp White & Cream)
   ctx.fillStyle = '#ffffff';
 
   // Arduino Infinity Logo
-  ctx.lineWidth = 14;
+  ctx.lineWidth = 16;
   ctx.strokeStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(1040, 940, 56, 0, Math.PI * 2);
-  ctx.arc(1140, 940, 56, 0, Math.PI * 2);
+  ctx.arc(1030, 940, 60, 0, Math.PI * 2);
+  ctx.arc(1150, 940, 60, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.font = 'bold 36px sans-serif';
-  ctx.fillText('-', 1028, 952);
-  ctx.fillText('+', 1128, 952);
+  ctx.font = 'bold 40px sans-serif';
+  ctx.fillText('-', 1016, 954);
+  ctx.fillText('+', 1136, 954);
 
-  // Brand Name & Model
-  ctx.font = 'bold 64px sans-serif';
-  ctx.fillText('ARDUINO', 1230, 955);
-  ctx.font = 'bold 54px monospace';
-  ctx.fillText('UNO', 1230, 1020);
-  ctx.font = '28px monospace';
-  ctx.fillText('MADE IN ITALY', 1230, 1065);
-  ctx.fillText('DIGITAL (PWM ~)', 860, 260);
-  ctx.fillText('POWER', 560, 1780);
-  ctx.fillText('ANALOG IN', 1260, 1780);
-
-  // Pin Headers silkscreen text
+  ctx.font = 'bold 72px sans-serif';
+  ctx.fillText('ARDUINO', 1240, 955);
+  ctx.font = 'bold 58px monospace';
+  ctx.fillText('UNO', 1240, 1025);
   ctx.font = 'bold 30px monospace';
+  ctx.fillText('MADE IN ITALY', 1240, 1075);
+  ctx.fillText('DIGITAL (PWM ~)', 840, 260);
+  ctx.fillText('POWER', 540, 1780);
+  ctx.fillText('ANALOG IN', 1240, 1780);
+
+  // Pin Labels
+  ctx.font = 'bold 34px monospace';
   const topLabels = ['AREF', 'GND', '13', '12', '~11', '~10', '~9', '8', '7', '~6', '~5', '4', '~3', '2', 'TX>1', 'RX<0'];
   topLabels.forEach((lbl, idx) => {
     ctx.fillText(lbl, 410 + idx * 95, 330);
@@ -144,18 +135,15 @@ export function createArduinoUno() {
     ctx.fillText(lbl, 460 + idx * 105, 1710);
   });
 
-  // Activity LED labels
-  ctx.font = 'bold 26px monospace';
+  ctx.font = 'bold 30px monospace';
   ctx.fillText('L', 910, 520);
   ctx.fillText('TX', 880, 680);
   ctx.fillText('RX', 880, 770);
   ctx.fillText('ON', 1130, 520);
 
-  // ATmega chip socket silkscreen boundary
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 6;
   ctx.strokeRect(1020, 1220, 720, 220);
-  // IC notch
   ctx.beginPath();
   ctx.arc(1020, 1330, 26, -Math.PI / 2, Math.PI / 2);
   ctx.stroke();
@@ -163,19 +151,26 @@ export function createArduinoUno() {
   const pcbTexture = new THREE.CanvasTexture(canvas);
   pcbTexture.anisotropy = 8;
 
-  const pcbMat = new THREE.MeshStandardMaterial({
+  const topMat = new THREE.MeshStandardMaterial({
     map: pcbTexture,
-    roughness: 0.32,
-    metalness: 0.12,
-    color: 0x00878f
+    roughness: 0.72,
+    metalness: 0.04,
+    color: 0xffffff
   });
 
-  const pcbMesh = new THREE.Mesh(pcbGeo, pcbMat);
+  const sideMat = new THREE.MeshStandardMaterial({
+    color: 0x24456c,
+    roughness: 0.75,
+    metalness: 0.04
+  });
+
+  const pcbMesh = new THREE.Mesh(pcbGeo, [topMat, sideMat]);
   pcbMesh.castShadow = true;
   pcbMesh.receiveShadow = true;
+  addInkOutline(pcbMesh, 20, 0x142024, 0.9);
   group.add(pcbMesh);
 
-  // 2. USB-B Connector (Brushed Metal Housing with hollow opening & white insulator tongue)
+  // 2. USB-B Connector with ink outlines
   const usbGroup = new THREE.Group();
   const usbBodyGeo = new THREE.BoxGeometry(1.6, 1.15, 1.25);
   const metalMat = new THREE.MeshStandardMaterial({
@@ -186,16 +181,15 @@ export function createArduinoUno() {
   const usbBody = new THREE.Mesh(usbBodyGeo, metalMat);
   usbBody.position.y = 0.58;
   usbBody.castShadow = true;
+  addInkOutline(usbBody, 25, 0x222a30, 0.85);
   usbGroup.add(usbBody);
 
-  // Hollow port cavity on left
   const usbCavityGeo = new THREE.BoxGeometry(0.2, 0.75, 0.85);
-  const darkCavityMat = new THREE.MeshBasicMaterial({ color: 0x1a1d20 });
+  const darkCavityMat = new THREE.MeshBasicMaterial({ color: 0x181c20 });
   const usbCavity = new THREE.Mesh(usbCavityGeo, darkCavityMat);
   usbCavity.position.set(-0.75, 0.58, 0);
   usbGroup.add(usbCavity);
 
-  // White plastic insulator tongue
   const tongueGeo = new THREE.BoxGeometry(0.15, 0.16, 0.55);
   const tongueMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.3 });
   const tongue = new THREE.Mesh(tongueGeo, tongueMat);
@@ -205,23 +199,22 @@ export function createArduinoUno() {
   usbGroup.position.set(-pcbWidth / 2 + 0.68, pcbThick, -pcbDepth / 2 + 1.25);
   group.add(usbGroup);
 
-  // 3. DC Power Barrel Jack (Black ABS Plastic with center metallic pin)
+  // 3. DC Power Barrel Jack with ink outlines
   const jackGroup = new THREE.Group();
   const jackBodyGeo = new THREE.BoxGeometry(1.4, 1.1, 0.92);
-  const jackMat = new THREE.MeshStandardMaterial({ color: 0x1f2326, roughness: 0.65 });
+  const jackMat = new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: 0.65 });
   const jackBody = new THREE.Mesh(jackBodyGeo, jackMat);
   jackBody.position.y = 0.55;
   jackBody.castShadow = true;
+  addInkOutline(jackBody, 25, 0x111618, 0.95);
   jackGroup.add(jackBody);
 
-  // Barrel opening on left
   const barrelHoleGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.2, 24);
   barrelHoleGeo.rotateZ(Math.PI / 2);
   const barrelHole = new THREE.Mesh(barrelHoleGeo, darkCavityMat);
   barrelHole.position.set(-0.65, 0.55, 0);
   jackGroup.add(barrelHole);
 
-  // Center metal pin
   const pinCenterGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.25, 16);
   pinCenterGeo.rotateZ(Math.PI / 2);
   const pinCenter = new THREE.Mesh(pinCenterGeo, metalMat);
@@ -231,71 +224,99 @@ export function createArduinoUno() {
   jackGroup.position.set(-pcbWidth / 2 + 0.6, pcbThick, pcbDepth / 2 - 1.25);
   group.add(jackGroup);
 
-  // 4. ATmega328P DIP-28 Microcontroller with Socket & 28 Metallic Leads
+  // 4. ATmega328P DIP-28 Microcontroller with socket & silver leads
   const chipGroup = new THREE.Group();
 
-  // Socket base
   const socketGeo = new THREE.BoxGeometry(3.5, 0.18, 1.05);
-  const socketMat = new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: 0.8 });
+  const socketMat = new THREE.MeshStandardMaterial({ color: 0x1e2226, roughness: 0.8 });
   const socketMesh = new THREE.Mesh(socketGeo, socketMat);
   socketMesh.position.y = 0.09;
+  addInkOutline(socketMesh, 25, 0x111518, 0.9);
   chipGroup.add(socketMesh);
 
-  // DIP Chip Body
+  // ATmega328P DIP Package with laser silkscreen
+  const chipCanvas = document.createElement('canvas');
+  chipCanvas.width = 512;
+  chipCanvas.height = 128;
+  const chipCtx = chipCanvas.getContext('2d');
+  chipCtx.fillStyle = '#1c2126';
+  chipCtx.fillRect(0, 0, 512, 128);
+  // Pin 1 dot
+  chipCtx.fillStyle = '#4b5563';
+  chipCtx.beginPath();
+  chipCtx.arc(36, 64, 12, 0, Math.PI * 2);
+  chipCtx.fill();
+  // Silkscreen text
+  chipCtx.fillStyle = '#e2e8f0';
+  chipCtx.font = 'bold 36px monospace';
+  chipCtx.fillText('ATMEGA328P-PU', 70, 76);
+
+  const chipTex = new THREE.CanvasTexture(chipCanvas);
+  chipTex.anisotropy = 4;
+
   const chipBodyGeo = new THREE.BoxGeometry(3.4, 0.32, 0.9);
-  const chipMat = new THREE.MeshStandardMaterial({
-    color: 0x14171a,
-    roughness: 0.72,
-    metalness: 0.15
+  const chipTopMat = new THREE.MeshStandardMaterial({
+    map: chipTex,
+    roughness: 0.7,
+    metalness: 0.1
   });
-  const chipMesh = new THREE.Mesh(chipBodyGeo, chipMat);
+  const chipSideMat = new THREE.MeshStandardMaterial({
+    color: 0x181c20,
+    roughness: 0.75,
+    metalness: 0.1
+  });
+  const chipMat = chipSideMat;
+
+  const chipMesh = new THREE.Mesh(chipBodyGeo, [
+    chipSideMat, chipSideMat, chipTopMat, chipSideMat, chipSideMat, chipSideMat
+  ]);
   chipMesh.position.y = 0.28;
   chipMesh.castShadow = true;
+  addInkOutline(chipMesh, 25, 0x0d1012, 0.95);
   chipGroup.add(chipMesh);
 
-  // Chip Notch
   const notchGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.08, 16);
   const notchMat = new THREE.MeshStandardMaterial({ color: 0x090b0d });
   const notch = new THREE.Mesh(notchGeo, notchMat);
   notch.position.set(-1.6, 0.44, 0);
   chipGroup.add(notch);
 
-  // 28 Metallic Pins (14 on top, 14 on bottom)
+  // 28 Metallic Pins
   const chipPinGeo = new THREE.BoxGeometry(0.06, 0.28, 0.12);
   for (let p = 0; p < 14; p++) {
     const px = -1.45 + p * 0.224;
-    // Top leg
     const legTop = new THREE.Mesh(chipPinGeo, metalMat);
     legTop.position.set(px, 0.18, -0.48);
     chipGroup.add(legTop);
-    // Bottom leg
     const legBot = new THREE.Mesh(chipPinGeo, metalMat);
     legBot.position.set(px, 0.18, 0.48);
     chipGroup.add(legBot);
   }
 
-  // ATmega328P chip label
   chipGroup.position.set(0.65, pcbThick, 0.72);
   group.add(chipGroup);
 
-  // 5. ATmega16U2 (USB Controller QFP-32 IC) near USB
+  // 5. ATmega16U2 (QFP-32)
   const ic16u2Geo = new THREE.BoxGeometry(0.7, 0.14, 0.7);
   const ic16u2 = new THREE.Mesh(ic16u2Geo, chipMat);
   ic16u2.position.set(-1.5, pcbThick + 0.07, -0.4);
   ic16u2.castShadow = true;
+  addInkOutline(ic16u2, 25, 0x0d1012, 0.9);
   group.add(ic16u2);
 
-  // 6. Crystal Oscillator (16.000 MHz Silver Can)
+  // 6. Crystal Oscillator
   const crystalGeo = new THREE.BoxGeometry(0.95, 0.32, 0.38);
   const crystal = new THREE.Mesh(crystalGeo, metalMat);
   crystal.position.set(-0.85, pcbThick + 0.16, -0.4);
   crystal.castShadow = true;
+  addInkOutline(crystal, 25, 0x222a30, 0.85);
   group.add(crystal);
 
-  // 7. SOT-223 Voltage Regulator (5V regulator with metal heatsink tab)
+  // 7. SOT-223 Voltage Regulator
   const regGroup = new THREE.Group();
   const regBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.38), chipMat);
   regBody.position.y = 0.09;
+  addInkOutline(regBody, 25, 0x0d1012, 0.9);
   regGroup.add(regBody);
   const regTab = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.25), metalMat);
   regTab.position.set(0, 0.03, -0.25);
@@ -303,17 +324,16 @@ export function createArduinoUno() {
   regGroup.position.set(-1.2, pcbThick, 1.4);
   group.add(regGroup);
 
-  // 8. Silver Aluminum Electrolytic Capacitors (with vent crosses & black polarity bands)
-  function createCapacitor(x, z, r = 0.32, h = 0.7) {
+  // 8. Capacitors
+  function createCapacitor(x, z, r = 0.32, h = 0.75) {
     const capGroup = new THREE.Group();
-    // Metal can
     const canGeo = new THREE.CylinderGeometry(r, r, h, 24);
     const can = new THREE.Mesh(canGeo, metalMat);
     can.position.y = h / 2;
     can.castShadow = true;
+    addInkOutline(can, 35, 0x222a30, 0.8);
     capGroup.add(can);
 
-    // Negative stripe
     const stripeGeo = new THREE.CylinderGeometry(r + 0.005, r + 0.005, h * 0.9, 16, 1, false, -0.4, 0.8);
     const stripeMat = new THREE.MeshBasicMaterial({ color: 0x1f2326 });
     const stripe = new THREE.Mesh(stripeGeo, stripeMat);
@@ -326,10 +346,11 @@ export function createArduinoUno() {
   createCapacitor(-0.55, 1.4, 0.32, 0.75);
   createCapacitor(-0.55, 0.5, 0.32, 0.75);
 
-  // 9. Reset Momentary Pushbutton
+  // 9. Reset Button
   const resetGroup = new THREE.Group();
   const resetBase = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.25, 0.55), metalMat);
   resetBase.position.y = 0.125;
+  addInkOutline(resetBase, 25, 0x222a30, 0.85);
   resetGroup.add(resetBase);
   const resetBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0xd93838, roughness: 0.3 }));
   resetBtn.position.y = 0.28;
@@ -337,7 +358,7 @@ export function createArduinoUno() {
   resetGroup.position.set(-pcbWidth / 2 + 1.15, pcbThick, -pcbDepth / 2 + 2.5);
   group.add(resetGroup);
 
-  // 10. ICSP 6-Pin Headers (2x3 Gold Pins)
+  // 10. ICSP Headers
   function createICSP(x, z) {
     const icspGroup = new THREE.Group();
     const pinGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.45, 8);
@@ -352,10 +373,10 @@ export function createArduinoUno() {
     icspGroup.position.set(x, pcbThick, z);
     group.add(icspGroup);
   }
-  createICSP(2.7, 0.7); // Main ICSP near right
-  createICSP(-1.8, -1.8); // USB ICSP near 16U2
+  createICSP(2.7, 0.7);
+  createICSP(-1.8, -1.8);
 
-  // 11. Built-in LEDs: 'L' (Pin 13 Amber), 'ON' (Green), 'TX' (Yellow), 'RX' (Yellow)
+  // 11. Built-in LEDs
   const smdGeo = new THREE.BoxGeometry(0.18, 0.08, 0.12);
 
   // L (Pin 13 LED)
@@ -373,18 +394,18 @@ export function createArduinoUno() {
   ledLLight.position.set(-0.35, pcbThick + 0.25, -1.05);
   group.add(ledLLight);
 
-  // ON (Power LED - Green)
+  // ON (Power LED)
   const ledOnMat = new THREE.MeshStandardMaterial({
     color: 0x145214,
     emissive: 0x22ee22,
-    emissiveIntensity: 0.8,
+    emissiveIntensity: 0.85,
     roughness: 0.2
   });
   const ledOn = new THREE.Mesh(smdGeo, ledOnMat);
   ledOn.position.set(0.65, pcbThick + 0.05, -1.05);
   group.add(ledOn);
 
-  // TX & RX Activity LEDs
+  // TX & RX LEDs
   const ledTxMat = new THREE.MeshStandardMaterial({ color: 0x332505, emissive: 0x000000, roughness: 0.2 });
   const ledTx = new THREE.Mesh(smdGeo, ledTxMat);
   ledTx.position.set(-0.35, pcbThick + 0.05, -0.65);
@@ -395,9 +416,9 @@ export function createArduinoUno() {
   ledRx.position.set(-0.35, pcbThick + 0.05, -0.45);
   group.add(ledRx);
 
-  // 12. Female Header Blocks with Gold Pin Sockets & Raycast Hit Boxes
+  // 12. Female Header Blocks with ink outlines
   const headerMat = new THREE.MeshStandardMaterial({
-    color: 0x1c2024,
+    color: 0x1c2126,
     roughness: 0.7,
     metalness: 0.15
   });
@@ -413,6 +434,7 @@ export function createArduinoUno() {
     const stripMesh = new THREE.Mesh(stripGeo, headerMat);
     stripMesh.position.set(startX + stripWidth / 2 - pitch / 2, pcbThick + 0.42, zPos);
     stripMesh.castShadow = true;
+    addInkOutline(stripMesh, 25, 0x0f1316, 0.95);
     group.add(stripMesh);
 
     pinDefinitions.forEach((def, i) => {
@@ -421,7 +443,6 @@ export function createArduinoUno() {
       contact.position.set(pinX, pcbThick + 0.84, zPos);
       group.add(contact);
 
-      // Hit collider for smooth raycasting
       const hitBoxGeo = new THREE.BoxGeometry(0.24, 0.4, 0.24);
       const hitBoxMat = new THREE.MeshBasicMaterial({ visible: false });
       const hitBox = new THREE.Mesh(hitBoxGeo, hitBoxMat);
@@ -441,7 +462,6 @@ export function createArduinoUno() {
     });
   }
 
-  // Top digital header 1 (8 pins: AREF to 8)
   const top1Pins = [
     { id: 'aref', label: 'AREF', pin: 'AREF' },
     { id: 'gnd-top', label: 'GND', pin: 'GND' },
@@ -454,7 +474,6 @@ export function createArduinoUno() {
   ];
   createHeaderStrip(top1Pins, -1.8, -pcbDepth / 2 + 0.32);
 
-  // Top digital header 2 (8 pins: 7 to 0)
   const top2Pins = [
     { id: 'd7', label: 'PIN 7', pin: 7 },
     { id: 'd6', label: '~PIN 6', pin: 6 },
@@ -467,7 +486,6 @@ export function createArduinoUno() {
   ];
   createHeaderStrip(top2Pins, 0.45, -pcbDepth / 2 + 0.32);
 
-  // Bottom power header (8 pins: IOREF to VIN)
   const botPowerPins = [
     { id: 'ioref', label: 'IOREF', pin: 'IOREF' },
     { id: 'reset', label: 'RESET', pin: 'RESET' },
@@ -480,7 +498,6 @@ export function createArduinoUno() {
   ];
   createHeaderStrip(botPowerPins, -1.8, pcbDepth / 2 - 0.32);
 
-  // Bottom analog header (6 pins: A0 to A5)
   const botAnalogPins = [
     { id: 'a0', label: 'A0', pin: 'A0' },
     { id: 'a1', label: 'A1', pin: 'A1' },
@@ -494,10 +511,10 @@ export function createArduinoUno() {
   function setLed13State(active) {
     if (active) {
       ledLMat.emissive.setHex(0xffaa22);
-      ledLMat.emissiveIntensity = 1.2;
-      ledLLight.intensity = 1.8;
+      ledLMat.emissiveIntensity = 1.3;
+      ledLLight.intensity = 2.0;
       ledTxMat.emissive.setHex(0xffaa22);
-      ledTxMat.emissiveIntensity = 0.8;
+      ledTxMat.emissiveIntensity = 0.9;
     } else {
       ledLMat.emissive.setHex(0x000000);
       ledLMat.emissiveIntensity = 0;

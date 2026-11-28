@@ -195,266 +195,27 @@ button {
   cursor: pointer;
 }
 
-/* 2. LESSON CAROUSEL STRIP */
-.lesson-strip-container {
-  height: 72px;
-  background: #fbf9f5;
-  border-bottom: 1px solid var(--border-light);
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  gap: 8px;
-  flex-shrink: 0;
-  z-index: 9;
-}
-
-.carousel-nav-btn {
-  width: 28px;
-  height: 48px;
-  background: #ede7dc;
-  border: 1px solid #dfd6c8;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
-  color: #4a5568;
-}
-
-.carousel-nav-btn:hover {
-  background: #e2dbce;
-}
-
-.lessons-track {
-  flex: 1;
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 4px 0;
-}
-
-.lessons-track::-webkit-scrollbar {
-  display: none;
-}
-
-.lesson-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  background: #f4eee5;
-  border: 1.5px solid #ded5c7;
-  border-radius: 12px;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.lesson-card:hover {
-  border-color: #baa996;
-  background: #eee6db;
-}
-
-.lesson-card.active {
-  background: #ffffff;
-  border-color: var(--arduino-navy);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-.card-icon {
-  font-size: 20px;
-}
-
-.card-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.card-title {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #1a202c;
-  text-transform: uppercase;
-}
-
-.card-subtitle {
-  font-size: 10px;
-  color: #718096;
-}
-
-/* 3. MAIN WORKSPACE GRID */
-.workspace-grid {
+/* 2. MAIN COZY STUDIO WORKSPACE */
+.studio-workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 250px 1fr 400px;
+  grid-template-columns: 1.18fr 0.82fr;
+  padding: 14px 20px 68px 20px;
+  gap: 18px;
+  overflow: hidden;
+  height: calc(100vh - 60px);
+  position: relative;
+}
+
+/* LEFT: 3D HERO VIEWPORT CONTAINER */
+.viewport-card-frame {
+  background: #faf6ef;
+  border: 1.5px solid #ded5c6;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(44, 38, 30, 0.07);
   position: relative;
   overflow: hidden;
-}
-
-/* LEFT SIDEBAR */
-.left-tray {
-  background: #f7f3ec;
-  border-right: 1px solid var(--border-light);
-  display: flex;
-  flex-direction: column;
-  padding: 16px 14px;
-  overflow-y: auto;
-  gap: 16px;
-  z-index: 5;
-}
-
-.tray-section-title {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: #8b8377;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-
-.tools-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.tool-button {
-  padding: 9px 8px;
-  background: #ffffff;
-  border: 1px solid var(--border-light);
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #374151;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: center;
-}
-
-.tool-button:hover {
-  background: #f0e9df;
-}
-
-.tool-button.active {
-  background: #253331;
-  color: #ffffff;
-  border-color: #253331;
-}
-
-.tool-button.multimeter-active {
-  background: #d97706;
-  color: #ffffff;
-  border-color: #b45309;
-}
-
-.components-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.component-card-btn {
-  padding: 9px 7px;
-  background: #ffffff;
-  border: 1px solid var(--border-light);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.component-card-btn:hover {
-  border-color: var(--arduino-teal);
-  background: #fcfbfa;
-}
-
-.part-emoji {
-  font-size: 19px;
-}
-
-.part-title {
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #2d3748;
-}
-
-.wire-palette {
-  display: flex;
-  gap: 6px;
-  padding: 4px;
-  background: #ffffff;
-  border: 1px solid var(--border-light);
-  border-radius: 8px;
-  justify-content: space-between;
-}
-
-.wire-color-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.wire-color-dot:hover {
-  transform: scale(1.15);
-}
-
-.wire-color-dot.active {
-  border-color: #172832;
-  box-shadow: 0 0 0 2px rgba(0,0,0,0.18);
-}
-
-.dmm-status-box {
-  background: #fef3c7;
-  border: 1.5px solid #f59e0b;
-  border-radius: 10px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.dmm-status-title {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  font-weight: 800;
-  color: #b45309;
-  letter-spacing: 0.8px;
-}
-
-.dmm-status-readout {
-  font-family: 'DM Mono', monospace;
-  font-size: 13px;
-  font-weight: 800;
-  color: #92400e;
-}
-
-.wiring-hints-box {
-  background: #efe7dc;
-  border: 1px solid #ded5c7;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 11px;
-  line-height: 1.5;
-  color: #575249;
-}
-
-.wiring-hints-box b {
-  color: #22201d;
-}
-
-/* CENTER 3D STAGE */
-.center-viewport {
-  position: relative;
-  background-color: var(--bg-parchment);
-  overflow: hidden;
+  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -475,67 +236,253 @@ button {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
 }
 
+/* SCREEN BADGES (Dilum Sanjaya signature pill style from Image 1) */
 .screen-badge {
   position: absolute;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   gap: 6px;
   background: #ffffff;
-  border: 1.5px solid #283733;
+  border: 1.5px solid #172832;
   padding: 4px 10px;
-  border-radius: 16px;
-  box-shadow: var(--shadow-md);
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(23, 40, 50, 0.15);
   pointer-events: auto;
   cursor: pointer;
-  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .screen-badge:hover {
-  transform: translate(-50%, -110%) scale(1.06);
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: 0 6px 16px rgba(23, 40, 50, 0.22);
 }
 
 .badge-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--arduino-mint);
-  box-shadow: 0 0 8px var(--arduino-mint);
+  background: #2dd4bf;
+  box-shadow: 0 0 6px rgba(45, 212, 191, 0.6);
 }
 
 .badge-text {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
   font-weight: 800;
-  color: #111827;
-  letter-spacing: 0.5px;
+  color: #172832;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
 }
 
-/* Hover Info Card */
+/* FLOATING TOOL DOCK (Upper-Left Overlay in 3D Card) */
+.floating-tool-dock {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tool-pill-group {
+  background: rgba(251, 249, 245, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #dfd6c8;
+  border-radius: 999px;
+  padding: 3px 4px;
+  display: flex;
+  gap: 3px;
+  box-shadow: 0 4px 14px rgba(44, 38, 30, 0.08);
+}
+
+.tool-pill-btn {
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+
+.tool-pill-btn:hover {
+  background: #ede6dc;
+  color: #111827;
+}
+
+.tool-pill-btn.active {
+  background: #172832;
+  color: #ffffff;
+}
+
+.tool-pill-btn.tray-toggle-btn {
+  background: #ede6dc;
+  color: #172832;
+  font-weight: 800;
+}
+
+.wire-color-palette {
+  background: rgba(251, 249, 245, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #dfd6c8;
+  border-radius: 999px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(44, 38, 30, 0.08);
+}
+
+.wire-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.wire-dot:hover {
+  transform: scale(1.2);
+}
+
+.wire-dot.active {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 1.5px #172832;
+}
+
+/* FLOATING COMPONENT TRAY DRAWER */
+.floating-component-tray {
+  position: absolute;
+  top: 56px;
+  left: 14px;
+  background: #ffffff;
+  border: 1.5px solid #dfd6c8;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(44, 38, 30, 0.15);
+  z-index: 30;
+  width: 250px;
+}
+
+.tray-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #172832;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f0e9df;
+}
+
+.tray-close-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f4eee5;
+  font-size: 10px;
+  font-weight: bold;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.components-drawer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.component-card-btn {
+  padding: 8px 6px;
+  background: #faf7f2;
+  border: 1px solid #e4dcd2;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.component-card-btn:hover {
+  background: #ffffff;
+  border-color: #172832;
+  transform: translateY(-1px);
+}
+
+.part-emoji {
+  font-size: 18px;
+}
+
+.part-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+/* DMM MULTIMETER FLOATING CARD */
+.dmm-floating-card {
+  position: absolute;
+  top: 60px;
+  left: 14px;
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.15);
+  z-index: 20;
+}
+
+.dmm-status-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  color: #b45309;
+  letter-spacing: 0.8px;
+}
+
+.dmm-status-readout {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: #92400e;
+}
+
+/* FLOATING INFO CARD (Bottom-Left: ATmega328P card matching Image 1) */
 .hover-info-card {
   position: absolute;
-  bottom: 24px;
-  left: 24px;
+  bottom: 18px;
+  left: 18px;
   background: #ffffff;
-  border: 1.5px solid #283733;
+  border: 1.5px solid #172832;
   border-radius: 12px;
-  padding: 12px 16px;
-  max-width: 320px;
-  box-shadow: var(--shadow-md);
-  z-index: 6;
-  pointer-events: none;
-  transition: opacity 0.2s;
+  padding: 12px 14px;
+  max-width: 290px;
+  box-shadow: 0 6px 20px rgba(23, 40, 50, 0.12);
+  z-index: 10;
+  transition: opacity 0.2s ease;
 }
 
 .hover-info-card h4 {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.8px;
-  color: #111827;
+  color: #172832;
   text-transform: uppercase;
   margin-bottom: 4px;
 }
@@ -543,136 +490,295 @@ button {
 .hover-info-card p {
   font-size: 11px;
   line-height: 1.45;
-  color: #4b5563;
+  color: #475569;
+  font-weight: 500;
 }
 
-/* Selected Wire Card */
+/* SELECTED WIRE ACTION CARD */
 .wire-action-card {
   position: absolute;
-  top: 20px;
+  top: 18px;
   left: 50%;
   transform: translateX(-50%);
   background: #ffffff;
-  border: 1.5px solid #283733;
+  border: 1.5px solid #172832;
   border-radius: 10px;
-  padding: 8px 14px;
+  padding: 6px 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  box-shadow: var(--shadow-md);
-  z-index: 6;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(23, 40, 50, 0.12);
+  z-index: 20;
 }
 
 .wire-delete-btn {
   background: #fee2e2;
   border: 1px solid #f87171;
   color: #b91c1c;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
 }
 
-.wire-delete-btn:hover {
-  background: #fca5a5;
-}
-
-/* Onscreen View Controls */
+/* VIEW NAVIGATION CONTROLS (Bottom-Right) */
 .view-controls-bar {
   position: absolute;
-  bottom: 20px;
-  right: 20px;
+  bottom: 18px;
+  right: 18px;
   display: flex;
   gap: 6px;
-  z-index: 6;
+  z-index: 10;
 }
 
 .view-btn {
   width: 32px;
   height: 32px;
   background: #ffffff;
-  border: 1.5px solid #283733;
+  border: 1.5px solid #172832;
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
   font-weight: 700;
-  color: #1f2937;
-  box-shadow: var(--shadow-sm);
+  color: #172832;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
 .view-btn:hover {
-  background: #f3ede4;
+  background: #f4eee5;
 }
 
-/* RIGHT SIDEBAR */
-.right-sidebar {
-  background: #fbf9f5;
-  border-left: 1px solid var(--border-light);
+/* RIGHT: EDITORIAL SIDEBAR */
+.editorial-sidebar {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   overflow-y: auto;
-  z-index: 5;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #dfd6c8 transparent;
+}
+
+/* LESSONS CAROUSEL SECTION (Image 2) */
+.lessons-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.lessons-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #172832;
+  text-transform: uppercase;
+}
+
+.carousel-nav-arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.carousel-nav-btn {
+  width: 26px;
+  height: 26px;
+  background: #ede6dc;
+  border: 1px solid #dfd6c8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+  color: #4a5568;
+}
+
+.carousel-nav-btn:hover {
+  background: #dfd6c8;
+}
+
+.lessons-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.lessons-track::-webkit-scrollbar {
+  display: none;
+}
+
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #fbf9f5;
+  border: 1.5px solid #ded5c7;
+  border-radius: 12px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.lesson-card:hover {
+  border-color: #baa996;
+  background: #eee6db;
+}
+
+.lesson-card.active {
+  background: #ffffff;
+  border-color: #172832;
+  box-shadow: 0 4px 12px rgba(23, 40, 50, 0.08);
+}
+
+.card-icon {
+  font-size: 20px;
+}
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #172832;
+  text-transform: uppercase;
+}
+
+.card-subtitle {
+  font-size: 9.5px;
+  color: #718096;
+}
+
+/* MAIN EDITORIAL CARD (Image 2 & 3) */
+.editorial-card {
+  background: #fbf9f5;
+  border: 1.5px solid #dfd6c8;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(44, 38, 30, 0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .sub-tabs-strip {
   display: flex;
-  border-bottom: 1px solid var(--border-light);
-  background: #f4ede4;
-  padding: 0 8px;
+  border-bottom: 1px solid #dfd6c8;
+  background: #f7f3ec;
+  padding: 0 10px;
 }
 
 .sub-tab-btn {
-  padding: 12px 11px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: #6b7280;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #78716c;
   text-transform: uppercase;
   border-bottom: 2px solid transparent;
+  transition: all 0.15s ease;
 }
 
 .sub-tab-btn:hover {
-  color: #111827;
+  color: #172832;
 }
 
 .sub-tab-btn.active {
-  color: #111827;
-  border-bottom-color: #111827;
+  color: #172832;
+  border-bottom-color: #172832;
 }
 
-.tab-content {
+.editorial-card-body {
   padding: 18px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 14px;
+}
+
+.lesson-header-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .lesson-headline {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.3px;
-  color: #111827;
+  color: #172832;
   text-transform: uppercase;
 }
 
 .lesson-desc {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.55;
   color: #4b5563;
 }
 
-/* DIGITAL OSCILLOSCOPE DRAWER */
+/* FEATURE ITEM PILLS (matching Image 2) */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-item-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #f4eee5;
+  border: 1px solid #e5dcce;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2e3b3d;
+}
+
+.pill-icon-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dfd6c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.pill-text {
+  flex: 1;
+}
+
+.pill-text code {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  background: #ede6dc;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #005c62;
+}
+
+/* DIGITAL OSCILLOSCOPE */
 .oscilloscope-card {
   background: #0f172a;
   border: 1.5px solid #1e293b;
   border-radius: 12px;
-  padding: 12px;
-  box-shadow: var(--shadow-md);
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .scope-header {
@@ -683,7 +789,7 @@ button {
 
 .scope-title {
   font-family: 'DM Mono', monospace;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   color: #38bdf8;
   letter-spacing: 0.8px;
@@ -700,20 +806,20 @@ button {
 
 #scopeCanvas {
   width: 100%;
-  height: 60px;
+  height: 54px;
   background: #020617;
   border-radius: 6px;
 }
 
-/* Interactive Component Tweaks Card */
+/* INTERACTIVE QUICK TWEAKS */
 .interactive-tweaks-card {
   background: #f7f3ec;
   border: 1px solid #ded5c7;
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tweak-row {
@@ -734,9 +840,9 @@ button {
 }
 
 .tweak-btn {
-  padding: 4px 8px;
+  padding: 3px 8px;
   background: #ffffff;
-  border: 1px solid var(--border-light);
+  border: 1px solid #ded5c7;
   border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
@@ -744,9 +850,9 @@ button {
 }
 
 .tweak-btn.active {
-  background: var(--arduino-navy);
+  background: #172832;
   color: #ffffff;
-  border-color: var(--arduino-navy);
+  border-color: #172832;
 }
 
 .slider-container {
@@ -756,44 +862,20 @@ button {
 }
 
 .tweak-slider {
-  width: 110px;
+  width: 100px;
   cursor: pointer;
 }
 
-.features-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.feature-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #ffffff;
-  border: 1px solid var(--border-light);
-  border-radius: 10px;
-  padding: 9px 12px;
-  font-size: 11px;
-  color: #374151;
-}
-
-.feature-icon {
-  font-size: 15px;
-  color: var(--arduino-teal);
-}
-
-/* TRY IT YOURSELF CODE CARD */
+/* TRY IT YOURSELF CODE CARD (Image 3) */
 .code-editor-card {
-  background: #fcfbfa;
-  border: 1.5px solid #283733;
+  background: #faf8f3;
+  border: 1.5px solid #ded5c7;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 
 .code-card-header {
-  height: 42px;
+  height: 40px;
   background: #f4ede4;
   border-bottom: 1px solid #ded5c7;
   display: flex;
@@ -806,7 +888,7 @@ button {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.8px;
-  color: #111827;
+  color: #172832;
   text-transform: uppercase;
 }
 
@@ -820,7 +902,7 @@ button {
   width: 28px;
   height: 28px;
   background: #ffffff;
-  border: 1px solid #283733;
+  border: 1px solid #ded5c7;
   border-radius: 6px;
   display: flex;
   align-items: center;
@@ -838,16 +920,13 @@ button {
   color: #ffffff;
   border: none;
   border-radius: 6px;
-  padding: 6px 12px;
+  padding: 5px 12px;
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 11px;
   font-weight: 700;
-}
-
-.run-play-btn:hover {
-  background: #253a47;
+  cursor: pointer;
 }
 
 .run-play-btn.running {
@@ -855,46 +934,60 @@ button {
 }
 
 .code-editor-body {
-  position: relative;
-  min-height: 180px;
-  background: #fefdfb;
+  display: flex;
+  background: #ffffff;
+  border: 1px solid #e5dcce;
+  border-radius: 8px;
+  margin: 10px;
+  padding: 8px;
+}
+
+.code-editor-line-numbers {
+  color: #a8a29e;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  line-height: 20px;
+  text-align: right;
+  user-select: none;
+  padding-right: 8px;
+  border-right: 1px solid #f0e9df;
 }
 
 .code-textarea {
-  width: 100%;
-  height: 180px;
-  padding: 12px;
+  flex: 1;
+  padding-left: 8px;
   font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  line-height: 1.6;
-  color: #1f2937;
+  font-size: 11.5px;
+  line-height: 20px;
+  color: #1e293b;
   background: transparent;
   border: none;
   resize: vertical;
   outline: none;
   white-space: pre;
+  height: 140px;
 }
 
 /* CIRCUIT CHECKS CHECKLIST */
 .checks-card {
   background: #ffffff;
-  border: 1px solid var(--border-light);
+  border: 1px solid #ded5c7;
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .checks-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .checks-title {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
-  color: #111827;
+  color: #172832;
   text-transform: uppercase;
 }
 
@@ -908,21 +1001,21 @@ button {
 .check-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 11px;
   color: #4b5563;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
 }
 
 .check-dot-icon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   border: 1.5px solid #9ca3af;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: bold;
 }
 
@@ -937,15 +1030,15 @@ button {
   color: #ffffff;
 }
 
-/* SERIAL MONITOR DRAWER */
+/* SERIAL MONITOR */
 .serial-card {
   background: #111827;
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   font-family: 'DM Mono', monospace;
   font-size: 10px;
   color: #10b981;
-  max-height: 100px;
+  max-height: 70px;
   overflow-y: auto;
 }
 
@@ -957,11 +1050,11 @@ button {
   letter-spacing: 0.8px;
 }
 
-/* FOOTER */
+/* HOMAGE FOOTER (Image 3) */
 .designer-credit {
-  margin-top: auto;
-  padding: 14px 0 0 0;
-  border-top: 1px solid var(--border-light);
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #ded5c7;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -971,7 +1064,7 @@ button {
   width: 26px;
   height: 26px;
   background: #ffffff;
-  border: 1.5px solid #283733;
+  border: 1.5px solid #172832;
   border-radius: 6px;
   display: flex;
   align-items: center;
@@ -995,44 +1088,61 @@ button {
 .designer-handle {
   font-size: 11px;
   font-weight: 700;
-  color: #111827;
+  color: #172832;
   text-decoration: none;
 }
 
-/* 4. BOTTOM DOCK NAVIGATION BAR */
+/* 3. FLOATING BOTTOM DOCK (Image 2) */
 .bottom-dock {
-  height: 50px;
-  background: #ede6dc;
-  border-top: 1px solid #ded5c7;
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(246, 241, 234, 0.96);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid #dfd6c8;
+  border-radius: 999px;
+  padding: 5px 14px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 36px;
-  z-index: 10;
-  flex-shrink: 0;
+  gap: 8px;
+  box-shadow: 0 8px 28px rgba(44, 38, 30, 0.12);
+  z-index: 100;
 }
 
 .dock-btn {
-  font-size: 17px;
-  color: #555047;
-  padding: 6px 14px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 18px;
+  color: #475569;
+  transition: all 0.15s ease;
 }
 
-.dock-btn:hover, .dock-btn.active {
-  color: #111827;
-  background: #dfd7cc;
+.dock-btn:hover {
+  background: #dfd6c8;
+  transform: translateY(-2px);
+}
+
+.dock-btn.active {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  color: #172832;
 }
 
 .dock-btn-lang {
   font-family: 'DM Mono', monospace;
   font-size: 11px;
   font-weight: 700;
-  color: #111827;
+  color: #172832;
+  padding: 4px 10px;
+  background: #dfd6c8;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   gap: 4px;
+  cursor: pointer;
 }

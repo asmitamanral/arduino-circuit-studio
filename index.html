@@ -57,57 +57,43 @@
     </div>
   </header>
 
-  <!-- 2. LESSON CAROUSEL STRIP -->
-  <div class="lesson-strip-container">
-    <button class="carousel-nav-btn" id="carouselLeft">‹</button>
-    <div class="lessons-track" id="lessonsTrack"></div>
-    <button class="carousel-nav-btn" id="carouselRight">›</button>
-  </div>
+  <!-- 2. MAIN COZY WORKSPACE -->
+  <main class="studio-workspace">
 
-  <!-- 3. MAIN WORKSPACE GRID -->
-  <main class="workspace-grid">
+    <!-- LEFT: 3D HERO VIEWPORT CONTAINER -->
+    <div class="viewport-card-frame">
+      <div id="canvas3d-container"></div>
+      
+      <!-- Screen-space badges projected onto 3D coordinates -->
+      <div id="badges-overlay"></div>
 
-    <!-- LEFT: COMPONENT TRAY & TOOLS -->
-    <aside class="left-tray">
-      <div>
-        <div class="tray-section-title">Workspace Tools</div>
-        <div class="tools-grid">
-          <button class="tool-button active" data-tool="select" title="Select and inspect parts">
-            <span>↖</span> Select
-          </button>
-          <button class="tool-button" data-tool="wire" title="Click two holes to create a jumper wire">
-            <span>⌁</span> Wire
-          </button>
-          <button class="tool-button" data-tool="multimeter" id="dmmBtn" title="Virtual Digital Multimeter Probe">
-            <span>⚡</span> DMM Probe
-          </button>
-          <button class="tool-button" id="clearWiresBtn" title="Clear all wires">
-            <span>⌫</span> Clear
-          </button>
+      <!-- Floating Tool Dock (Upper-Left Overlay inside 3D canvas) -->
+      <div class="floating-tool-dock">
+        <div class="tool-pill-group">
+          <button class="tool-pill-btn active" data-tool="select" title="Select & inspect parts">↖ Select</button>
+          <button class="tool-pill-btn" data-tool="wire" title="Click two holes to create wire">⌁ Wire</button>
+          <button class="tool-pill-btn" data-tool="multimeter" id="dmmBtn" title="Virtual Multimeter Probe">⚡ Probe</button>
+          <button class="tool-pill-btn" id="clearWiresBtn" title="Clear all wires">⌫ Clear</button>
+          <button class="tool-pill-btn tray-toggle-btn" id="trayToggleBtn" title="Add components">＋ Part</button>
+        </div>
+
+        <div class="wire-color-palette">
+          <div class="wire-dot active" data-color="#e4a966" style="background:#e4a966" title="Amber / Signal"></div>
+          <div class="wire-dot" data-color="#ef4444" style="background:#ef4444" title="Red / 5V"></div>
+          <div class="wire-dot" data-color="#334155" style="background:#334155" title="Black / GND"></div>
+          <div class="wire-dot" data-color="#10b981" style="background:#10b981" title="Green"></div>
+          <div class="wire-dot" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></div>
+          <div class="wire-dot" data-color="#8b5cf6" style="background:#8b5cf6" title="Purple"></div>
         </div>
       </div>
 
-      <!-- Multimeter Readout Display -->
-      <div class="dmm-status-box" id="dmmStatusBox" style="display: none;">
-        <span class="dmm-status-title">DIGITAL MULTIMETER PROBE</span>
-        <span class="dmm-status-readout" id="dmmReadout">Click point A then point B</span>
-      </div>
-
-      <div>
-        <div class="tray-section-title">Wire Color</div>
-        <div class="wire-palette">
-          <div class="wire-color-dot active" data-color="#e4a966" style="background:#e4a966" title="Yellow / Signal"></div>
-          <div class="wire-color-dot" data-color="#ef4444" style="background:#ef4444" title="Red / 5V"></div>
-          <div class="wire-color-dot" data-color="#334155" style="background:#334155" title="Black / GND"></div>
-          <div class="wire-color-dot" data-color="#10b981" style="background:#10b981" title="Green"></div>
-          <div class="wire-color-dot" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></div>
-          <div class="wire-color-dot" data-color="#8b5cf6" style="background:#8b5cf6" title="Purple"></div>
+      <!-- Component Palette Drawer (Modal popup when + Part is clicked) -->
+      <div class="floating-component-tray" id="floatingComponentTray" style="display: none;">
+        <div class="tray-drawer-header">
+          <span>Component Tray</span>
+          <button class="tray-close-btn" id="trayCloseBtn">✕</button>
         </div>
-      </div>
-
-      <div>
-        <div class="tray-section-title">Component Tray</div>
-        <div class="components-grid">
+        <div class="components-drawer-grid">
           <button class="component-card-btn" data-part="led">
             <span class="part-emoji">🔴</span>
             <span class="part-title">LED</span>
@@ -118,7 +104,7 @@
           </button>
           <button class="component-card-btn" data-part="button">
             <span class="part-emoji">🔘</span>
-            <span class="part-title">Push Button</span>
+            <span class="part-title">Button</span>
           </button>
           <button class="component-card-btn" data-part="potentiometer">
             <span class="part-emoji">🎛️</span>
@@ -135,147 +121,176 @@
         </div>
       </div>
 
-      <div class="wiring-hints-box">
-        <b>BREADBOARD RULE</b><br>
-        Vertical columns of 5 holes are linked inside. The red (+) and blue (−) outer rails run continuous power and ground across the entire board.
+      <!-- DMM Multimeter Readout Card -->
+      <div class="dmm-floating-card" id="dmmStatusBox" style="display: none;">
+        <span class="dmm-status-title">DIGITAL MULTIMETER PROBE</span>
+        <span class="dmm-status-readout" id="dmmReadout">Click point A then point B</span>
       </div>
-    </aside>
 
-    <!-- CENTER: 3D VIEWPORT -->
-    <section class="center-viewport">
-      <div id="canvas3d-container"></div>
-      
-      <!-- Screen-space badges projected onto 3D coordinates -->
-      <div id="badges-overlay"></div>
-
-      <!-- Selected Wire Action Popup -->
+      <!-- Wire Action Card -->
       <div class="wire-action-card" id="wireActionCard" style="display: none;">
         <span style="font-size:11px; font-weight:700;">Jumper Wire Selected</span>
         <button class="wire-delete-btn" id="deleteSelectedWireBtn">Delete (⌫)</button>
       </div>
 
-      <!-- Hover Information Card -->
-      <div class="hover-info-card" id="hoverCard" style="display: none;">
-        <h4 id="hoverTitle">PIN 13</h4>
-        <p id="hoverDescription">Digital I/O pin with internal resistor and connection to onboard 'L' LED.</p>
+      <!-- Floating Component Info Card (Bottom-Left: e.g. ATMEGA328P matching Image 1) -->
+      <div class="hover-info-card" id="hoverCard">
+        <h4 id="hoverTitle">ATMEGA328P</h4>
+        <p id="hoverDescription">The 8-bit microcontroller that runs your code, controls the I/O pins, and executes instructions at 16 MHz.</p>
       </div>
 
-      <!-- Onscreen 3D View Controls -->
+      <!-- View Navigation Controls (Bottom-Right) -->
       <div class="view-controls-bar">
         <button class="view-btn" id="homeCameraBtn" title="Reset Camera View">⌂</button>
         <button class="view-btn" id="zoomInBtn" title="Zoom In">+</button>
         <button class="view-btn" id="zoomOutBtn" title="Zoom Out">−</button>
       </div>
-    </section>
+    </div>
 
-    <!-- RIGHT: LESSON GUIDE, CODE EDITOR & CHECKS -->
-    <aside class="right-sidebar">
-      <div class="sub-tabs-strip">
-        <button class="sub-tab-btn active" data-tab="overview">OVERVIEW</button>
-        <button class="sub-tab-btn" data-tab="pinout">PINOUT</button>
-        <button class="sub-tab-btn" data-tab="example">EXAMPLE</button>
-        <button class="sub-tab-btn" data-tab="specifications">SPECIFICATIONS</button>
-      </div>
+    <!-- RIGHT: LESSONS, GUIDE & TRY IT YOURSELF (Dilum Sanjaya design) -->
+    <div class="editorial-sidebar">
 
-      <div class="tab-content">
-        <div>
-          <h2 class="lesson-headline" id="lessonHeadline">BLINK AN LED</h2>
-          <p class="lesson-desc" id="lessonDescription">
-            Your first circuit: an LED and a resistor on a breadboard, driven by pin 13. Switching the pin on and off with a pause in between makes it blink.
-          </p>
-        </div>
-
-        <!-- LIVE DIGITAL OSCILLOSCOPE -->
-        <div class="oscilloscope-card">
-          <div class="scope-header">
-            <span class="scope-title"><span>📈</span> DIGITAL OSCILLOSCOPE (PIN 13)</span>
-            <span class="scope-metrics" id="scopeMetrics">5.0V · 1.0 Hz · 50% Duty</span>
-          </div>
-          <canvas id="scopeCanvas" width="360" height="60"></canvas>
-        </div>
-
-        <!-- Interactive Component Tweaks Card -->
-        <div class="interactive-tweaks-card" id="interactiveTweaksCard">
-          <div class="tweak-row">
-            <span class="tweak-label">LED Color:</span>
-            <div class="tweak-pill-group">
-              <button class="tweak-btn active" data-led-color="0xef4444">Red</button>
-              <button class="tweak-btn" data-led-color="0x10b981">Green</button>
-              <button class="tweak-btn" data-led-color="0x3b82f6">Blue</button>
-              <button class="tweak-btn" data-led-color="0xf59e0b">Amber</button>
-            </div>
-          </div>
-          <div class="tweak-row">
-            <span class="tweak-label">Resistor Value:</span>
-            <div class="tweak-pill-group">
-              <button class="tweak-btn active" data-res-val="220">220Ω</button>
-              <button class="tweak-btn" data-res-val="330">330Ω</button>
-              <button class="tweak-btn" data-res-val="1000">1kΩ</button>
-              <button class="tweak-btn" data-res-val="10000">10kΩ</button>
-            </div>
-          </div>
-          <div class="tweak-row">
-            <span class="tweak-label">Blink Delay:</span>
-            <div class="slider-container">
-              <input type="range" class="tweak-slider" id="delaySlider" min="100" max="1500" step="50" value="500">
-              <span id="delayDisplay" style="font-family:'DM Mono'; font-size:10px; font-weight:700;">500ms</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="features-list" id="featuresList"></div>
-
-        <!-- TRY IT YOURSELF CODE CARD -->
-        <div class="code-editor-card">
-          <div class="code-card-header">
-            <span class="code-card-title">TRY IT YOURSELF</span>
-            <div class="code-header-actions">
-              <button class="code-action-btn" id="copyCodeBtn" title="Copy Arduino sketch">📋</button>
-              <button class="run-play-btn" id="runSimulationBtn">
-                <span id="playIcon">▶</span>
-                <span id="playLabel">Run circuit</span>
-              </button>
-            </div>
-          </div>
-          <div class="code-editor-body">
-            <textarea class="code-textarea" id="sketchEditor" spellcheck="false"></textarea>
-          </div>
-        </div>
-
-        <!-- CIRCUIT CHECKS CHECKLIST -->
-        <div class="checks-card">
-          <div class="checks-header">
-            <span class="checks-title">Circuit checks</span>
-            <span class="checks-count" id="checksCount">3 / 3</span>
-          </div>
-          <div id="checksList"></div>
-        </div>
-
-        <!-- LIVE SERIAL MONITOR -->
-        <div class="serial-card">
-          <div class="serial-title">Serial Monitor (9600 baud)</div>
-          <div id="serialConsole">Ready. Click 'Run circuit' to execute sketch.</div>
-        </div>
-
-        <!-- HOMAGE FOOTER -->
-        <div class="designer-credit">
-          <div class="designer-x-badge">𝕏</div>
-          <div class="designer-text">
-            <span class="designer-label">DESIGNED BY</span>
-            <a href="https://x.com/DilumSanjaya" target="_blank" rel="noreferrer" class="designer-handle">x.com/DilumSanjaya</a>
-          </div>
+      <!-- LESSONS CAROUSEL SECTION -->
+      <div class="lessons-section-header">
+        <span class="lessons-title">LESSONS</span>
+        <div class="carousel-nav-arrows">
+          <button class="carousel-nav-btn" id="carouselLeft">‹</button>
+          <button class="carousel-nav-btn" id="carouselRight">›</button>
         </div>
       </div>
-    </aside>
+      <div class="lessons-track" id="lessonsTrack"></div>
+
+      <!-- MAIN EDITORIAL CARD -->
+      <div class="editorial-card">
+        <!-- Sub-tabs matching Image 2 -->
+        <div class="sub-tabs-strip">
+          <button class="sub-tab-btn active" data-tab="overview">OVERVIEW</button>
+          <button class="sub-tab-btn" data-tab="pinout">PINOUT</button>
+          <button class="sub-tab-btn" data-tab="example">EXAMPLE</button>
+          <button class="sub-tab-btn" data-tab="specifications">SPECIFICATIONS</button>
+        </div>
+
+        <div class="editorial-card-body">
+          <div class="lesson-header-group">
+            <h2 class="lesson-headline" id="lessonHeadline">BLINK AN LED</h2>
+            <p class="lesson-desc" id="lessonDescription">
+              Your first circuit: an LED and a resistor on a breadboard, driven by pin 13. Switching the pin on and off with a pause in between makes it blink.
+            </p>
+          </div>
+
+          <!-- Feature Item Row Pills matching Image 2 -->
+          <div class="features-list" id="featuresList">
+            <div class="feature-item-pill">
+              <span class="pill-icon-box">⚡</span>
+              <span class="pill-text">Digital output with <code>digitalWrite()</code></span>
+            </div>
+            <div class="feature-item-pill">
+              <span class="pill-icon-box">〰️</span>
+              <span class="pill-text">Click the resistor to try other values</span>
+            </div>
+            <div class="feature-item-pill">
+              <span class="pill-icon-box">⏱️</span>
+              <span class="pill-text">Click the LED to change its colour and timing</span>
+            </div>
+          </div>
+
+          <!-- LIVE DIGITAL OSCILLOSCOPE -->
+          <div class="oscilloscope-card">
+            <div class="scope-header">
+              <span class="scope-title"><span>📈</span> DIGITAL OSCILLOSCOPE (PIN 13)</span>
+              <span class="scope-metrics" id="scopeMetrics">0.0V · Stopped</span>
+            </div>
+            <canvas id="scopeCanvas" width="360" height="60"></canvas>
+          </div>
+
+          <!-- Interactive Component Tweaks Card -->
+          <div class="interactive-tweaks-card" id="interactiveTweaksCard">
+            <div class="tweak-row">
+              <span class="tweak-label">LED Color:</span>
+              <div class="tweak-pill-group">
+                <button class="tweak-btn active" data-led-color="0xef4444">Red</button>
+                <button class="tweak-btn" data-led-color="0x10b981">Green</button>
+                <button class="tweak-btn" data-led-color="0x3b82f6">Blue</button>
+                <button class="tweak-btn" data-led-color="0xf59e0b">Amber</button>
+              </div>
+            </div>
+            <div class="tweak-row">
+              <span class="tweak-label">Resistor Value:</span>
+              <div class="tweak-pill-group">
+                <button class="tweak-btn active" data-res-val="220">220Ω</button>
+                <button class="tweak-btn" data-res-val="330">330Ω</button>
+                <button class="tweak-btn" data-res-val="1000">1kΩ</button>
+                <button class="tweak-btn" data-res-val="10000">10kΩ</button>
+              </div>
+            </div>
+            <div class="tweak-row">
+              <span class="tweak-label">Blink Delay:</span>
+              <div class="slider-container">
+                <input type="range" class="tweak-slider" id="delaySlider" min="100" max="1500" step="50" value="500">
+                <span id="delayDisplay" style="font-family:'DM Mono'; font-size:10px; font-weight:700;">500ms</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TRY IT YOURSELF CODE CARD (matching Image 3!) -->
+          <div class="code-editor-card">
+            <div class="code-card-header">
+              <span class="code-card-title">TRY IT YOURSELF</span>
+              <div class="code-header-actions">
+                <button class="code-action-btn" id="copyCodeBtn" title="Copy Arduino sketch">📋</button>
+                <button class="run-play-btn" id="runSimulationBtn">
+                  <span id="playIcon">▶</span>
+                  <span id="playLabel">Run circuit</span>
+                </button>
+              </div>
+            </div>
+            <div class="code-editor-body">
+              <div class="code-editor-line-numbers">
+                <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
+                <div>6</div><div>7</div><div>8</div><div>9</div><div>10</div>
+                <div>11</div><div>12</div>
+              </div>
+              <textarea class="code-textarea" id="sketchEditor" spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <!-- CIRCUIT CHECKS CHECKLIST -->
+          <div class="checks-card">
+            <div class="checks-header">
+              <span class="checks-title">Circuit checks</span>
+              <span class="checks-count" id="checksCount">3 / 3</span>
+            </div>
+            <div id="checksList"></div>
+          </div>
+
+          <!-- LIVE SERIAL MONITOR -->
+          <div class="serial-card">
+            <div class="serial-title">Serial Monitor (9600 baud)</div>
+            <div id="serialConsole">Ready. Click 'Run circuit' to execute sketch.</div>
+          </div>
+
+          <!-- HOMAGE FOOTER (Image 3) -->
+          <div class="designer-credit">
+            <div class="designer-x-badge">𝕏</div>
+            <div class="designer-text">
+              <span class="designer-label">DESIGNED BY</span>
+              <a href="https://x.com/DilumSanjaya" target="_blank" rel="noreferrer" class="designer-handle">x.com/DilumSanjaya</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
 
   </main>
 
-  <!-- 4. BOTTOM DOCK NAVIGATION -->
+  <!-- 3. BOTTOM DOCK NAVIGATION (matching Image 2) -->
   <footer class="bottom-dock">
-    <button class="dock-btn active" title="Workbench Home">🏠</button>
-    <button class="dock-btn" title="Curriculum Book">📖</button>
-    <button class="dock-btn" title="Microcontroller Info">🖲️</button>
-    <button class="dock-btn" title="Video / Reel Demo">▶️</button>
+    <button class="dock-btn active" id="dockHomeBtn" title="Workbench Home">🏠</button>
+    <button class="dock-btn" id="dockLessonsBtn" title="Curriculum Book">📖</button>
+    <button class="dock-btn" id="dockPartBtn" title="Components Tray">🖲️</button>
+    <button class="dock-btn" id="dockRunBtn" title="Run / Stop Simulation">▶️</button>
     <button class="dock-btn" title="Settings">⚙️</button>
     <div class="dock-btn-lang">
       <span>🌐</span> EN

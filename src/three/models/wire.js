@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addInkOutline } from '../utils/edges.js';
 
 /**
  * High-Aesthetic Jumper Wire Model inspired by Dilum Sanjaya's design
@@ -27,6 +28,7 @@ export function createJumperWire(startPos, endPos, config = {}) {
     const boot = new THREE.Mesh(bootGeo, bootMat);
     boot.position.y = 0.26;
     boot.castShadow = true;
+    addInkOutline(boot, 25, 0x11161a, 0.9);
     bootGroup.add(boot);
 
     // Ribbed grip collars
@@ -96,21 +98,8 @@ export function createJumperWire(startPos, endPos, config = {}) {
   });
 
   const wireMesh = new THREE.Mesh(tubeGeo, wireMat);
-  wireMesh.castShadow = true;
+  wireMesh.castShadow = false;
   group.add(wireMesh);
-
-  // Optional Two-Tone Dark Stripe along top of cable (as in the Reel!)
-  if (hasStripe && wireColor !== '#334155') {
-    const stripeGeo = new THREE.TubeGeometry(curve, 48, 0.05, 4, false);
-    const stripeMat = new THREE.MeshStandardMaterial({
-      color: 0x1f2428,
-      roughness: 0.5
-    });
-    const stripeMesh = new THREE.Mesh(stripeGeo, stripeMat);
-    stripeMesh.scale.set(1.01, 0.2, 1.01);
-    stripeMesh.position.y += 0.012;
-    group.add(stripeMesh);
-  }
 
   // 3. Electric Current Flow Pulse Particles (energized when circuit runs!)
   const pulseCount = 7;
