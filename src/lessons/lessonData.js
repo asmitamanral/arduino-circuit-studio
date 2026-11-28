@@ -111,7 +111,7 @@ void loop() {
       { id: 'b-d13', anchorId: 'uno-d13', label: 'PIN 13', align: 'right', yOffset: 0.12 },
       { id: 'b-uno-led', anchorId: 'uno-led-l', label: 'BUILT-IN LED', align: 'right', yOffset: 0.05 },
       { id: 'b-led', anchorId: 'bb-e-17', label: 'LED', align: 'right', yOffset: 0.95 },
-      { id: 'b-res', anchorId: 'bb-d-14', label: 'RESISTOR', align: 'right', yOffset: 0.5 }
+      { id: 'b-res', anchorId: 'bb-d-14', label: 'RESISTOR', align: 'left', yOffset: 0.35 }
     ],
     checks: [
       { id: 'c1', label: 'LED placed on the breadboard' },
