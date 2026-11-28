@@ -62,10 +62,10 @@ export function createBreadboard() {
   const baseGeo = new THREE.ExtrudeGeometry(baseShape, extrudeSettings);
   baseGeo.rotateX(Math.PI / 2); // Lay flat on XZ plane
 
-  // Bright Ivory ABS plastic body
+  // Warm Antique Cream ABS plastic body
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xfffdf8,
-    roughness: 0.72,
+    color: 0xfaf6ee,
+    roughness: 0.68,
     metalness: 0.02
   });
 
@@ -81,11 +81,11 @@ export function createBreadboard() {
   canvas.height = 1024;
   const ctx = canvas.getContext('2d');
 
-  // Crisp bright ivory background
-  ctx.fillStyle = '#fffdf9';
+  // Warm buttery antique cream background
+  ctx.fillStyle = '#faf6ee';
   ctx.fillRect(0, 0, 2048, 1024);
 
-  // Vibrant Red (+) and Blue (-) power rail silkscreen lines
+  // Rich Red (+) and Blue (-) power rail silkscreen lines
   ctx.lineWidth = 12;
 
   // Top rails
@@ -95,14 +95,14 @@ export function createBreadboard() {
   ctx.lineTo(1908, 95);
   ctx.stroke();
 
-  ctx.strokeStyle = '#ef4444'; // Red (+)
+  ctx.strokeStyle = '#dc2626'; // Red (+)
   ctx.beginPath();
   ctx.moveTo(140, 165);
   ctx.lineTo(1908, 165);
   ctx.stroke();
 
   // Bottom rails
-  ctx.strokeStyle = '#ef4444'; // Red (+)
+  ctx.strokeStyle = '#dc2626'; // Red (+)
   ctx.beginPath();
   ctx.moveTo(140, 858);
   ctx.lineTo(1908, 858);
@@ -116,20 +116,20 @@ export function createBreadboard() {
 
   // Polarity symbols (+ and −)
   ctx.font = 'bold 52px sans-serif';
-  ctx.fillStyle = '#e53e3e';
+  ctx.fillStyle = '#dc2626';
   ctx.fillText('+', 70, 182);
   ctx.fillText('+', 1945, 182);
   ctx.fillText('+', 70, 876);
   ctx.fillText('+', 1945, 876);
 
-  ctx.fillStyle = '#2b6cb0';
+  ctx.fillStyle = '#2563eb';
   ctx.fillText('−', 70, 112);
   ctx.fillText('−', 1945, 112);
   ctx.fillText('−', 70, 944);
   ctx.fillText('−', 1945, 944);
 
-  // Column numbers (1, 5, 10, 15, 20, 25, 30)
-  ctx.fillStyle = '#4a5568';
+  // Column numbers (warm bronze charcoal)
+  ctx.fillStyle = '#4a3b2c';
   ctx.font = 'bold 34px monospace';
   const xStart = 200;
   const xStep = (1848 - xStart) / 29;

@@ -36,19 +36,19 @@ export function createLedComponent(config = {}) {
 
   const lensGroup = new THREE.Group();
 
-  // 1. Physical Glass/Epoxy Dome
+  // 1. Physical Glass/Epoxy Dome with Optical Refraction
   const bodyGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.36, 32);
   const ledMat = new THREE.MeshPhysicalMaterial({
     color: currentColor,
     emissive: 0x000000,
     emissiveIntensity: 0,
-    roughness: 0.1,
+    roughness: 0.06,
     metalness: 0.05,
-    transmission: 0.75,
-    ior: 1.52,
-    thickness: 0.45,
+    transmission: 0.88,
+    ior: 1.54,
+    thickness: 0.52,
     transparent: true,
-    opacity: 0.94
+    opacity: 0.92
   });
   const bodyMesh = new THREE.Mesh(bodyGeo, ledMat);
   lensGroup.add(bodyMesh);
@@ -64,9 +64,9 @@ export function createLedComponent(config = {}) {
   addInkOutline(rimMesh, 25, 0x1a1a1a, 0.85);
   lensGroup.add(rimMesh);
 
-  // 2. Internal Leadframe: Anvil & Post
+  // 2. Internal Leadframe: Anvil, Post & Glowing Semiconductor Die
   const anvilGeo = new THREE.BoxGeometry(0.09, 0.2, 0.03);
-  const anvilMat = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, metalness: 0.95, roughness: 0.1 });
+  const anvilMat = new THREE.MeshStandardMaterial({ color: 0xedf2f7, metalness: 0.95, roughness: 0.12 });
   const anvil = new THREE.Mesh(anvilGeo, anvilMat);
   anvil.position.set(-0.05, 0.06, 0);
   lensGroup.add(anvil);
@@ -76,12 +76,23 @@ export function createLedComponent(config = {}) {
   post.position.set(0.05, 0.04, 0);
   lensGroup.add(post);
 
+  // Micro semiconductor crystal die atop the anvil
+  const dieGeo = new THREE.BoxGeometry(0.045, 0.045, 0.045);
+  const dieMat = new THREE.MeshStandardMaterial({
+    color: currentColor,
+    emissive: 0x000000,
+    emissiveIntensity: 0
+  });
+  const dieMesh = new THREE.Mesh(dieGeo, dieMat);
+  dieMesh.position.set(-0.05, 0.165, 0);
+  lensGroup.add(dieMesh);
+
   // Emissive Point Light & Soft Optical Glow Halo
-  const light = new THREE.PointLight(currentColor, 0, 4.2);
+  const light = new THREE.PointLight(currentColor, 0, 4.5);
   light.position.set(0, 0.28, 0);
   lensGroup.add(light);
 
-  const haloGeo = new THREE.SphereGeometry(0.42, 24, 16);
+  const haloGeo = new THREE.SphereGeometry(0.48, 24, 16);
   const haloMat = new THREE.MeshBasicMaterial({
     color: currentColor,
     transparent: true,
@@ -90,7 +101,7 @@ export function createLedComponent(config = {}) {
     depthWrite: false
   });
   const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-  haloMesh.position.set(0, 0.08, 0);
+  haloMesh.position.set(0, 0.14, 0);
   lensGroup.add(haloMesh);
 
   lensGroup.position.y = 0.96;
@@ -117,12 +128,16 @@ export function createLedComponent(config = {}) {
     isLit = active;
     if (active) {
       ledMat.emissive.setHex(currentColor);
-      ledMat.emissiveIntensity = 2.0 * brightness;
-      light.intensity = 3.0 * brightness;
-      haloMat.opacity = 0.36 * brightness;
+      ledMat.emissiveIntensity = 2.8 * brightness;
+      dieMat.emissive.setHex(currentColor);
+      dieMat.emissiveIntensity = 4.5 * brightness;
+      light.intensity = 3.6 * brightness;
+      haloMat.opacity = 0.42 * brightness;
     } else {
       ledMat.emissive.setHex(0x000000);
       ledMat.emissiveIntensity = 0;
+      dieMat.emissive.setHex(0x000000);
+      dieMat.emissiveIntensity = 0;
       light.intensity = 0;
       haloMat.opacity = 0;
     }
@@ -131,10 +146,12 @@ export function createLedComponent(config = {}) {
   function setColor(hex) {
     currentColor = hex;
     ledMat.color.setHex(hex);
+    dieMat.color.setHex(hex);
     light.color.setHex(hex);
     haloMat.color.setHex(hex);
     if (isLit) {
       ledMat.emissive.setHex(hex);
+      dieMat.emissive.setHex(hex);
     }
   }
 
@@ -167,9 +184,9 @@ export function createResistorComponent(config = {}) {
   const bodyGeo = new THREE.CylinderGeometry(bodyRadius, bodyRadius, bodyLength, 32);
   bodyGeo.rotateZ(Math.PI / 2);
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xf7e1b5,
-    roughness: 0.36,
-    metalness: 0.05
+    color: 0xebd5aa,
+    roughness: 0.28,
+    metalness: 0.04
   });
   const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
   bodyMesh.position.y = 0.55;

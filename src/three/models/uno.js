@@ -63,12 +63,12 @@ export function createArduinoUno() {
   canvas.height = 2048;
   const ctx = canvas.getContext('2d');
 
-  // Bright Sapphire-Cobalt Arduino Solder Mask
-  ctx.fillStyle = '#2e5ec4';
+  // Warm Artisanal Deep Cobalt Arduino Solder Mask
+  ctx.fillStyle = '#224068';
   ctx.fillRect(0, 0, 2048, 2048);
 
-  // Subtle copper trace grid
-  ctx.strokeStyle = '#244ea8';
+  // Subtle copper trace grid with warm undertones
+  ctx.strokeStyle = '#1b3456';
   ctx.lineWidth = 5;
   for (let i = 120; i < 1920; i += 60) {
     ctx.beginPath();
@@ -77,9 +77,9 @@ export function createArduinoUno() {
     ctx.stroke();
   }
 
-  // Gold annular pads for mounting holes
-  ctx.fillStyle = '#f5c43d';
-  ctx.strokeStyle = '#b58918';
+  // Warm ENIG Gold annular pads for mounting holes
+  ctx.fillStyle = '#e5b869';
+  ctx.strokeStyle = '#b8892f';
   ctx.lineWidth = 10;
   const mapCoord = (x, z) => ({
     cx: ((x + w2) / pcbWidth) * 2048,
@@ -92,15 +92,15 @@ export function createArduinoUno() {
     ctx.arc(pt.cx, pt.cy, 58, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#2e5ec4';
+    ctx.fillStyle = '#224068';
     ctx.beginPath();
     ctx.arc(pt.cx, pt.cy, 42, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#f5c43d';
+    ctx.fillStyle = '#e5b869';
   });
 
-  // Silkscreen Graphics (High-Contrast Crisp White & Cream)
-  ctx.fillStyle = '#ffffff';
+  // Silkscreen Graphics (Warm Antique Cream)
+  ctx.fillStyle = '#fffdf5';
 
   // Arduino Infinity Logo
   ctx.lineWidth = 16;
@@ -159,7 +159,7 @@ export function createArduinoUno() {
   });
 
   const sideMat = new THREE.MeshStandardMaterial({
-    color: 0x2e5ec4,
+    color: 0x1b3456,
     roughness: 0.68,
     metalness: 0.04
   });

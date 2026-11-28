@@ -109,11 +109,11 @@ export class Workspace3D {
     const height = this.container.clientHeight || window.innerHeight;
     const isSoftwareGl = this.detectSoftwareWebGL();
 
-    // 1. Cozy Warm Morning Backdrop + Horizon Fog
-    const bgHex = 0xfdf5e6;
+    // 1. Cozy Warm Studio Backdrop + Horizon Fog
+    const bgHex = 0xf5ebe0;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(bgHex);
-    this.scene.fog = new THREE.FogExp2(bgHex, 0.012);
+    this.scene.fog = new THREE.FogExp2(bgHex, 0.0035);
 
     // 2. Isometric Illustration Camera (Low FOV = 23° removes perspective distortion with comfortable framing)
     this.camera = new THREE.PerspectiveCamera(23, width / height, 0.1, 120);
@@ -131,7 +131,7 @@ export class Workspace3D {
     this.renderer.shadowMap.enabled = !isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.16;
+    this.renderer.toneMappingExposure = 1.06;
     this.container.appendChild(this.renderer.domElement);
 
     this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -141,7 +141,7 @@ export class Workspace3D {
     // Studio environment reflections for metallic USB, capacitors & gold contacts
     const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.52;
+    this.scene.environmentIntensity = 0.58;
     pmremGenerator.dispose();
 
     // 4. Smooth Orbit Controls
@@ -157,22 +157,22 @@ export class Workspace3D {
       this.targetControlsTarget = null;
     });
 
-    // 5. Three-Point Cozy Desk Lighting (stored on this for ambience modes)
-    this.ambientLight = new THREE.AmbientLight(0xfffaf0, 1.15);
+    // 5. Three-Point Golden Afternoon Lighting
+    this.ambientLight = new THREE.AmbientLight(0xfff3de, 0.82);
     this.scene.add(this.ambientLight);
 
-    this.hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xe8d9bf, 0.95);
+    this.hemiLight = new THREE.HemisphereLight(0xfffaec, 0xd4a373, 0.58);
     this.hemiLight.position.set(0, 25, 0);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xfff3db, 1.58);
-    this.sunLight.position.set(-14, 28, 14);
+    this.sunLight = new THREE.DirectionalLight(0xffe6bd, 1.48);
+    this.sunLight.position.set(-15, 26, 13);
     this.sunLight.castShadow = !isSoftwareGl;
     this.sunLight.shadow.mapSize.width = 2048;
     this.sunLight.shadow.mapSize.height = 2048;
-    this.sunLight.shadow.bias = -0.0002;
+    this.sunLight.shadow.bias = -0.0003;
     this.sunLight.shadow.normalBias = 0.015;
-    this.sunLight.shadow.radius = 3.5;
+    this.sunLight.shadow.radius = 3.6;
     this.sunLight.shadow.camera.near = 5;
     this.sunLight.shadow.camera.far = 55;
     this.sunLight.shadow.camera.left = -18;
@@ -181,9 +181,35 @@ export class Workspace3D {
     this.sunLight.shadow.camera.bottom = -18;
     this.scene.add(this.sunLight);
 
-    this.fillLight = new THREE.DirectionalLight(0xeef6ff, 0.56);
-    this.fillLight.position.set(14, 14, -10);
+    this.fillLight = new THREE.DirectionalLight(0xffe2cc, 0.38);
+    this.fillLight.position.set(14, 12, -8);
     this.scene.add(this.fillLight);
+
+    // Floating golden sunbeam motes (delicate warm particles drifting over desk)
+    const moteCount = 45;
+    const motePos = new Float32Array(moteCount * 3);
+    this.moteInitialPos = [];
+    for (let i = 0; i < moteCount; i++) {
+      const x = (Math.random() - 0.5) * 22;
+      const y = 0.6 + Math.random() * 5.0;
+      const z = (Math.random() - 0.5) * 16;
+      motePos[i * 3] = x;
+      motePos[i * 3 + 1] = y;
+      motePos[i * 3 + 2] = z;
+      this.moteInitialPos.push({ x, y, z, speed: 0.3 + Math.random() * 0.4, phase: Math.random() * Math.PI * 2 });
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const moteMat = new THREE.PointsMaterial({
+      color: 0xfde68a,
+      size: 0.09,
+      transparent: true,
+      opacity: 0.45,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    this.moteParticles = new THREE.Points(moteGeo, moteMat);
+    this.scene.add(this.moteParticles);
 
     // 6. Warm Oak Desk, Stitched Cream Drafting Mat & Cozy Peripheral Props
     this.createIsometricGround();
@@ -213,49 +239,49 @@ export class Workspace3D {
 
     // 1. Ceramic Coffee Mug (top-right above Uno)
     this.coffeeMug = createCoffeeMugProp();
-    this.coffeeMug.group.position.set(6.2, -0.01, -3.8);
+    this.coffeeMug.group.position.set(5.2, -0.01, -4.2);
     this.coffeeMug.group.rotation.y = 0.45;
     this.cozyPropsGroup.add(this.coffeeMug.group);
 
-    // 2. Drafting Notebook & Brass Ruler (upper-middle above Uno/center)
+    // 2. Drafting Notebook & Brass Ruler (upper-middle behind boards)
     this.notebookRuler = createNotebookAndRulerProp();
-    this.notebookRuler.group.position.set(0.6, -0.01, -3.8);
-    this.notebookRuler.group.rotation.y = -0.28;
+    this.notebookRuler.group.position.set(0.0, -0.01, -4.2);
+    this.notebookRuler.group.rotation.y = -0.22;
     this.cozyPropsGroup.add(this.notebookRuler.group);
 
     // 3. Drafting Pencil (top-left above breadboard)
     this.pencil = createDraftingPencilProp();
-    this.pencil.group.position.set(-4.5, -0.01, -3.8);
-    this.pencil.group.rotation.y = -0.22;
+    this.pencil.group.position.set(-4.6, -0.01, -3.8);
+    this.pencil.group.rotation.y = -0.32;
     this.cozyPropsGroup.add(this.pencil.group);
 
     // 4. Yellow Digital Multimeter (front center between boards)
     this.dmmProp = createMultimeterProp();
-    this.dmmProp.group.position.set(0.4, -0.01, 3.4);
-    this.dmmProp.group.rotation.y = -0.24;
+    this.dmmProp.group.position.set(0.6, -0.01, 3.6);
+    this.dmmProp.group.rotation.y = -0.32;
     this.cozyPropsGroup.add(this.dmmProp.group);
 
     // 5. Brass Magnifying Glass (between Uno and Multimeter)
     this.magGlass = createMagnifyingGlassProp();
-    this.magGlass.group.position.set(2.4, -0.01, 2.2);
-    this.magGlass.group.rotation.y = -0.85;
+    this.magGlass.group.position.set(2.0, -0.01, 3.2);
+    this.magGlass.group.rotation.y = -0.45;
     this.cozyPropsGroup.add(this.magGlass.group);
 
-    // 6. Terracotta Succulent Planter (bottom center)
+    // 6. Terracotta Succulent Planter (front-left, below breadboard)
     this.succulent = createSucculentPotProp();
-    this.succulent.group.position.set(-1.4, -0.01, 4.4);
+    this.succulent.group.position.set(-1.8, -0.01, 4.4);
     this.cozyPropsGroup.add(this.succulent.group);
 
-    // 7. Wire Stripper / Pliers & Solder Spool (bottom left below breadboard)
+    // 7. Wire Stripper / Pliers & Solder Spool (left side, clear of breadboard)
     this.pliersAndSolder = createPliersAndSolderProp();
-    this.pliersAndSolder.group.position.set(-6.8, -0.01, 1.4);
-    this.pliersAndSolder.group.rotation.y = -0.15;
+    this.pliersAndSolder.group.position.set(-7.6, -0.01, 0.8);
+    this.pliersAndSolder.group.rotation.y = -0.22;
     this.cozyPropsGroup.add(this.pliersAndSolder.group);
 
-    // 8. Loose Component Cards & Wire Ribbon
+    // 8. Loose Component Cards & Wire Ribbon (bottom-left)
     this.looseParts = createLooseComponentsAndRibbonProp();
-    this.looseParts.group.position.set(-1.0, -0.01, -1.8);
-    this.looseParts.group.rotation.y = 0.42;
+    this.looseParts.group.position.set(-4.5, -0.01, 3.8);
+    this.looseParts.group.rotation.y = 0.35;
     this.cozyPropsGroup.add(this.looseParts.group);
 
     this.scene.add(this.cozyPropsGroup);
@@ -263,44 +289,44 @@ export class Workspace3D {
 
   setBenchAmbience(mode = 'sunlit') {
     if (mode === 'lamp') {
-      const bg = 0xfaf0dc;
+      const bg = 0xf7e9cf;
       this.scene.background.setHex(bg);
       this.scene.fog.color.setHex(bg);
-      this.ambientLight.color.setHex(0xffefd2);
-      this.ambientLight.intensity = 1.05;
-      this.hemiLight.color.setHex(0xffe7bd);
-      this.hemiLight.intensity = 0.85;
-      this.sunLight.color.setHex(0xffd796);
-      this.sunLight.intensity = 1.85;
-      this.fillLight.color.setHex(0xffecc8);
-      this.fillLight.intensity = 0.48;
-      this.renderer.toneMappingExposure = 1.15;
+      this.ambientLight.color.setHex(0xffe5b8);
+      this.ambientLight.intensity = 0.95;
+      this.hemiLight.color.setHex(0xffdeb0);
+      this.hemiLight.intensity = 0.65;
+      this.sunLight.color.setHex(0xffc272);
+      this.sunLight.intensity = 1.65;
+      this.fillLight.color.setHex(0xffdfb8);
+      this.fillLight.intensity = 0.35;
+      this.renderer.toneMappingExposure = 1.08;
     } else if (mode === 'evening') {
-      const bg = 0x1e2530;
+      const bg = 0x1c232e;
       this.scene.background.setHex(bg);
       this.scene.fog.color.setHex(bg);
-      this.ambientLight.color.setHex(0x8ba2c7);
-      this.ambientLight.intensity = 0.65;
-      this.hemiLight.color.setHex(0x9fb8de);
-      this.hemiLight.intensity = 0.52;
-      this.sunLight.color.setHex(0xffc978);
-      this.sunLight.intensity = 1.55;
-      this.fillLight.color.setHex(0x7496c9);
-      this.fillLight.intensity = 0.42;
-      this.renderer.toneMappingExposure = 1.05;
+      this.ambientLight.color.setHex(0x758eb7);
+      this.ambientLight.intensity = 0.55;
+      this.hemiLight.color.setHex(0x8faad9);
+      this.hemiLight.intensity = 0.42;
+      this.sunLight.color.setHex(0xffb05c);
+      this.sunLight.intensity = 1.35;
+      this.fillLight.color.setHex(0x5b7aa8);
+      this.fillLight.intensity = 0.32;
+      this.renderer.toneMappingExposure = 1.02;
     } else {
-      const bg = 0xfdf5e6;
+      const bg = 0xf5ebe0;
       this.scene.background.setHex(bg);
       this.scene.fog.color.setHex(bg);
-      this.ambientLight.color.setHex(0xfffaf0);
-      this.ambientLight.intensity = 1.15;
-      this.hemiLight.color.setHex(0xfffdf8);
-      this.hemiLight.intensity = 0.95;
-      this.sunLight.color.setHex(0xfff3db);
-      this.sunLight.intensity = 1.58;
-      this.fillLight.color.setHex(0xeef6ff);
-      this.fillLight.intensity = 0.56;
-      this.renderer.toneMappingExposure = 1.16;
+      this.ambientLight.color.setHex(0xfff3de);
+      this.ambientLight.intensity = 0.82;
+      this.hemiLight.color.setHex(0xfffaec);
+      this.hemiLight.intensity = 0.58;
+      this.sunLight.color.setHex(0xffe6bd);
+      this.sunLight.intensity = 1.48;
+      this.fillLight.color.setHex(0xffe2cc);
+      this.fillLight.intensity = 0.38;
+      this.renderer.toneMappingExposure = 1.06;
     }
   }
 
@@ -336,10 +362,10 @@ export class Workspace3D {
   setupHardware() {
     // 1. Breadboard on LEFT (aligned to diorama angle matching Image 2)
     this.breadboard = createBreadboard();
-    this.breadboard.group.position.set(-3.85, 0, 0.45);
+    this.breadboard.group.position.set(-4.2, 0, 0.2);
     this.breadboard.group.rotation.y = -0.55;
     this.scene.add(this.breadboard.group);
-    this.createContactShadow(9.6, 6.4, -3.85, 0.45, -0.55);
+    this.createContactShadow(9.6, 6.4, -4.2, 0.2, -0.55);
 
     this.breadboard.anchors.forEach(a => {
       const worldPos = a.position.clone().applyEuler(this.breadboard.group.rotation).add(this.breadboard.group.position);
@@ -350,10 +376,10 @@ export class Workspace3D {
 
     // 2. Arduino Uno on RIGHT (with USB port facing right)
     this.uno = createArduinoUno();
-    this.uno.group.position.set(3.75, 0, -0.35);
+    this.uno.group.position.set(4.2, 0, -0.2);
     this.uno.group.rotation.y = -0.55 + Math.PI;
     this.scene.add(this.uno.group);
-    this.createContactShadow(7.8, 6.2, 3.75, -0.35, -0.55 + Math.PI);
+    this.createContactShadow(7.8, 6.2, 4.2, -0.2, -0.55 + Math.PI);
 
     this.uno.anchors.forEach(a => {
       const worldPos = a.position.clone().applyEuler(this.uno.group.rotation).add(this.uno.group.position);
@@ -372,9 +398,9 @@ export class Workspace3D {
       source: 'uno'
     });
 
-    // 3. Orange USB Cable plugged into Uno's USB port
+    // 3. Orange USB Cable plugged directly into Uno's USB port
     this.usbCable = createOrangeUsbCableProp();
-    this.usbCable.group.position.set(-2.87, 0.2, -1.45);
+    this.usbCable.group.position.set(-3.50, 0.74, -1.42);
     this.uno.group.add(this.usbCable.group);
   }
 
@@ -1154,6 +1180,18 @@ export class Workspace3D {
     }
 
     this.controls.update();
+
+    // Animate golden drifting sunbeam motes
+    if (this.moteParticles && this.moteInitialPos) {
+      const posAttr = this.moteParticles.geometry.attributes.position;
+      const t = this.elapsedTime;
+      for (let i = 0; i < this.moteInitialPos.length; i++) {
+        const m = this.moteInitialPos[i];
+        posAttr.setY(i, m.y + Math.sin(t * m.speed + m.phase) * 0.28);
+        posAttr.setX(i, m.x + Math.cos(t * m.speed * 0.65 + m.phase) * 0.18);
+      }
+      posAttr.needsUpdate = true;
+    }
 
     for (const [id, wire] of this.wires) {
       if (wire.updateAnimation) {

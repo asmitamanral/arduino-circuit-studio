@@ -67,7 +67,7 @@ export function createJumperWire(startPos, endPos, config = {}) {
 
   // 2. Smooth Catenary Curve
   const dist = startPos.distanceTo(endPos);
-  const archHeight = Math.max(1.15, Math.min(3.2, dist * 0.38 + 0.5));
+  const archHeight = Math.max(0.85, Math.min(2.1, dist * 0.22 + 0.4));
 
   const p0 = startPos.clone().add(new THREE.Vector3(0, 0.45, 0));
   const p4 = endPos.clone().add(new THREE.Vector3(0, 0.45, 0));
