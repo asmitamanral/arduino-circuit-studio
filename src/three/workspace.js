@@ -116,9 +116,18 @@ export class Workspace3D {
     this.scene.background = new THREE.Color(bgHex);
     this.scene.fog = new THREE.FogExp2(bgHex, 0.0035);
 
-    // 2. Isometric Illustration Camera (Low FOV = 23° removes perspective distortion with comfortable framing)
-    this.camera = new THREE.PerspectiveCamera(23, width / height, 0.1, 120);
-    this.camera.position.set(-0.2, 16.5, 19.5);
+    // 2. True Isometric Orthographic Camera matching Dilum Sanjaya's blueprint illustration
+    const aspect = width / height;
+    this.frustumSize = 13;
+    this.camera = new THREE.OrthographicCamera(
+      (-this.frustumSize * aspect) / 2,
+      (this.frustumSize * aspect) / 2,
+      this.frustumSize / 2,
+      -this.frustumSize / 2,
+      0.1,
+      200
+    );
+    this.camera.position.set(-0.2, 22, 26);
 
     // 3. Renderer with Crisp Antialiasing & Soft Shadows
     this.renderer = new THREE.WebGLRenderer({
@@ -149,13 +158,14 @@ export class Workspace3D {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = !isSoftwareGl;
     this.controls.dampingFactor = 0.06;
-    this.controls.target.set(0.1, 0.35, 0);
+    this.controls.target.set(0.0, 0.35, 0);
     this.controls.maxPolarAngle = Math.PI / 2.12;
-    this.controls.minDistance = 8;
-    this.controls.maxDistance = 42;
+    this.controls.minZoom = 0.6;
+    this.controls.maxZoom = 4.0;
     this.controls.addEventListener('start', () => {
       this.targetCameraPos = null;
       this.targetControlsTarget = null;
+      this.targetZoom = null;
     });
 
     // 5. Three-Point Golden Afternoon Lighting
@@ -913,17 +923,21 @@ export class Workspace3D {
 
   setCameraPreset(presetName) {
     if (presetName === 'topdown') {
-      this.targetCameraPos = new THREE.Vector3(0, 18, 0.1);
+      this.targetCameraPos = new THREE.Vector3(0, 30, 0.1);
       this.targetControlsTarget = new THREE.Vector3(0, 0, 0);
+      this.targetZoom = 1.0;
     } else if (presetName === 'uno') {
-      this.targetCameraPos = new THREE.Vector3(4.2, 7.2, 8.2);
+      this.targetCameraPos = new THREE.Vector3(4.2, 16, 18);
       this.targetControlsTarget = new THREE.Vector3(4.2, 0.35, -0.2);
+      this.targetZoom = 1.95;
     } else if (presetName === 'breadboard') {
-      this.targetCameraPos = new THREE.Vector3(-4.2, 7.2, 8.2);
+      this.targetCameraPos = new THREE.Vector3(-4.2, 16, 18);
       this.targetControlsTarget = new THREE.Vector3(-4.2, 0.35, 0.2);
+      this.targetZoom = 1.95;
     } else {
-      this.targetCameraPos = new THREE.Vector3(-0.2, 16.5, 19.5);
+      this.targetCameraPos = new THREE.Vector3(-0.2, 22, 26);
       this.targetControlsTarget = new THREE.Vector3(0.0, 0.35, 0);
+      this.targetZoom = 1.0;
     }
   }
 
@@ -940,7 +954,11 @@ export class Workspace3D {
       if (!this.container) return;
       const width = this.container.clientWidth;
       const height = this.container.clientHeight;
-      this.camera.aspect = width / height;
+      const aspect = width / height;
+      this.camera.left = (-this.frustumSize * aspect) / 2;
+      this.camera.right = (this.frustumSize * aspect) / 2;
+      this.camera.top = this.frustumSize / 2;
+      this.camera.bottom = -this.frustumSize / 2;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(width, height);
     });
@@ -1166,6 +1184,14 @@ export class Workspace3D {
 
     if (this.coffeeMug) {
       this.coffeeMug.update(this.elapsedTime);
+    }
+
+    if (this.targetZoom !== null && this.targetZoom !== undefined) {
+      this.camera.zoom = THREE.MathUtils.damp(this.camera.zoom, this.targetZoom, 7, delta);
+      this.camera.updateProjectionMatrix();
+      if (Math.abs(this.camera.zoom - this.targetZoom) < 0.01) {
+        this.targetZoom = null;
+      }
     }
 
     if (this.targetCameraPos) {

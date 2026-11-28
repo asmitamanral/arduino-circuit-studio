@@ -39,18 +39,14 @@
 body {
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-oatmeal);
-  background-image:
-    radial-gradient(circle at 18% 0%, rgba(247, 203, 127, 0.22) 0%, transparent 45%),
-    radial-gradient(rgba(145, 110, 72, 0.09) 1px, transparent 0);
-  background-size: 100% 100%, 18px 18px;
   color: var(--ink-espresso);
-  overflow-y: auto;
-  overflow-x: hidden;
-  min-height: 100vh;
+  overflow: hidden;
+  height: 100vh;
   width: 100vw;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
+  position: relative;
 }
 
 button, select, input {
@@ -74,26 +70,32 @@ textarea:focus-visible {
 }
 
 /* =====================================================
-   1. COZY HEADER
+   1. COZY FLOATING TOP BAR
    ===================================================== */
 .top-header {
-  height: 68px;
-  background: linear-gradient(180deg, #fdf4e3 0%, #f5e9cf 60%, #efdfbf 100%);
-  border-bottom: 2px solid var(--border-strong);
+  position: fixed;
+  top: 14px;
+  left: 74px;
+  right: 16px;
+  height: 52px;
+  background: rgba(254, 250, 242, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 0 20px;
-  z-index: 20;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(84, 58, 28, 0.08);
+  gap: 14px;
+  padding: 0 16px;
+  z-index: 30;
+  box-shadow: 0 4px 18px rgba(60, 42, 22, 0.08);
 }
 
 .brand-section {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -102,23 +104,23 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 34px;
+  width: 40px;
+  height: 30px;
   background: var(--bg-card);
   border: 1px solid var(--border-warm);
-  border-radius: 10px;
+  border-radius: 9px;
   box-shadow: 0 1px 4px rgba(56, 38, 20, 0.05);
 }
 
 .brand-titles {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
 }
 
 .brand-title {
   font-family: 'Fraunces', 'Plus Jakarta Sans', serif;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink-espresso);
@@ -126,7 +128,7 @@ textarea:focus-visible {
 }
 
 .brand-subtitle {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
   color: var(--ink-muted);
   letter-spacing: 0.08em;
@@ -287,65 +289,66 @@ textarea:focus-visible {
 }
 
 /* =====================================================
-   2. MAIN WORKSPACE (Default: Stacked Diorama Story View)
+   2. MAIN WORKSPACE (Full-Screen 3D Studio Canvas matching Dilum Sanjaya)
    ===================================================== */
 .studio-workspace {
-  flex: 1;
-  display: grid;
-  /* icon-nav | 3D viewport (flex) | editorial sidebar */
-  grid-template-columns: 52px 1fr;
-  grid-template-rows: auto;
-  padding: 6px 16px 24px 0;
-  gap: 14px;
-  height: auto;
-  overflow: visible;
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: block;
+  padding: 0;
+  pointer-events: none;
 }
 
 /* =====================================================
-   LEFT ICON NAV SIDEBAR
+   LEFT ICON NAV SIDEBAR (Exact match to Dilum Sanjaya reference)
    ===================================================== */
 .left-icon-nav {
-  grid-row: 1 / span 2;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
   width: 52px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 10px 0 14px;
-  gap: 0;
-  background: linear-gradient(180deg, #f9f1e3 0%, #f2e8d5 100%);
-  border-right: 1px solid var(--border-warm);
-  position: sticky;
-  top: 0;
-  align-self: start;
-  min-height: calc(100vh - 64px);
+  padding: 12px 0 14px;
+  gap: 8px;
+  background: #ebdcc8;
+  border-right: 1.5px solid #d4c1a7;
+  z-index: 30;
+  pointer-events: auto;
+  box-shadow: 2px 0 12px rgba(60, 42, 22, 0.05);
 }
 
 .nav-brand-mark {
   width: 36px;
   height: 36px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-warm);
+  background: #f8efe2;
+  border: 1px solid #d4c1a7;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 1px 4px rgba(56, 38, 20, 0.07);
   flex-shrink: 0;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 
 .nav-divider-rule {
-  width: 28px;
+  width: 26px;
   height: 1px;
-  background: var(--border-warm);
-  margin-bottom: 8px;
+  background: #d4c1a7;
+  margin-bottom: 4px;
 }
 
 .nav-icon-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex: 1;
 }
 
@@ -353,28 +356,28 @@ textarea:focus-visible {
   position: relative;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink-muted);
+  color: #241c16;
   flex-shrink: 0;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .nav-icon-btn:hover {
-  background: var(--bg-hover);
-  color: var(--ink-espresso);
+  background: #dfceb8;
+  color: #0f8b8d;
 }
 
 .nav-icon-btn.active {
-  background: rgba(15, 139, 141, 0.13);
-  color: var(--accent-teal);
+  background: #dfceb8;
+  color: #0f8b8d;
 }
 
 .nav-icon-btn.nav-settings {
   margin-top: auto;
-  color: var(--ink-muted);
+  color: #241c16;
 }
 
 /* Tooltip on hover */
@@ -416,17 +419,19 @@ textarea:focus-visible {
   flex: 1;
 }
 
-/* 3D ISOMETRIC VIEWPORT (Full-width cozy maker workbench diorama) */
+/* 3D ISOMETRIC VIEWPORT (Full-Screen Canvas) */
 .viewport-card-frame {
-  background-color: #f5ead4;
-  border: 2px solid var(--border-strong);
-  border-radius: 16px;
-  box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 4px rgba(214, 192, 157, 0.18);
-  position: relative;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+  pointer-events: auto;
   overflow: hidden;
-  height: 60vh;
-  min-height: 460px;
-  max-height: 620px;
 }
 
 /* WARM DRAFTING GRID BACKDROP — graph paper with sun-glow */
@@ -546,7 +551,7 @@ body.layout-split .viewport-card-frame {
   z-index: 5;
 }
 
-/* DOT + CHIP CALLOUTS — dark pill style matching reference illustration */
+/* DOT + CHIP CALLOUTS — matching Dilum Sanjaya reference */
 .screen-badge {
   position: absolute;
   transform: translate(0, -50%);
@@ -556,6 +561,7 @@ body.layout-split .viewport-card-frame {
   pointer-events: auto;
   cursor: pointer;
   transition: transform 0.16s var(--ease-settle);
+  z-index: 10;
 }
 
 .screen-badge.align-left {
@@ -567,53 +573,55 @@ body.layout-split .viewport-card-frame {
   z-index: 12;
 }
 
-.screen-badge:hover .badge-chip {
-  background: #1e1510;
-  box-shadow: 0 6px 18px rgba(36, 28, 22, 0.35);
-}
-
-/* Bright teal glowing dot */
+/* Glowing cyan locator dot with crisp white border */
 .badge-dot {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #14d6c0;
-  border: 2px solid rgba(255,255,255,0.9);
-  box-shadow: 0 0 0 3px rgba(20, 214, 192, 0.28), 0 2px 6px rgba(20, 214, 192, 0.4);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(20, 214, 192, 0.4), 0 2px 6px rgba(20, 214, 192, 0.5);
   flex-shrink: 0;
 }
 
-/* Dark pill label matching reference */
+/* Cream / white pill label with dark text matching Dilum Sanjaya reference */
 .badge-chip {
-  background: #241c16;
-  border: none;
+  background: #fffdf7;
+  border: 1px solid #dcd1c0;
   padding: 4px 10px;
-  border-radius: 999px;
-  box-shadow: 0 3px 10px rgba(36, 28, 22, 0.28);
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(50, 36, 20, 0.14);
+  transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.screen-badge:hover .badge-chip {
+  background: #ffffff;
+  border-color: #0f8b8d;
+  box-shadow: 0 4px 14px rgba(50, 36, 20, 0.22);
 }
 
 .badge-text {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: #f5f0e8;
-  letter-spacing: 0.06em;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #241c16;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* FLOATING TOOL DOCK (Top-Left, solid warm cardstock — no backdrop-filter over WebGL) */
+/* FLOATING TOOL DOCK (Top-Left, positioned cleanly below top bar) */
 .floating-tool-dock {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  z-index: 15;
+  top: 74px;
+  left: 66px;
+  z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
   max-width: calc(100% - 290px);
+  pointer-events: auto;
 }
 
 .dock-main-row {
@@ -883,8 +891,8 @@ body.layout-split .viewport-card-frame {
 /* TOP-RIGHT BUILD COACH & SELECTION CARDS */
 .viewport-top-right {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 74px;
+  right: 18px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -1076,16 +1084,80 @@ body.layout-split .viewport-card-frame {
 }
 
 /* =====================================================
-   3. RIGHT COZY SKETCHBOOK SIDEBAR
+   3. SLIDE-OUT RIGHT CIRCUIT GUIDE & INSPECTOR DRAWER
    ===================================================== */
 .editorial-sidebar {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  bottom: 14px;
+  width: 440px;
+  max-width: calc(100vw - 84px);
+  background: rgba(255, 252, 246, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 16px;
+  box-shadow: 0 16px 44px rgba(42, 28, 16, 0.2);
+  z-index: 45;
+  transform: translateX(calc(100% + 30px));
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  padding: 16px;
   overflow-y: auto;
-  padding-right: 4px;
+  pointer-events: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(58, 42, 28, 0.18) transparent;
+}
+
+.editorial-sidebar.drawer-open {
+  transform: translateX(0);
+}
+
+.drawer-header-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-warm);
+  margin-bottom: 2px;
+}
+
+.drawer-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.drawer-title {
+  font-family: 'Fraunces', 'Plus Jakarta Sans', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-espresso);
+}
+
+.drawer-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.drawer-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.drawer-close-btn:hover {
+  background: var(--bg-hover);
+  color: var(--ink-espresso);
 }
 
 .editorial-sidebar::-webkit-scrollbar {

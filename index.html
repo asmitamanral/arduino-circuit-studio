@@ -60,10 +60,13 @@
         <button class="preset-chip-btn" data-preset="breadboard">Board</button>
       </div>
 
-      <div class="layout-toggle-group camera-preset-group" role="group" aria-label="Workbench Layout">
-        <button class="preset-chip-btn active" id="layoutStackedBtn" title="Stacked Diorama Story View">Story</button>
-        <button class="preset-chip-btn" id="layoutSplitBtn" title="Side-by-side Split View">Split</button>
-      </div>
+      <button class="preset-chip-btn inspector-toggle-chip" id="toggleInspectorBtn" title="Toggle Circuit Guide &amp; Code Editor">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <path d="M8 21h8M12 17v4"/>
+        </svg>
+        <span>Guide &amp; Code</span>
+      </button>
 
       <select class="speed-select" id="speedSelect" title="Simulation Speed" aria-label="Simulation Speed">
         <option value="0.5">0.5× Slow</option>
@@ -381,8 +384,19 @@
       </div>
     </section>
 
-    <!-- RIGHT: COZY ILLUSTRATED SKETCHBOOK & SIMULATOR -->
-    <aside class="editorial-sidebar" aria-label="Lesson Guide and Simulator">
+    <!-- SLIDE-OUT RIGHT CIRCUIT GUIDE & INSPECTOR DRAWER -->
+    <aside class="editorial-sidebar" id="editorialSidebar" aria-label="Lesson Guide and Simulator">
+      <div class="drawer-header-strip">
+        <div class="drawer-title-group">
+          <span class="drawer-title">Circuit Guide &amp; Code</span>
+          <span class="drawer-sub">Interactive sketch, oscilloscope &amp; specs</span>
+        </div>
+        <button class="drawer-close-btn" id="closeDrawerBtn" aria-label="Close Inspector">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
 
       <!-- ILLUSTRATED LESSONS GALLERY STRIP -->
       <div class="lessons-section-header">

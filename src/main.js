@@ -1402,13 +1402,23 @@ document.getElementById('homeCameraBtn').addEventListener('click', () => {
 });
 document.getElementById('zoomInBtn').addEventListener('click', () => {
   if (soundEnabled) soundManager.playClick();
-  workspace.camera.position.multiplyScalar(0.88);
-  workspace.controls.update();
+  if (workspace.camera && workspace.camera.isOrthographicCamera) {
+    workspace.camera.zoom = Math.min(workspace.camera.zoom * 1.2, 4.0);
+    workspace.camera.updateProjectionMatrix();
+  } else {
+    workspace.camera.position.multiplyScalar(0.88);
+    workspace.controls.update();
+  }
 });
 document.getElementById('zoomOutBtn').addEventListener('click', () => {
   if (soundEnabled) soundManager.playClick();
-  workspace.camera.position.multiplyScalar(1.14);
-  workspace.controls.update();
+  if (workspace.camera && workspace.camera.isOrthographicCamera) {
+    workspace.camera.zoom = Math.max(workspace.camera.zoom / 1.2, 0.6);
+    workspace.camera.updateProjectionMatrix();
+  } else {
+    workspace.camera.position.multiplyScalar(1.14);
+    workspace.controls.update();
+  }
 });
 
 // Keyboard Navigation & Shortcuts
@@ -1492,6 +1502,37 @@ document.querySelectorAll('.component-card-btn[data-part]').forEach(btn => {
   });
 });
 
+// Circuit Guide & Inspector Slide-out Drawer
+const editorialSidebar = document.getElementById('editorialSidebar');
+const toggleInspectorBtn = document.getElementById('toggleInspectorBtn');
+const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+function toggleGuideDrawer(forceState) {
+  if (!editorialSidebar) return;
+  const shouldOpen = forceState !== undefined ? forceState : !editorialSidebar.classList.contains('drawer-open');
+  if (shouldOpen) {
+    editorialSidebar.classList.add('drawer-open');
+    if (toggleInspectorBtn) toggleInspectorBtn.classList.add('active');
+  } else {
+    editorialSidebar.classList.remove('drawer-open');
+    if (toggleInspectorBtn) toggleInspectorBtn.classList.remove('active');
+  }
+}
+
+if (toggleInspectorBtn) {
+  toggleInspectorBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    toggleGuideDrawer();
+  });
+}
+
+if (closeDrawerBtn) {
+  closeDrawerBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    toggleGuideDrawer(false);
+  });
+}
+
 // Left Icon Navigation Actions
 document.querySelectorAll('.left-icon-nav .nav-icon-btn[data-nav]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1501,6 +1542,7 @@ document.querySelectorAll('.left-icon-nav .nav-icon-btn[data-nav]').forEach(btn 
 
     const target = btn.dataset.nav;
     if (target === 'lessons') {
+      toggleGuideDrawer(true);
       const el = document.querySelector('.lessons-section-header');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     } else if (target === 'parts') {
@@ -1510,6 +1552,7 @@ document.querySelectorAll('.left-icon-nav .nav-icon-btn[data-nav]').forEach(btn 
     } else if (target === 'simulate') {
       if (runSimulationBtn) runSimulationBtn.click();
     } else if (target === 'scope') {
+      toggleGuideDrawer(true);
       const el = document.querySelector('.oscilloscope-section');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
@@ -1520,9 +1563,7 @@ const settingsNavBtn = document.querySelector('.left-icon-nav .nav-settings');
 if (settingsNavBtn) {
   settingsNavBtn.addEventListener('click', () => {
     if (soundEnabled) soundManager.playClick();
-    const isSplit = document.body.classList.contains('layout-split');
-    setStudioLayout(isSplit ? 'story' : 'split');
-    showHoverCard('Layout Toggled', isSplit ? 'Switched to Story View' : 'Switched to Split Studio View');
+    toggleGuideDrawer(true);
   });
 }
 
