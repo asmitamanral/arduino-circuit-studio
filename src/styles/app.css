@@ -473,12 +473,11 @@ textarea:focus-visible {
 }
 
 .top-left-tag {
-  top: 10px;
-  left: 14px;
+  display: none;
 }
 
 .bottom-center-tag {
-  bottom: 10px;
+  bottom: 56px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -862,14 +861,14 @@ body.layout-split .viewport-card-frame {
 /* BOTTOM-LEFT INFO CARD */
 .hover-info-card {
   position: absolute;
-  bottom: 16px;
-  left: 16px;
+  bottom: 18px;
+  left: 68px;
   background: rgba(255, 252, 245, 0.97);
-  border: 1px solid var(--border-warm);
+  border: 1.5px solid var(--border-warm);
   border-radius: 14px;
-  padding: 13px 16px;
-  max-width: 288px;
-  box-shadow: 0 4px 16px rgba(48, 32, 16, 0.09);
+  padding: 12px 16px;
+  max-width: 290px;
+  box-shadow: 0 4px 18px rgba(48, 32, 16, 0.1);
   z-index: 10;
   transition: opacity 0.18s ease;
 }
