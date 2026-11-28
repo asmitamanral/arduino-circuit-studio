@@ -17,7 +17,13 @@ import {
   createOakDeskAndMat,
   createCoffeeMugProp,
   createDraftingPencilProp,
-  createSucculentPotProp
+  createSucculentPotProp,
+  createMultimeterProp,
+  createMagnifyingGlassProp,
+  createNotebookAndRulerProp,
+  createPliersAndSolderProp,
+  createLooseComponentsAndRibbonProp,
+  createOrangeUsbCableProp
 } from './models/props.js';
 
 export class Workspace3D {
@@ -201,24 +207,57 @@ export class Workspace3D {
     const { group: deskSurface } = createOakDeskAndMat(maxAniso);
     this.scene.add(deskSurface);
 
-    // Peripheral cozy desk props aligned cleanly on the outer corners of the mat
+    // Peripheral cozy desk props matching Image 2 diorama
     this.cozyPropsGroup = new THREE.Group();
     this.cozyPropsGroup.position.set(0.1, 0, 0);
-    this.cozyPropsGroup.rotation.y = 0.52;
+    this.cozyPropsGroup.rotation.y = -0.55;
 
+    // 1. Ceramic Coffee Mug (top-right above Uno)
     this.coffeeMug = createCoffeeMugProp();
-    this.coffeeMug.group.position.set(-8.1, -0.01, -4.3);
+    this.coffeeMug.group.position.set(7.2, -0.01, -4.4);
     this.coffeeMug.group.rotation.y = 0.45;
     this.cozyPropsGroup.add(this.coffeeMug.group);
 
+    // 2. Drafting Notebook & Brass Ruler (upper-middle above Uno/center)
+    this.notebookRuler = createNotebookAndRulerProp();
+    this.notebookRuler.group.position.set(1.4, -0.01, -4.6);
+    this.notebookRuler.group.rotation.y = -0.28;
+    this.cozyPropsGroup.add(this.notebookRuler.group);
+
+    // 3. Drafting Pencil (top-left above breadboard)
+    this.pencil = createDraftingPencilProp();
+    this.pencil.group.position.set(-4.8, -0.01, -4.2);
+    this.pencil.group.rotation.y = -0.22;
+    this.cozyPropsGroup.add(this.pencil.group);
+
+    // 4. Yellow Digital Multimeter (front center between boards)
+    this.dmmProp = createMultimeterProp();
+    this.dmmProp.group.position.set(0.2, -0.01, 3.8);
+    this.dmmProp.group.rotation.y = -0.24;
+    this.cozyPropsGroup.add(this.dmmProp.group);
+
+    // 5. Brass Magnifying Glass (between Uno and Multimeter)
+    this.magGlass = createMagnifyingGlassProp();
+    this.magGlass.group.position.set(2.8, -0.01, 2.2);
+    this.magGlass.group.rotation.y = -0.85;
+    this.cozyPropsGroup.add(this.magGlass.group);
+
+    // 6. Terracotta Succulent Planter (bottom center)
     this.succulent = createSucculentPotProp();
-    this.succulent.group.position.set(8.2, -0.01, -4.1);
+    this.succulent.group.position.set(-1.8, -0.01, 5.2);
     this.cozyPropsGroup.add(this.succulent.group);
 
-    this.pencil = createDraftingPencilProp();
-    this.pencil.group.position.set(5.4, -0.01, 4.4);
-    this.pencil.group.rotation.y = -0.28;
-    this.cozyPropsGroup.add(this.pencil.group);
+    // 7. Wire Stripper / Pliers & Solder Spool (bottom left below breadboard)
+    this.pliersAndSolder = createPliersAndSolderProp();
+    this.pliersAndSolder.group.position.set(-6.8, -0.01, 3.6);
+    this.pliersAndSolder.group.rotation.y = -0.15;
+    this.cozyPropsGroup.add(this.pliersAndSolder.group);
+
+    // 8. Loose Component Cards & Wire Ribbon
+    this.looseParts = createLooseComponentsAndRibbonProp();
+    this.looseParts.group.position.set(-1.2, -0.01, -1.8);
+    this.looseParts.group.rotation.y = 0.42;
+    this.cozyPropsGroup.add(this.looseParts.group);
 
     this.scene.add(this.cozyPropsGroup);
   }
@@ -296,12 +335,26 @@ export class Workspace3D {
   }
 
   setupHardware() {
-    // 1. Arduino Uno on left (aligned at classic isometric angle)
+    // 1. Breadboard on LEFT (aligned to diorama angle matching Image 2)
+    this.breadboard = createBreadboard();
+    this.breadboard.group.position.set(-3.85, 0, 0.45);
+    this.breadboard.group.rotation.y = -0.55;
+    this.scene.add(this.breadboard.group);
+    this.createContactShadow(9.6, 6.4, -3.85, 0.45, -0.55);
+
+    this.breadboard.anchors.forEach(a => {
+      const worldPos = a.position.clone().applyEuler(this.breadboard.group.rotation).add(this.breadboard.group.position);
+      const entry = { ...a, worldPos, source: 'breadboard' };
+      this.anchorLookup.set(a.id, entry);
+      this.raycastTargets.push(a.mesh);
+    });
+
+    // 2. Arduino Uno on RIGHT (with USB port facing right)
     this.uno = createArduinoUno();
-    this.uno.group.position.set(-3.75, 0, 0.35);
-    this.uno.group.rotation.y = 0.52;
+    this.uno.group.position.set(3.75, 0, -0.35);
+    this.uno.group.rotation.y = -0.55 + Math.PI;
     this.scene.add(this.uno.group);
-    this.createContactShadow(7.8, 6.2, -3.75, 0.35, 0.52);
+    this.createContactShadow(7.8, 6.2, 3.75, -0.35, -0.55 + Math.PI);
 
     this.uno.anchors.forEach(a => {
       const worldPos = a.position.clone().applyEuler(this.uno.group.rotation).add(this.uno.group.position);
@@ -320,19 +373,13 @@ export class Workspace3D {
       source: 'uno'
     });
 
-    // 2. Breadboard on right (parallel isometric angle)
-    this.breadboard = createBreadboard();
-    this.breadboard.group.position.set(3.95, 0, -0.35);
-    this.breadboard.group.rotation.y = 0.52;
-    this.scene.add(this.breadboard.group);
-    this.createContactShadow(9.6, 6.4, 3.95, -0.35, 0.52);
-
-    this.breadboard.anchors.forEach(a => {
-      const worldPos = a.position.clone().applyEuler(this.breadboard.group.rotation).add(this.breadboard.group.position);
-      const entry = { ...a, worldPos, source: 'breadboard' };
-      this.anchorLookup.set(a.id, entry);
-      this.raycastTargets.push(a.mesh);
-    });
+    // 3. Orange USB Cable plugged into Uno
+    this.usbCable = createOrangeUsbCableProp();
+    const usbLocal = new THREE.Vector3(-2.87, 0.15, -1.45);
+    const usbWorld = usbLocal.clone().applyEuler(this.uno.group.rotation).add(this.uno.group.position);
+    this.usbCable.group.position.copy(usbWorld);
+    this.usbCable.group.rotation.y = this.uno.group.rotation.y;
+    this.scene.add(this.usbCable.group);
   }
 
   createHoverIndicator() {
@@ -845,11 +892,11 @@ export class Workspace3D {
       this.targetCameraPos = new THREE.Vector3(0, 24, 0.1);
       this.targetControlsTarget = new THREE.Vector3(0, 0, 0);
     } else if (presetName === 'uno') {
-      this.targetCameraPos = new THREE.Vector3(-4.0, 9.2, 10.8);
-      this.targetControlsTarget = new THREE.Vector3(-3.75, 0.4, 0.35);
+      this.targetCameraPos = new THREE.Vector3(4.0, 9.2, 10.5);
+      this.targetControlsTarget = new THREE.Vector3(3.75, 0.4, -0.35);
     } else if (presetName === 'breadboard') {
-      this.targetCameraPos = new THREE.Vector3(4.0, 9.2, 10.2);
-      this.targetControlsTarget = new THREE.Vector3(3.95, 0.4, -0.35);
+      this.targetCameraPos = new THREE.Vector3(-4.0, 9.2, 10.5);
+      this.targetControlsTarget = new THREE.Vector3(-3.85, 0.4, 0.45);
     } else {
       this.targetCameraPos = new THREE.Vector3(-0.2, 23.5, 27.5);
       this.targetControlsTarget = new THREE.Vector3(0.0, 0.35, 0);
