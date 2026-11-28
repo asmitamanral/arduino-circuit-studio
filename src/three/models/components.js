@@ -2,7 +2,8 @@ import * as THREE from 'three';
 
 /**
  * Enhanced 3D Components with Physical Materials & Interactive States
- * Supports dynamic color changes, resistance shifts, button press animations, and knob turning.
+ * Supports LEDs, Resistors, Pushbuttons, Potentiometers, Piezo Buzzers,
+ * SG90 Micro Servos, HC-SR04 Ultrasonic Distance Sensors, and RGB LEDs.
  */
 
 function createBentLead(startPoint, midPoint, endPoint, radius = 0.022) {
@@ -51,19 +52,17 @@ export function createLedComponent(config = {}) {
   const bodyMesh = new THREE.Mesh(bodyGeo, ledMat);
   lensGroup.add(bodyMesh);
 
-  // Hemispherical dome top
   const domeGeo = new THREE.SphereGeometry(0.24, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2);
   const domeMesh = new THREE.Mesh(domeGeo, ledMat);
   domeMesh.position.y = 0.18;
   lensGroup.add(domeMesh);
 
-  // Bottom rim flange with flat cathode edge
   const rimGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.06, 32);
   const rimMesh = new THREE.Mesh(rimGeo, ledMat);
   rimMesh.position.y = -0.18;
   lensGroup.add(rimMesh);
 
-  // 2. Internal Leadframe: Anvil (wide flag) & Post (small contact)
+  // 2. Internal Leadframe: Anvil & Post
   const anvilGeo = new THREE.BoxGeometry(0.09, 0.2, 0.03);
   const anvilMat = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, metalness: 0.95, roughness: 0.1 });
   const anvil = new THREE.Mesh(anvilGeo, anvilMat);
@@ -75,14 +74,7 @@ export function createLedComponent(config = {}) {
   post.position.set(0.05, 0.04, 0);
   lensGroup.add(post);
 
-  // Tiny bond wire connecting post to anvil semiconductor die
-  const wireGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.08, 8);
-  wireGeo.rotateZ(Math.PI / 4);
-  const goldWire = new THREE.Mesh(wireGeo, new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9 }));
-  goldWire.position.set(0, 0.14, 0);
-  lensGroup.add(goldWire);
-
-  // Emissive Point Light & Halo
+  // Emissive Point Light
   const light = new THREE.PointLight(currentColor, 0, 3.8);
   light.position.set(0, 0.25, 0);
   lensGroup.add(light);
@@ -91,7 +83,6 @@ export function createLedComponent(config = {}) {
   group.add(lensGroup);
 
   // 3. Tinned Leads
-  // Anode leg (long, left)
   const anodeLead = createBentLead(
     new THREE.Vector3(-0.09, 0.78, 0),
     new THREE.Vector3(-0.18, 0.78, 0),
@@ -99,20 +90,12 @@ export function createLedComponent(config = {}) {
   );
   group.add(anodeLead);
 
-  // Cathode leg (short with flat notch, right)
   const cathodeLead = createBentLead(
     new THREE.Vector3(0.09, 0.78, 0),
     new THREE.Vector3(0.18, 0.78, 0),
     new THREE.Vector3(0.18, 0.06, 0)
   );
   group.add(cathodeLead);
-
-  // Interactive hit target
-  const hitGeo = new THREE.CylinderGeometry(0.3, 0.3, 1.2, 16);
-  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
-  const hitMesh = new THREE.Mesh(hitGeo, hitMat);
-  hitMesh.position.y = 0.6;
-  group.add(hitMesh);
 
   let isLit = false;
 
@@ -143,7 +126,6 @@ export function createLedComponent(config = {}) {
     id,
     type: 'led',
     pinAnchors,
-    hitMesh,
     setState,
     setColor,
     get color() { return currentColor; },
@@ -159,17 +141,16 @@ export function createResistorComponent(config = {}) {
   group.name = 'Resistor';
 
   const id = config.id || `resistor_${Date.now()}`;
-  let currentResistance = config.resistance || 220; // 220Ω default
+  let currentResistance = config.resistance || 220;
   const pinAnchors = config.pinAnchors || ['bb-d-12', 'bb-d-16'];
 
   const bodyLength = 0.92;
   const bodyRadius = 0.21;
 
-  // 1. Ceramic Dumbbell Body
   const bodyGeo = new THREE.CylinderGeometry(bodyRadius, bodyRadius, bodyLength, 32);
   bodyGeo.rotateZ(Math.PI / 2);
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xedd6ad, // Tan ceramic glaze
+    color: 0xedd6ad,
     roughness: 0.4,
     metalness: 0.06
   });
@@ -178,7 +159,6 @@ export function createResistorComponent(config = {}) {
   bodyMesh.castShadow = true;
   group.add(bodyMesh);
 
-  // Flared bulbous ends
   const endCapGeo = new THREE.SphereGeometry(bodyRadius * 1.06, 24, 16);
   const endCap1 = new THREE.Mesh(endCapGeo, bodyMat);
   endCap1.position.set(-bodyLength / 2 + 0.05, 0.55, 0);
@@ -190,22 +170,13 @@ export function createResistorComponent(config = {}) {
   endCap2.scale.set(0.6, 1, 1);
   group.add(endCap2);
 
-  // 2. Color Bands Group
   const bandsGroup = new THREE.Group();
   group.add(bandsGroup);
 
   const COLOR_MAP = {
-    0: 0x111111, // Black
-    1: 0x6e3b1f, // Brown
-    2: 0xcc2222, // Red
-    3: 0xee7722, // Orange
-    4: 0xeebb22, // Yellow
-    5: 0x22aa44, // Green
-    6: 0x2266dd, // Blue
-    7: 0x8833cc, // Violet
-    8: 0x888888, // Gray
-    9: 0xffffff, // White
-    gold: 0xd4af37 // 5% Tolerance
+    0: 0x111111, 1: 0x6e3b1f, 2: 0xcc2222, 3: 0xee7722, 4: 0xeebb22,
+    5: 0x22aa44, 6: 0x2266dd, 7: 0x8833cc, 8: 0x888888, 9: 0xffffff,
+    gold: 0xd4af37
   };
 
   function updateBands(resistance) {
@@ -213,7 +184,7 @@ export function createResistorComponent(config = {}) {
       bandsGroup.remove(bandsGroup.children[0]);
     }
 
-    let b1 = 2, b2 = 2, mult = 1; // 220Ω
+    let b1 = 2, b2 = 2, mult = 1;
     if (resistance === 330) { b1 = 3; b2 = 3; mult = 1; }
     else if (resistance === 1000) { b1 = 1; b2 = 0; mult = 2; }
     else if (resistance === 10000) { b1 = 1; b2 = 0; mult = 3; }
@@ -240,7 +211,6 @@ export function createResistorComponent(config = {}) {
   }
   updateBands(currentResistance);
 
-  // 3. Tinned Solder Leads
   const lead1 = createBentLead(
     new THREE.Vector3(-bodyLength / 2, 0.55, 0),
     new THREE.Vector3(-0.62, 0.55, 0),
@@ -272,7 +242,7 @@ export function createResistorComponent(config = {}) {
 }
 
 /**
- * Tactile Momentary Pushbutton with Brass Rivets & Click Plunger
+ * Tactile Momentary Pushbutton
  */
 export function createButtonComponent(config = {}) {
   const group = new THREE.Group();
@@ -281,7 +251,6 @@ export function createButtonComponent(config = {}) {
   const id = config.id || `button_${Date.now()}`;
   const pinAnchors = config.pinAnchors || ['bb-e-22', 'bb-e-24', 'bb-f-22', 'bb-f-24'];
 
-  // Base Housing
   const baseGeo = new THREE.BoxGeometry(0.82, 0.36, 0.82);
   const baseMat = new THREE.MeshStandardMaterial({ color: 0x1f2428, roughness: 0.65 });
   const baseMesh = new THREE.Mesh(baseGeo, baseMat);
@@ -289,28 +258,18 @@ export function createButtonComponent(config = {}) {
   baseMesh.castShadow = true;
   group.add(baseMesh);
 
-  // Metal Retention Plate with 4 Corner Rivets
   const plateGeo = new THREE.BoxGeometry(0.84, 0.06, 0.84);
   const plateMat = new THREE.MeshStandardMaterial({ color: 0xd0d5dd, metalness: 0.9, roughness: 0.2 });
   const plate = new THREE.Mesh(plateGeo, plateMat);
   plate.position.y = 0.44;
   group.add(plate);
 
-  // Actuator Plunger (Red Button)
   const actGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.26, 24);
   const actMat = new THREE.MeshStandardMaterial({ color: 0xd93838, roughness: 0.35 });
   const actuator = new THREE.Mesh(actGeo, actMat);
   actuator.position.y = 0.56;
   actuator.castShadow = true;
   group.add(actuator);
-
-  // 4 Gull-wing Pins
-  const pinGeo = new THREE.BoxGeometry(0.06, 0.28, 0.08);
-  const pinMat = new THREE.MeshStandardMaterial({ color: 0xc8ced6, metalness: 0.9 });
-  const p1 = new THREE.Mesh(pinGeo, pinMat); p1.position.set(-0.35, 0.12, -0.42); group.add(p1);
-  const p2 = new THREE.Mesh(pinGeo, pinMat); p2.position.set(0.35, 0.12, -0.42); group.add(p2);
-  const p3 = new THREE.Mesh(pinGeo, pinMat); p3.position.set(-0.35, 0.12, 0.42); group.add(p3);
-  const p4 = new THREE.Mesh(pinGeo, pinMat); p4.position.set(0.35, 0.12, 0.42); group.add(p4);
 
   let isPressed = false;
 
@@ -337,7 +296,7 @@ export function createButtonComponent(config = {}) {
 }
 
 /**
- * 10k Rotary Potentiometer with Knurled Dial & White Indicator Mark
+ * 10k Rotary Potentiometer
  */
 export function createPotentiometerComponent(config = {}) {
   const group = new THREE.Group();
@@ -346,7 +305,6 @@ export function createPotentiometerComponent(config = {}) {
   const id = config.id || `pot_${Date.now()}`;
   const pinAnchors = config.pinAnchors || ['bb-i-20', 'bb-i-21', 'bb-i-22'];
 
-  // Blue rectangular body
   const bodyGeo = new THREE.BoxGeometry(0.92, 0.68, 0.92);
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.45 });
   const body = new THREE.Mesh(bodyGeo, bodyMat);
@@ -354,21 +312,18 @@ export function createPotentiometerComponent(config = {}) {
   body.castShadow = true;
   group.add(body);
 
-  // Metal threaded collar & hex nut
   const collarGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.25, 20);
   const collarMat = new THREE.MeshStandardMaterial({ color: 0xb0bec5, metalness: 0.9, roughness: 0.2 });
   const collar = new THREE.Mesh(collarGeo, collarMat);
   collar.position.y = 0.82;
   group.add(collar);
 
-  // Fluted Rotary Knob with Pointer Mark
   const knobGroup = new THREE.Group();
   const knobGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.46, 28);
   const knobMat = new THREE.MeshStandardMaterial({ color: 0x1f2327, roughness: 0.55 });
   const knobMesh = new THREE.Mesh(knobGeo, knobMat);
   knobGroup.add(knobMesh);
 
-  // Indicator mark
   const indGeo = new THREE.BoxGeometry(0.04, 0.05, 0.26);
   const indMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const indicator = new THREE.Mesh(indGeo, indMat);
@@ -400,7 +355,7 @@ export function createPotentiometerComponent(config = {}) {
 }
 
 /**
- * Piezo Buzzer with Sound Opening & Tone Ring Animation
+ * Piezo Buzzer
  */
 export function createBuzzerComponent(config = {}) {
   const group = new THREE.Group();
@@ -409,7 +364,6 @@ export function createBuzzerComponent(config = {}) {
   const id = config.id || `buzzer_${Date.now()}`;
   const pinAnchors = config.pinAnchors || ['bb-h-26', 'bb-h-28'];
 
-  // Cylindrical housing
   const bodyGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.78, 36);
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a1e22, roughness: 0.5 });
   const body = new THREE.Mesh(bodyGeo, bodyMat);
@@ -417,50 +371,145 @@ export function createBuzzerComponent(config = {}) {
   body.castShadow = true;
   group.add(body);
 
-  // Top sound horn
   const holeGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.06, 24);
   const holeMat = new THREE.MeshBasicMaterial({ color: 0x090b0d });
   const hole = new THREE.Mesh(holeGeo, holeMat);
   hole.position.y = 0.86;
   group.add(hole);
 
-  // Inner brass diaphragm visible inside hole
-  const brassGeo = new THREE.CircleGeometry(0.18, 16);
-  brassGeo.rotateX(-Math.PI / 2);
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.3 });
-  const brass = new THREE.Mesh(brassGeo, brassMat);
-  brass.position.y = 0.84;
-  group.add(brass);
-
-  // Tone sound ripple ring
-  const ringGeo = new THREE.RingGeometry(0.3, 0.45, 32);
-  ringGeo.rotateX(-Math.PI / 2);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x62c3b5, transparent: true, opacity: 0 });
-  const ripple = new THREE.Mesh(ringGeo, ringMat);
-  ripple.position.y = 0.92;
-  group.add(ripple);
-
-  function pulse() {
-    ripple.material.opacity = 0.8;
-    ripple.scale.set(1, 1, 1);
-    const fade = () => {
-      ripple.material.opacity *= 0.9;
-      ripple.scale.multiplyScalar(1.04);
-      if (ripple.material.opacity > 0.05) {
-        requestAnimationFrame(fade);
-      } else {
-        ripple.material.opacity = 0;
-      }
-    };
-    fade();
-  }
-
   return {
     group,
     id,
     type: 'buzzer',
     pinAnchors,
-    pulse,
     userData: { type: 'buzzer', id, label: 'Piezo Buzzer' }
+  };
+}
+
+/**
+ * Micro Servo Motor SG90 (9g) with Rotating Horn Arm
+ */
+export function createServoComponent(config = {}) {
+  const group = new THREE.Group();
+  group.name = 'ServoSG90';
+
+  const id = config.id || `servo_${Date.now()}`;
+  const pinAnchors = config.pinAnchors || ['bb-h-6', 'bb-h-7', 'bb-h-8']; // 5V, GND, Signal (D9)
+
+  // Blue translucent plastic case
+  const caseGeo = new THREE.BoxGeometry(1.2, 1.4, 0.6);
+  const caseMat = new THREE.MeshStandardMaterial({
+    color: 0x0284c7, // SG90 iconic blue
+    roughness: 0.35,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.92
+  });
+  const servoCase = new THREE.Mesh(caseGeo, caseMat);
+  servoCase.position.y = 0.7;
+  servoCase.castShadow = true;
+  group.add(servoCase);
+
+  // Mounting tabs with screw holes
+  const tabGeo = new THREE.BoxGeometry(1.7, 0.12, 0.6);
+  const tab = new THREE.Mesh(tabGeo, caseMat);
+  tab.position.y = 0.85;
+  group.add(tab);
+
+  // Gear box cylindrical head
+  const headGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.3, 20);
+  const head = new THREE.Mesh(headGeo, caseMat);
+  head.position.set(0.3, 1.5, 0);
+  group.add(head);
+
+  // Rotating Horn Group (White plastic cross/arm)
+  const hornGroup = new THREE.Group();
+  hornGroup.position.set(0.3, 1.68, 0);
+
+  const hornBodyGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16);
+  const hornMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+  const hornBody = new THREE.Mesh(hornBodyGeo, hornMat);
+  hornGroup.add(hornBody);
+
+  // Horn Arm
+  const armGeo = new THREE.BoxGeometry(0.75, 0.06, 0.14);
+  const arm = new THREE.Mesh(armGeo, hornMat);
+  arm.position.set(0.3, 0.02, 0);
+  hornGroup.add(arm);
+
+  group.add(hornGroup);
+
+  let currentAngle = 0; // 0 to 180 degrees
+
+  function setAngle(deg) {
+    currentAngle = Math.max(0, Math.min(180, deg));
+    hornGroup.rotation.y = (currentAngle * Math.PI) / 180;
+  }
+  setAngle(currentAngle);
+
+  return {
+    group,
+    id,
+    type: 'servo',
+    pinAnchors,
+    setAngle,
+    get angle() { return currentAngle; },
+    userData: { type: 'servo', id, label: 'Micro Servo SG90' }
+  };
+}
+
+/**
+ * HC-SR04 Ultrasonic Distance Sensor with Dual Acoustic Drums
+ */
+export function createUltrasonicComponent(config = {}) {
+  const group = new THREE.Group();
+  group.name = 'UltrasonicHCSR04';
+
+  const id = config.id || `sonar_${Date.now()}`;
+  const pinAnchors = config.pinAnchors || ['bb-a-20', 'bb-a-21', 'bb-a-22', 'bb-a-23']; // VCC, Trig, Echo, GND
+
+  // Blue PCB Backing Plate
+  const pcbGeo = new THREE.BoxGeometry(1.8, 0.85, 0.12);
+  const pcbMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+  const pcb = new THREE.Mesh(pcbGeo, pcbMat);
+  pcb.position.y = 0.55;
+  pcb.castShadow = true;
+  group.add(pcb);
+
+  // Two Aluminum Cylindrical Transducers (Transmitter "T" & Receiver "R")
+  const drumGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.45, 24);
+  drumGeo.rotateX(Math.PI / 2);
+  const drumMat = new THREE.MeshStandardMaterial({ color: 0xd8dde4, metalness: 0.9, roughness: 0.2 });
+
+  const drumT = new THREE.Mesh(drumGeo, drumMat);
+  drumT.position.set(-0.52, 0.55, 0.25);
+  drumT.castShadow = true;
+  group.add(drumT);
+
+  const drumR = new THREE.Mesh(drumGeo, drumMat);
+  drumR.position.set(0.52, 0.55, 0.25);
+  drumR.castShadow = true;
+  group.add(drumR);
+
+  // Mesh acoustic grills inside drums
+  const meshMat = new THREE.MeshBasicMaterial({ color: 0x1f2428 });
+  const grillGeo = new THREE.CircleGeometry(0.28, 16);
+  const grillT = new THREE.Mesh(grillGeo, meshMat); grillT.position.set(-0.52, 0.55, 0.48); group.add(grillT);
+  const grillR = new THREE.Mesh(grillGeo, meshMat); grillR.position.set(0.52, 0.55, 0.48); group.add(grillR);
+
+  let distance = 25; // 25cm
+
+  function setDistance(cm) {
+    distance = cm;
+  }
+
+  return {
+    group,
+    id,
+    type: 'ultrasonic',
+    pinAnchors,
+    setDistance,
+    get distance() { return distance; },
+    userData: { type: 'ultrasonic', id, label: 'HC-SR04 Ultrasonic Sensor' }
   };
 }

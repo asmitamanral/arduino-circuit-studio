@@ -23,15 +23,14 @@ export const LESSONS = [
     ],
     sketch: `// Lesson 1: Meet the Uno & Built-in Pin 13 LED
 void setup() {
-  // Initialize digital pin 13 as an output.
   pinMode(13, OUTPUT);
 }
 
 void loop() {
-  digitalWrite(13, HIGH);   // turn the LED on (HIGH is the voltage level)
-  delay(500);              // wait for 500ms
-  digitalWrite(13, LOW);    // turn the LED off by making the voltage LOW
-  delay(500);              // wait for 500ms
+  digitalWrite(13, HIGH);
+  delay(500);
+  digitalWrite(13, LOW);
+  delay(500);
 }`,
     defaultWires: [],
     defaultComponents: [],
@@ -119,9 +118,9 @@ void loop() {
   int buttonState = digitalRead(BUTTON_PIN);
   
   if (buttonState == LOW) {
-    digitalWrite(LED_PIN, HIGH); // Button pressed
+    digitalWrite(LED_PIN, HIGH);
   } else {
-    digitalWrite(LED_PIN, LOW);  // Button released
+    digitalWrite(LED_PIN, LOW);
   }
 }`,
     defaultComponents: [
@@ -169,7 +168,6 @@ void setup() {
 
 void loop() {
   int sensorValue = analogRead(POT_PIN);
-  // Map 0-1023 to delay time between 50ms and 800ms
   int delayTime = map(sensorValue, 0, 1023, 50, 800);
 
   digitalWrite(LED_PIN, HIGH);
@@ -246,6 +244,57 @@ void loop() {
       { id: 'c1', label: 'Piezo buzzer inserted into breadboard' },
       { id: 'c2', label: 'Positive (+) terminal wired to Pin 8' },
       { id: 'c3', label: 'Negative terminal wired to GND' }
+    ]
+  },
+  {
+    id: 6,
+    codeNumber: '06',
+    title: 'Sweep a Servo',
+    category: 'Motors & Actuators',
+    tag: 'ROBOTICS',
+    description: 'Control an SG90 micro servo motor to sweep its horn arm smoothly between 0° and 180° using PWM signals.',
+    overview: 'Servos position their output shaft precisely based on the width of pulses sent every 20ms (PWM 1ms to 2ms corresponding to 0° to 180°).',
+    pinoutNotes: 'Connect Brown/Black wire to GND, Red wire to 5V, and Orange wire to PWM digital pin 9.',
+    specifications: [
+      { key: 'Operating Angle', val: '0° to 180° sweep' },
+      { key: 'Control Signal', val: 'PWM pulse on Pin 9' },
+      { key: 'Torque', val: '1.8 kg-cm at 4.8V' }
+    ],
+    sketch: `#include <Servo.h>
+
+Servo myservo;
+int pos = 0;
+
+void setup() {
+  myservo.attach(9); // attaches the servo on pin 9
+}
+
+void loop() {
+  myservo.write(0);   // rotate to 0 degrees
+  delay(600);
+  myservo.write(90);  // rotate to 90 degrees
+  delay(600);
+  myservo.write(180); // rotate to 180 degrees
+  delay(600);
+}`,
+    defaultComponents: [
+      { type: 'servo', id: 'servo_1', pinAnchors: ['bb-h-6', 'bb-h-7', 'bb-h-8'] }
+    ],
+    defaultWires: [
+      { from: 'uno-5v', to: 'bb-bot-p-5', color: '#ef4444' },
+      { from: 'uno-gnd-bot1', to: 'bb-bot-m-5', color: '#334155' },
+      { from: 'bb-bot-p-6', to: 'bb-j-6', color: '#ef4444' },
+      { from: 'bb-bot-m-7', to: 'bb-j-7', color: '#334155' },
+      { from: 'uno-d9', to: 'bb-j-8', color: '#e4a966' }
+    ],
+    recommendedBadges: [
+      { id: 'b-servo', anchorId: 'bb-h-6', label: 'SG90 SERVO' },
+      { id: 'b-d9', anchorId: 'uno-d9', label: '~PIN 9 (PWM)' }
+    ],
+    checks: [
+      { id: 'c1', label: 'SG90 Micro Servo placed on board' },
+      { id: 'c2', label: 'Signal wire connected to PWM Pin 9' },
+      { id: 'c3', label: 'Powered via 5V and GND' }
     ]
   }
 ];

@@ -11,10 +11,15 @@ let activeColor = '#e4a966';
 let activeTool = 'select';
 let soundEnabled = true;
 
-// Oscilloscope Canvas Data
-const waveformCanvas = document.createElement('canvas');
-let waveformCtx = null;
-const waveformHistory = new Array(50).fill(0);
+// Multimeter Probe State
+let dmmProbeA = null;
+let dmmProbeB = null;
+
+// Oscilloscope Buffer
+const scopeCanvas = document.getElementById('scopeCanvas');
+const scopeCtx = scopeCanvas ? scopeCanvas.getContext('2d') : null;
+const scopeData = new Array(70).fill(0);
+let currentVoltageSample = 0;
 
 // DOM Elements
 const canvasContainer = document.getElementById('canvas3d-container');
@@ -24,6 +29,8 @@ const hoverTitle = document.getElementById('hoverTitle');
 const hoverDescription = document.getElementById('hoverDescription');
 const wireActionCard = document.getElementById('wireActionCard');
 const deleteSelectedWireBtn = document.getElementById('deleteSelectedWireBtn');
+const dmmStatusBox = document.getElementById('dmmStatusBox');
+const dmmReadout = document.getElementById('dmmReadout');
 const lessonsTrack = document.getElementById('lessonsTrack');
 const sketchEditor = document.getElementById('sketchEditor');
 const runSimulationBtn = document.getElementById('runSimulationBtn');
@@ -39,6 +46,8 @@ const clockDisplay = document.getElementById('clockDisplay');
 const soundToggleBtn = document.getElementById('soundToggleBtn');
 const delaySlider = document.getElementById('delaySlider');
 const delayDisplay = document.getElementById('delayDisplay');
+const speedSelect = document.getElementById('speedSelect');
+const scopeMetrics = document.getElementById('scopeMetrics');
 
 // Initialize Core Subsystems
 const soundManager = new SoundManager();
@@ -72,6 +81,7 @@ function renderCarousel() {
     if (lesson.id === 3) icon = '🔘';
     if (lesson.id === 4) icon = '🎛️';
     if (lesson.id === 5) icon = '🔔';
+    if (lesson.id === 6) icon = '🦾';
 
     card.innerHTML = `
       <span class="card-icon">${icon}</span>
@@ -236,6 +246,7 @@ function stopSimulation() {
   arduinoEngine.stop();
   workspace.uno.setLed13State(false);
   workspace.setWireCurrentFlow(false);
+  currentVoltageSample = 0;
 
   for (const [id, comp] of workspace.components) {
     if (comp.type === 'led') comp.setState(false);
@@ -259,6 +270,7 @@ runSimulationBtn.addEventListener('click', () => {
 arduinoEngine.onPinChange = (pin, state) => {
   if (pin === 13) {
     workspace.uno.setLed13State(state === 1);
+    currentVoltageSample = state ? 5.0 : 0.0;
   }
 
   for (const comp of netlist.components) {
@@ -277,7 +289,58 @@ arduinoEngine.onSerialMessage = (msg) => {
   serialConsole.innerHTML = msg;
 };
 
-// 7. Dynamic 3D Screen Badges Update
+// 7. Live Digital Oscilloscope Rendering Loop
+function drawOscilloscope() {
+  requestAnimationFrame(drawOscilloscope);
+  if (!scopeCtx) return;
+
+  scopeData.shift();
+  scopeData.push(currentVoltageSample);
+
+  const w = scopeCanvas.width;
+  const h = scopeCanvas.height;
+
+  scopeCtx.fillStyle = '#020617';
+  scopeCtx.fillRect(0, 0, w, h);
+
+  // Grid lines
+  scopeCtx.strokeStyle = '#1e293b';
+  scopeCtx.lineWidth = 1;
+  scopeCtx.beginPath();
+  scopeCtx.moveTo(0, h / 2);
+  scopeCtx.lineTo(w, h / 2);
+  scopeCtx.moveTo(0, h / 4);
+  scopeCtx.lineTo(w, h / 4);
+  scopeCtx.moveTo(0, 3 * h / 4);
+  scopeCtx.lineTo(w, 3 * h / 4);
+  scopeCtx.stroke();
+
+  // Voltage trace
+  scopeCtx.strokeStyle = '#38bdf8';
+  scopeCtx.lineWidth = 2.5;
+  scopeCtx.beginPath();
+
+  const step = w / (scopeData.length - 1);
+  scopeData.forEach((val, idx) => {
+    const y = h - (val / 5.0) * (h - 14) - 7;
+    const x = idx * step;
+    if (idx === 0) scopeCtx.moveTo(x, y);
+    else scopeCtx.lineTo(x, y);
+  });
+  scopeCtx.stroke();
+
+  // Metrics
+  if (arduinoEngine.isRunning) {
+    const delayVal = parseInt(delaySlider.value, 10) || 500;
+    const freq = (1000 / (delayVal * 2)).toFixed(1);
+    scopeMetrics.textContent = `${currentVoltageSample.toFixed(1)}V · ${freq} Hz · 50% Duty`;
+  } else {
+    scopeMetrics.textContent = '0.0V · Stopped';
+  }
+}
+drawOscilloscope();
+
+// 8. Dynamic 3D Screen Badges Update
 workspace.onBadgeUpdate = (badges) => {
   badgesOverlay.innerHTML = '';
   badges.forEach(b => {
@@ -346,6 +409,7 @@ deleteSelectedWireBtn.addEventListener('click', () => {
   }
 });
 
+// Component click in 3D
 workspace.onComponentClick = (comp) => {
   if (soundEnabled) soundManager.playClick();
 
@@ -369,7 +433,29 @@ workspace.onComponentClick = (comp) => {
   }
 };
 
-// 8. Interactive Component Tweaks Panel Listeners
+// 9. Multimeter Probe Interaction
+document.getElementById('canvas3d-container').addEventListener('click', () => {
+  if (activeTool === 'multimeter' && workspace.hoveredAnchor) {
+    const anchor = workspace.hoveredAnchor;
+    if (!dmmProbeA) {
+      dmmProbeA = anchor;
+      dmmReadout.textContent = `Probe A: ${anchor.label}. Now click Point B`;
+      if (soundEnabled) soundManager.playClick();
+    } else {
+      dmmProbeB = anchor;
+      const res = netlist.measureProbe(dmmProbeA.id, dmmProbeB.id);
+      dmmReadout.textContent = `${dmmProbeA.label} ↔ ${dmmProbeB.label}: ${res.text}`;
+      dmmProbeA = null;
+      dmmProbeB = null;
+      if (soundEnabled) {
+        if (res.continuity) soundManager.playBuzzer(880, 0.15);
+        else soundManager.playClick();
+      }
+    }
+  }
+});
+
+// 10. Interactive Component Tweaks Panel Listeners
 document.querySelectorAll('.tweak-btn[data-led-color]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tweak-btn[data-led-color]').forEach(b => b.classList.remove('active'));
@@ -408,7 +494,13 @@ delaySlider.addEventListener('input', (e) => {
   arduinoEngine.setSketch(currentCode);
 });
 
-// 9. Camera Preset Chips
+speedSelect.addEventListener('change', (e) => {
+  const speed = parseFloat(e.target.value);
+  arduinoEngine.setSpeed(speed);
+  if (soundEnabled) soundManager.playClick();
+});
+
+// 11. Camera Preset Chips
 document.querySelectorAll('.preset-chip-btn[data-preset]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.preset-chip-btn[data-preset]').forEach(b => b.classList.remove('active'));
@@ -426,14 +518,28 @@ soundToggleBtn.addEventListener('click', () => {
   soundToggleBtn.title = soundEnabled ? 'Mute Sounds' : 'Unmute Sounds';
 });
 
-// 10. Left Sidebar Tool Buttons
+// 12. Left Sidebar Tool Buttons
 document.querySelectorAll('.tool-button[data-tool]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tool-button[data-tool]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tool-button[data-tool]').forEach(b => {
+      b.classList.remove('active');
+      b.classList.remove('multimeter-active');
+    });
     btn.classList.add('active');
     activeTool = btn.dataset.tool;
     workspace.currentTool = activeTool;
     if (soundEnabled) soundManager.playClick();
+
+    if (activeTool === 'multimeter') {
+      btn.classList.add('multimeter-active');
+      dmmStatusBox.style.display = 'flex';
+      dmmReadout.textContent = 'Touch any point A, then point B';
+      showHoverCard('MULTIMETER PROBE ACTIVE', 'Click any two pins or holes to test voltage or continuity.');
+    } else {
+      dmmStatusBox.style.display = 'none';
+      dmmProbeA = null;
+      dmmProbeB = null;
+    }
 
     if (activeTool === 'wire') {
       showHoverCard('WIRE MODE ACTIVE', 'Click any hole or pin to start a wire, then click a second hole to complete the connection.');
@@ -477,6 +583,24 @@ document.getElementById('zoomOutBtn').addEventListener('click', () => {
   workspace.controls.update();
 });
 
+// Keyboard Navigation & Shortcuts
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    runSimulationBtn.click();
+  } else if (e.key === '1') {
+    workspace.setCameraPreset('isometric');
+  } else if (e.key === '2') {
+    workspace.setCameraPreset('topdown');
+  } else if (e.key === '3') {
+    workspace.setCameraPreset('uno');
+  } else if (e.key === '4') {
+    workspace.setCameraPreset('breadboard');
+  }
+});
+
 // Copy code button
 document.getElementById('copyCodeBtn').addEventListener('click', () => {
   if (soundEnabled) soundManager.playClick();
@@ -485,11 +609,6 @@ document.getElementById('copyCodeBtn').addEventListener('click', () => {
   }).catch(() => {
     showHoverCard('SKETCH', 'Ready to compile and simulate.');
   });
-});
-
-// Add extra wire button
-document.getElementById('addDefaultWireBtn').addEventListener('click', () => {
-  document.querySelector('.tool-button[data-tool="wire"]').click();
 });
 
 // Carousel scroll navigation
@@ -512,6 +631,7 @@ document.querySelectorAll('.component-card-btn[data-part]').forEach(btn => {
       if (partType === 'resistor') pinAnchors = ['bb-d-12', 'bb-d-16'];
       if (partType === 'button') pinAnchors = ['bb-e-22', 'bb-e-24', 'bb-f-22', 'bb-f-24'];
       if (partType === 'potentiometer') pinAnchors = ['bb-i-20', 'bb-i-21', 'bb-i-22'];
+      if (partType === 'servo') pinAnchors = ['bb-h-6', 'bb-h-7', 'bb-h-8'];
       if (partType === 'buzzer') pinAnchors = ['bb-h-26', 'bb-h-28'];
 
       const compObj = workspace.addComponent(partType, { pinAnchors });

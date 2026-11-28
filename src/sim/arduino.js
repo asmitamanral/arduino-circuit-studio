@@ -1,6 +1,7 @@
 /**
- * Virtual Arduino Execution Engine
- * Interprets Arduino C++ sketches, controls virtual pins, and executes the setup() and loop() cycles.
+ * Enhanced Virtual Arduino Execution Engine
+ * Supports clock speed multipliers (0.25x to 4x), oscilloscope sampling,
+ * and servo motor angle interpolation.
  */
 
 export class ArduinoEngine {
@@ -9,23 +10,27 @@ export class ArduinoEngine {
     this.audio = audioManager;
     this.isRunning = false;
     this.timer = null;
-    this.stepIndex = 0;
+    this.speedMultiplier = 1.0; // 0.25x, 0.5x, 1.0x, 2.0x, 4.0x
     this.serialOutput = [];
     this.onSerialMessage = null;
     this.onPinChange = null;
+    this.onOscilloscopeSample = null;
     this.customSketch = null;
+    this.servoAngle = 0;
+    this.servoDirection = 1;
   }
 
   setSketch(code) {
     this.customSketch = code;
   }
 
+  setSpeed(multiplier) {
+    this.speedMultiplier = Math.max(0.2, Math.min(5.0, multiplier));
+  }
+
   start() {
     if (this.isRunning) return;
     this.isRunning = true;
-    this.stepIndex = 0;
-
-    // Parse sketch parameters or fall back to standard blink/loop
     this.executeLoop();
   }
 
@@ -36,7 +41,6 @@ export class ArduinoEngine {
       this.timer = null;
     }
 
-    // Reset pin outputs
     for (let i = 0; i <= 13; i++) {
       this.digitalWrite(i, 0);
     }
@@ -57,6 +61,7 @@ export class ArduinoEngine {
     this.netlist.solve();
     this.netlist.notify();
     if (this.onPinChange) this.onPinChange(pin, val);
+    if (this.onOscilloscopeSample) this.onOscilloscopeSample(pin, pinObj ? pinObj.voltage : 0);
   }
 
   digitalRead(pin) {
@@ -76,21 +81,18 @@ export class ArduinoEngine {
     if (this.onSerialMessage) this.onSerialMessage(msg);
   }
 
-  /**
-   * Executes Arduino loop cycle based on sketch instructions.
-   */
   executeLoop() {
     if (!this.isRunning) return;
 
-    // Detect delay time from sketch code if available (e.g., delay(500))
     let delayMs = 600;
     let targetPin = 13;
     let isBuzzer = false;
+    let isServo = false;
 
     if (this.customSketch) {
       const delayMatch = this.customSketch.match(/delay\s*\(\s*(\d+)\s*\)/);
       if (delayMatch) {
-        delayMs = Math.max(80, parseInt(delayMatch[1], 10));
+        delayMs = Math.max(60, parseInt(delayMatch[1], 10));
       }
       const pinMatch = this.customSketch.match(/LED_PIN\s*=\s*(\d+)/);
       if (pinMatch) {
@@ -99,19 +101,35 @@ export class ArduinoEngine {
       if (this.customSketch.includes('tone(')) {
         isBuzzer = true;
       }
+      if (this.customSketch.includes('Servo') || this.customSketch.includes('myservo.write')) {
+        isServo = true;
+      }
     }
 
-    // Toggle pin state
+    // Toggle Pin state
     const currentState = this.netlist.unoState.pins[targetPin]?.state || 0;
     const nextState = currentState ? 0 : 1;
 
     this.digitalWrite(targetPin, nextState);
 
-    // If buzzer sketch, play audio tone
-    if (isBuzzer && this.audio) {
-      if (nextState) {
-        this.audio.playBuzzer(440, delayMs / 1000);
+    // Servo sweep loop
+    if (isServo) {
+      this.servoAngle += this.servoDirection * 30;
+      if (this.servoAngle >= 180) { this.servoAngle = 180; this.servoDirection = -1; }
+      if (this.servoAngle <= 0) { this.servoAngle = 0; this.servoDirection = 1; }
+
+      const servoComp = this.netlist.components.find(c => c.type === 'servo');
+      if (servoComp) {
+        servoComp.targetAngle = this.servoAngle;
+        if (servoComp.meshObj && servoComp.meshObj.setAngle) {
+          servoComp.meshObj.setAngle(this.servoAngle);
+        }
       }
+      this.printSerial(`[${new Date().toLocaleTimeString()}] Servo Pin 9 -> ${this.servoAngle}°`);
+    }
+
+    if (isBuzzer && this.audio && nextState) {
+      this.audio.playBuzzer(440, (delayMs / 1000) / this.speedMultiplier);
     }
 
     if (nextState) {
@@ -120,8 +138,9 @@ export class ArduinoEngine {
       this.printSerial(`[${new Date().toLocaleTimeString()}] Pin ${targetPin} -> LOW (0V)`);
     }
 
+    const adjustedDelay = delayMs / this.speedMultiplier;
     this.timer = setTimeout(() => {
       this.executeLoop();
-    }, delayMs);
+    }, adjustedDelay);
   }
 }
