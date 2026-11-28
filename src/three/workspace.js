@@ -25,6 +25,7 @@ import {
   createLooseComponentsAndRibbonProp,
   createOrangeUsbCableProp
 } from './models/props.js';
+import { addInkOutline, applyInkOutlinesToGroup } from './utils/edges.js';
 
 export class Workspace3D {
   constructor(container, options = {}) {
