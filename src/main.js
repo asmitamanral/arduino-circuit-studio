@@ -1214,6 +1214,37 @@ document.querySelectorAll('.preset-chip-btn[data-preset]').forEach(btn => {
   });
 });
 
+// Layout View Toggle (Default: Stacked Diorama Story View matching AI Studio)
+const layoutStackedBtn = document.getElementById('layoutStackedBtn');
+const layoutSplitBtn = document.getElementById('layoutSplitBtn');
+
+function setStudioLayout(mode) {
+  if (mode === 'split') {
+    document.body.classList.add('layout-split');
+    if (layoutSplitBtn) layoutSplitBtn.classList.add('active');
+    if (layoutStackedBtn) layoutStackedBtn.classList.remove('active');
+  } else {
+    document.body.classList.remove('layout-split');
+    if (layoutStackedBtn) layoutStackedBtn.classList.add('active');
+    if (layoutSplitBtn) layoutSplitBtn.classList.remove('active');
+  }
+  localStorage.setItem('arduino_studio_layout', mode);
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+}
+
+if (layoutStackedBtn && layoutSplitBtn) {
+  layoutStackedBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    setStudioLayout('story');
+  });
+  layoutSplitBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    setStudioLayout('split');
+  });
+  const savedLayout = localStorage.getItem('arduino_studio_layout') || 'story';
+  setStudioLayout(savedLayout);
+}
+
 // Sound Toggle
 soundToggleBtn.addEventListener('click', () => {
   soundEnabled = !soundEnabled;

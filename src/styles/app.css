@@ -38,8 +38,9 @@ body {
   background-image: radial-gradient(rgba(160, 128, 92, 0.08) 1px, transparent 0);
   background-size: 20px 20px;
   color: var(--ink-espresso);
-  overflow: hidden;
-  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 100vh;
   width: 100vw;
   display: flex;
   flex-direction: column;
@@ -276,19 +277,19 @@ textarea:focus-visible {
 }
 
 /* =====================================================
-   2. MAIN WORKSPACE SPLIT
+   2. MAIN WORKSPACE (Default: Stacked Diorama Story View)
    ===================================================== */
 .studio-workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(390px, 0.8fr);
-  padding: 4px 20px 18px;
-  gap: 16px;
-  overflow: hidden;
-  height: calc(100vh - 64px);
+  grid-template-columns: 1fr;
+  padding: 4px 20px 24px;
+  gap: 18px;
+  height: auto;
+  overflow: visible;
 }
 
-/* LEFT: 3D ISOMETRIC VIEWPORT */
+/* 3D ISOMETRIC VIEWPORT (Full-width cozy maker workbench diorama) */
 .viewport-card-frame {
   background: var(--bg-parchment);
   border: 1px solid var(--border-warm);
@@ -296,7 +297,27 @@ textarea:focus-visible {
   box-shadow: var(--shadow-card);
   position: relative;
   overflow: hidden;
+  height: 56vh;
+  min-height: 440px;
+  max-height: 580px;
+}
+
+/* Optional Side-by-side Split View */
+body.layout-split {
+  overflow: hidden;
+  height: 100vh;
+}
+
+body.layout-split .studio-workspace {
+  grid-template-columns: minmax(0, 1.2fr) minmax(390px, 0.8fr);
+  height: calc(100vh - 64px);
+  overflow: hidden;
+  padding: 4px 20px 18px;
+}
+
+body.layout-split .viewport-card-frame {
   height: 100%;
+  max-height: none;
 }
 
 #canvas3d-container {
