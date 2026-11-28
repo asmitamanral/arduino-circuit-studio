@@ -109,9 +109,9 @@ export class Workspace3D {
     this.scene.background = new THREE.Color(bgHex);
     this.scene.fog = new THREE.FogExp2(bgHex, 0.012);
 
-    // 2. Isometric Illustration Camera (Low FOV = 22° removes perspective distortion)
-    this.camera = new THREE.PerspectiveCamera(22, width / height, 0.1, 120);
-    this.camera.position.set(-0.2, 21.5, 24.5);
+    // 2. Isometric Illustration Camera (Low FOV = 23° removes perspective distortion with comfortable framing)
+    this.camera = new THREE.PerspectiveCamera(23, width / height, 0.1, 120);
+    this.camera.position.set(-0.2, 23.5, 27.5);
 
     // 3. Renderer with Crisp Antialiasing & Soft Shadows
     this.renderer = new THREE.WebGLRenderer({
@@ -851,8 +851,8 @@ export class Workspace3D {
       this.targetCameraPos = new THREE.Vector3(4.0, 9.2, 10.2);
       this.targetControlsTarget = new THREE.Vector3(3.95, 0.4, -0.35);
     } else {
-      this.targetCameraPos = new THREE.Vector3(-0.2, 21.5, 24.5);
-      this.targetControlsTarget = new THREE.Vector3(0.1, 0.35, 0);
+      this.targetCameraPos = new THREE.Vector3(-0.2, 23.5, 27.5);
+      this.targetControlsTarget = new THREE.Vector3(0.0, 0.35, 0);
     }
   }
 
