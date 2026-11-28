@@ -77,9 +77,9 @@ textarea:focus-visible {
    1. COZY HEADER
    ===================================================== */
 .top-header {
-  height: 62px;
-  background: linear-gradient(180deg, #f8efe0 0%, #f2e6d1 100%);
-  border-bottom: 1px solid var(--border-warm);
+  height: 68px;
+  background: linear-gradient(180deg, #fdf4e3 0%, #f5e9cf 60%, #efdfbf 100%);
+  border-bottom: 2px solid var(--border-strong);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -87,6 +87,7 @@ textarea:focus-visible {
   padding: 0 20px;
   z-index: 20;
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(84, 58, 28, 0.08);
 }
 
 .brand-section {
@@ -117,17 +118,19 @@ textarea:focus-visible {
 
 .brand-title {
   font-family: 'Fraunces', 'Plus Jakarta Sans', serif;
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--ink-espresso);
   line-height: 1.1;
 }
 
 .brand-subtitle {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 10px;
+  font-weight: 600;
   color: var(--ink-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* Center Curriculum Box */
@@ -289,25 +292,220 @@ textarea:focus-visible {
 .studio-workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr;
-  padding: 4px 20px 24px;
-  gap: 18px;
+  /* icon-nav | 3D viewport (flex) | editorial sidebar */
+  grid-template-columns: 52px 1fr;
+  grid-template-rows: auto;
+  padding: 6px 16px 24px 0;
+  gap: 14px;
   height: auto;
   overflow: visible;
 }
 
+/* =====================================================
+   LEFT ICON NAV SIDEBAR
+   ===================================================== */
+.left-icon-nav {
+  grid-row: 1 / span 2;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 14px;
+  gap: 0;
+  background: linear-gradient(180deg, #f9f1e3 0%, #f2e8d5 100%);
+  border-right: 1px solid var(--border-warm);
+  position: sticky;
+  top: 0;
+  align-self: start;
+  min-height: calc(100vh - 64px);
+}
+
+.nav-brand-mark {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(56, 38, 20, 0.07);
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+.nav-divider-rule {
+  width: 28px;
+  height: 1px;
+  background: var(--border-warm);
+  margin-bottom: 8px;
+}
+
+.nav-icon-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--ink-espresso);
+}
+
+.nav-icon-btn.active {
+  background: rgba(15, 139, 141, 0.13);
+  color: var(--accent-teal);
+}
+
+.nav-icon-btn.nav-settings {
+  margin-top: auto;
+  color: var(--ink-muted);
+}
+
+/* Tooltip on hover */
+.nav-tooltip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #241c16;
+  color: #fff9f0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 7px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(36, 28, 22, 0.22);
+}
+
+.nav-tooltip::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: #241c16;
+}
+
+.nav-icon-btn:hover .nav-tooltip {
+  opacity: 1;
+}
+
+.nav-spacer {
+  flex: 1;
+}
+
 /* 3D ISOMETRIC VIEWPORT (Full-width cozy maker workbench diorama) */
 .viewport-card-frame {
-  background-color: #f8f0df;
-  border: 1.5px solid var(--border-warm);
+  background-color: #f5ead4;
+  border: 2px solid var(--border-strong);
   border-radius: 16px;
-  box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 4px rgba(214, 192, 157, 0.18);
   position: relative;
   overflow: hidden;
   height: 60vh;
   min-height: 460px;
-  max-height: 610px;
+  max-height: 620px;
 }
+
+/* WARM DRAFTING GRID BACKDROP — graph paper with sun-glow */
+.drafting-grid-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #f4e9d2;
+  background-image:
+    /* radial sun-glow from top-left */
+    radial-gradient(ellipse 60% 55% at 10% 5%, rgba(255, 220, 130, 0.28) 0%, transparent 72%),
+    /* major grid lines - warm tan */
+    linear-gradient(rgba(188, 155, 100, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(188, 155, 100, 0.22) 1px, transparent 1px),
+    /* minor grid lines - very subtle */
+    linear-gradient(rgba(196, 165, 118, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196, 165, 118, 0.11) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    64px 64px,
+    64px 64px,
+    16px 16px,
+    16px 16px;
+  opacity: 0.9;
+}
+
+/* ANNOTATION CORNER TAGS */
+.drafting-corner-tag {
+  position: absolute;
+  z-index: 6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.top-left-tag {
+  top: 10px;
+  left: 14px;
+}
+
+.bottom-center-tag {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Power rail annotation pills */
+.rail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 252, 245, 0.88);
+  border: 1px solid rgba(188, 160, 110, 0.4);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+.rail-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.rail-5v .rail-dot   { background: #dc2626; }
+.rail-gnd .rail-dot  { background: #334155; }
+.rail-io .rail-dot   { background: #0f8b8d; }
 
 /* Optional Side-by-side Split View */
 body.layout-split {
@@ -316,10 +514,16 @@ body.layout-split {
 }
 
 body.layout-split .studio-workspace {
-  grid-template-columns: minmax(0, 1.2fr) minmax(390px, 0.8fr);
+  grid-template-columns: 52px minmax(0, 1.2fr) minmax(390px, 0.8fr);
   height: calc(100vh - 64px);
   overflow: hidden;
-  padding: 4px 20px 18px;
+  padding: 4px 16px 18px 0;
+}
+
+body.layout-split .left-icon-nav {
+  grid-row: 1;
+  min-height: auto;
+  height: 100%;
 }
 
 body.layout-split .viewport-card-frame {
@@ -342,13 +546,13 @@ body.layout-split .viewport-card-frame {
   z-index: 5;
 }
 
-/* DOT + CHIP CALLOUTS */
+/* DOT + CHIP CALLOUTS — dark pill style matching reference illustration */
 .screen-badge {
   position: absolute;
   transform: translate(0, -50%);
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   pointer-events: auto;
   cursor: pointer;
   transition: transform 0.16s var(--ease-settle);
@@ -364,34 +568,37 @@ body.layout-split .viewport-card-frame {
 }
 
 .screen-badge:hover .badge-chip {
-  border-color: var(--accent-teal);
-  box-shadow: 0 4px 12px rgba(42, 33, 27, 0.15);
+  background: #1e1510;
+  box-shadow: 0 6px 18px rgba(36, 28, 22, 0.35);
 }
 
+/* Bright teal glowing dot */
 .badge-dot {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--mint-dot);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(42, 33, 27, 0.28);
+  background: #14d6c0;
+  border: 2px solid rgba(255,255,255,0.9);
+  box-shadow: 0 0 0 3px rgba(20, 214, 192, 0.28), 0 2px 6px rgba(20, 214, 192, 0.4);
   flex-shrink: 0;
 }
 
+/* Dark pill label matching reference */
 .badge-chip {
-  background: #fffcf5;
-  border: 1px solid #d9cbb2;
-  padding: 3px 9px;
-  border-radius: 7px;
-  box-shadow: 0 2px 8px rgba(42, 33, 27, 0.1);
+  background: #241c16;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(36, 28, 22, 0.28);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .badge-text {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
-  font-weight: 800;
-  color: var(--ink-espresso);
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #f5f0e8;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -874,7 +1081,7 @@ body.layout-split .viewport-card-frame {
 .editorial-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: thin;
@@ -932,7 +1139,7 @@ body.layout-split .viewport-card-frame {
   gap: 10px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 1px 4px;
+  padding: 2px 1px 6px;
   flex-shrink: 0;
 }
 
@@ -944,38 +1151,41 @@ body.layout-split .viewport-card-frame {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 11px 6px 6px;
+  padding: 7px 13px 7px 7px;
   background: var(--bg-parchment);
-  border: 1px solid var(--border-warm);
-  border-radius: 12px;
+  border: 1.5px solid var(--border-warm);
+  border-radius: 13px;
   white-space: nowrap;
   flex-shrink: 0;
   text-align: left;
+  box-shadow: 0 1px 4px rgba(80, 56, 28, 0.06);
 }
 
 .lesson-card:hover {
   background: var(--bg-card);
   border-color: #c5b192;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(80, 56, 28, 0.1);
 }
 
 .lesson-card.active {
-  background: var(--bg-card);
+  background: #fff9f0;
   border-color: var(--accent-teal);
-  box-shadow: 0 3px 12px rgba(15, 139, 141, 0.16);
+  box-shadow: 0 4px 14px rgba(15, 139, 141, 0.2);
 }
 
 .lesson-thumb-wrap {
-  width: 56px;
-  height: 42px;
-  border-radius: 8px;
+  width: 60px;
+  height: 44px;
+  border-radius: 9px;
   overflow: hidden;
-  background: linear-gradient(135deg, #efe2ca, #e4cfb0);
+  background: linear-gradient(135deg, #e8d6b4, #d4be96);
   flex-shrink: 0;
-  border: 1px solid rgba(56, 38, 20, 0.08);
+  border: 1px solid rgba(56, 38, 20, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 20px;
 }
 
 .lesson-thumb-img {
@@ -1019,8 +1229,8 @@ body.layout-split .viewport-card-frame {
 .lesson-hero-frame {
   position: relative;
   width: 100%;
-  height: 158px;
-  background: linear-gradient(135deg, #ebd9bc, #d7c09e);
+  height: 178px;
+  background: linear-gradient(135deg, #e8d4a8, #c9a97e);
   overflow: hidden;
 }
 
@@ -1037,60 +1247,72 @@ body.layout-split .viewport-card-frame {
   transform: scale(1.03);
 }
 
+/* Illustrated SVG fallback background — warm isometric grid pattern */
 .lesson-hero-fallback {
   position: absolute;
   inset: 0;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #efe2cc, #dfd0b4);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255, 215, 130, 0.35) 0%, transparent 70%),
+    linear-gradient(135deg, #e3c98e 0%, #c9a87a 100%);
   color: var(--ink-secondary);
 }
 
 .lesson-hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(32, 22, 14, 0.86) 0%, rgba(32, 22, 14, 0.34) 48%, rgba(32, 22, 14, 0.05) 100%);
+  background: linear-gradient(to top, rgba(28, 18, 10, 0.88) 0%, rgba(28, 18, 10, 0.3) 48%, rgba(28, 18, 10, 0.02) 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 14px 18px;
-  gap: 3px;
+  padding: 16px 20px;
+  gap: 4px;
 }
 
 .lesson-meta-line {
   font-size: 11px;
   font-weight: 600;
-  color: rgba(255, 244, 226, 0.9);
-  letter-spacing: 0.01em;
+  color: rgba(255, 240, 210, 0.85);
+  letter-spacing: 0.03em;
 }
 
 .lesson-headline {
   font-family: 'Fraunces', 'Plus Jakarta Sans', serif;
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.15;
+  line-height: 1.12;
   text-wrap: balance;
 }
 
-/* REAL-WORLD SPARK STRIP (Clean editorial bar, no pill) */
+/* REAL-WORLD SPARK STRIP */
 .lesson-idea-strip {
   padding: 10px 18px;
-  background: #fbf6eb;
+  background: linear-gradient(90deg, #fdf4e0, #f9edcc);
   border-bottom: 1px solid var(--border-warm);
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .idea-label {
-  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--accent-terracotta);
   white-space: nowrap;
   flex-shrink: 0;
+  margin-top: 1px;
+  background: rgba(217, 104, 70, 0.1);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 104, 70, 0.22);
 }
 
 .idea-text {
@@ -1805,6 +2027,22 @@ body.layout-split .viewport-card-frame {
   text-decoration: underline;
 }
 
+/* Editorial 2-column spread for Story layout on desktop */
+@media (min-width: 960px) {
+  body:not(.layout-split) .editorial-card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 16px 24px;
+    align-items: start;
+  }
+
+  body:not(.layout-split) .lesson-desc,
+  body:not(.layout-split) .section-divider,
+  body:not(.layout-split) .designer-credit {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1024px) {
   body {
     overflow: auto;
@@ -1812,14 +2050,27 @@ body.layout-split .viewport-card-frame {
   }
 
   .studio-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: 48px 1fr;
+    padding: 4px 12px 20px 0;
+    gap: 10px;
     height: auto;
     overflow: visible;
   }
 
   .viewport-card-frame {
-    height: 58vh;
-    min-height: 400px;
+    height: 52vh;
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 640px) {
+  .left-icon-nav {
+    display: none;
+  }
+
+  .studio-workspace {
+    grid-template-columns: 1fr;
+    padding: 4px 10px 20px 10px;
   }
 }
 

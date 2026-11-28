@@ -118,7 +118,7 @@ export class Workspace3D {
 
     // 2. Isometric Illustration Camera (Low FOV = 23° removes perspective distortion with comfortable framing)
     this.camera = new THREE.PerspectiveCamera(23, width / height, 0.1, 120);
-    this.camera.position.set(-0.2, 23.5, 27.5);
+    this.camera.position.set(-0.2, 16.5, 19.5);
 
     // 3. Renderer with Crisp Antialiasing & Soft Shadows
     this.renderer = new THREE.WebGLRenderer({
@@ -186,31 +186,7 @@ export class Workspace3D {
     this.fillLight.position.set(14, 12, -8);
     this.scene.add(this.fillLight);
 
-    // Floating golden sunbeam motes (delicate warm particles drifting over desk)
-    const moteCount = 45;
-    const motePos = new Float32Array(moteCount * 3);
-    this.moteInitialPos = [];
-    for (let i = 0; i < moteCount; i++) {
-      const x = (Math.random() - 0.5) * 22;
-      const y = 0.6 + Math.random() * 5.0;
-      const z = (Math.random() - 0.5) * 16;
-      motePos[i * 3] = x;
-      motePos[i * 3 + 1] = y;
-      motePos[i * 3 + 2] = z;
-      this.moteInitialPos.push({ x, y, z, speed: 0.3 + Math.random() * 0.4, phase: Math.random() * Math.PI * 2 });
-    }
-    const moteGeo = new THREE.BufferGeometry();
-    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    const moteMat = new THREE.PointsMaterial({
-      color: 0xfde68a,
-      size: 0.09,
-      transparent: true,
-      opacity: 0.45,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    this.moteParticles = new THREE.Points(moteGeo, moteMat);
-    this.scene.add(this.moteParticles);
+    this.moteParticles = null;
 
     // 6. Warm Oak Desk, Stitched Cream Drafting Mat & Cozy Peripheral Props
     this.createIsometricGround();
@@ -231,60 +207,79 @@ export class Workspace3D {
 
   createIsometricGround() {
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
-    const { group: deskSurface } = createOakDeskAndMat(maxAniso);
-    this.scene.add(deskSurface);
 
-    // Peripheral cozy desk props matching Image 2 diorama
+    // Warm technical drafting plane matching the reference illustration
+    const floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 1024;
+    floorCanvas.height = 1024;
+    const fctx = floorCanvas.getContext('2d');
+
+    // Warm bisque/cream parchment base
+    fctx.fillStyle = '#f4ede1';
+    fctx.fillRect(0, 0, 1024, 1024);
+
+    // Delicate warm radial glow
+    const radial = fctx.createRadialGradient(512, 480, 80, 512, 512, 600);
+    radial.addColorStop(0, 'rgba(255, 250, 238, 0.45)');
+    radial.addColorStop(0.7, 'rgba(244, 237, 225, 0.12)');
+    radial.addColorStop(1, 'rgba(230, 218, 200, 0.38)');
+    fctx.fillStyle = radial;
+    fctx.fillRect(0, 0, 1024, 1024);
+
+    // Isometric 30-degree diamond grid matching reference illustration
+    const gridSpacing = 42;
+    fctx.lineWidth = 1.0;
+    fctx.strokeStyle = 'rgba(192, 168, 138, 0.28)';
+
+    // Diagonal lines going across at 30-degree isometric slant
+    for (let offset = -1024; offset <= 2048; offset += gridSpacing) {
+      fctx.beginPath();
+      fctx.moveTo(offset, 0);
+      fctx.lineTo(offset + 1024 * 1.732, 1024);
+      fctx.stroke();
+
+      fctx.beginPath();
+      fctx.moveTo(offset, 1024);
+      fctx.lineTo(offset + 1024 * 1.732, 0);
+      fctx.stroke();
+    }
+
+    // Subtle major grid lines every 4 intervals
+    fctx.lineWidth = 1.6;
+    fctx.strokeStyle = 'rgba(176, 148, 116, 0.38)';
+    for (let offset = -1024; offset <= 2048; offset += gridSpacing * 4) {
+      fctx.beginPath();
+      fctx.moveTo(offset, 0);
+      fctx.lineTo(offset + 1024 * 1.732, 1024);
+      fctx.stroke();
+
+      fctx.beginPath();
+      fctx.moveTo(offset, 1024);
+      fctx.lineTo(offset + 1024 * 1.732, 0);
+      fctx.stroke();
+    }
+
+    const floorTex = new THREE.CanvasTexture(floorCanvas);
+    floorTex.colorSpace = THREE.SRGBColorSpace;
+    floorTex.wrapS = THREE.RepeatWrapping;
+    floorTex.wrapT = THREE.RepeatWrapping;
+    floorTex.repeat.set(4, 4);
+    floorTex.anisotropy = maxAniso;
+
+    const floorGeo = new THREE.PlaneGeometry(90, 90);
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: floorTex,
+      roughness: 0.94,
+      metalness: 0.01
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.01;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+
+    // Empty props group to maintain reference compatibility
     this.cozyPropsGroup = new THREE.Group();
-    this.cozyPropsGroup.position.set(0, 0, 0);
-
-    // 1. Ceramic Coffee Mug (top-right above Uno)
-    this.coffeeMug = createCoffeeMugProp();
-    this.coffeeMug.group.position.set(5.2, -0.01, -4.2);
-    this.coffeeMug.group.rotation.y = 0.45;
-    this.cozyPropsGroup.add(this.coffeeMug.group);
-
-    // 2. Drafting Notebook & Brass Ruler (upper-middle behind boards)
-    this.notebookRuler = createNotebookAndRulerProp();
-    this.notebookRuler.group.position.set(0.0, -0.01, -4.2);
-    this.notebookRuler.group.rotation.y = -0.22;
-    this.cozyPropsGroup.add(this.notebookRuler.group);
-
-    // 3. Drafting Pencil (top-left above breadboard)
-    this.pencil = createDraftingPencilProp();
-    this.pencil.group.position.set(-4.6, -0.01, -3.8);
-    this.pencil.group.rotation.y = -0.32;
-    this.cozyPropsGroup.add(this.pencil.group);
-
-    // 4. Yellow Digital Multimeter (front center between boards)
-    this.dmmProp = createMultimeterProp();
-    this.dmmProp.group.position.set(0.6, -0.01, 3.6);
-    this.dmmProp.group.rotation.y = -0.32;
-    this.cozyPropsGroup.add(this.dmmProp.group);
-
-    // 5. Brass Magnifying Glass (between Uno and Multimeter)
-    this.magGlass = createMagnifyingGlassProp();
-    this.magGlass.group.position.set(2.0, -0.01, 3.2);
-    this.magGlass.group.rotation.y = -0.45;
-    this.cozyPropsGroup.add(this.magGlass.group);
-
-    // 6. Terracotta Succulent Planter (front-left, below breadboard)
-    this.succulent = createSucculentPotProp();
-    this.succulent.group.position.set(-1.8, -0.01, 4.4);
-    this.cozyPropsGroup.add(this.succulent.group);
-
-    // 7. Wire Stripper / Pliers & Solder Spool (left side, clear of breadboard)
-    this.pliersAndSolder = createPliersAndSolderProp();
-    this.pliersAndSolder.group.position.set(-7.6, -0.01, 0.8);
-    this.pliersAndSolder.group.rotation.y = -0.22;
-    this.cozyPropsGroup.add(this.pliersAndSolder.group);
-
-    // 8. Loose Component Cards & Wire Ribbon (bottom-left)
-    this.looseParts = createLooseComponentsAndRibbonProp();
-    this.looseParts.group.position.set(-4.5, -0.01, 3.8);
-    this.looseParts.group.rotation.y = 0.35;
-    this.cozyPropsGroup.add(this.looseParts.group);
-
     this.scene.add(this.cozyPropsGroup);
   }
 
@@ -403,6 +398,10 @@ export class Workspace3D {
     this.usbCable = createOrangeUsbCableProp();
     this.usbCable.group.position.set(-3.50, 0.74, -1.42);
     this.uno.group.add(this.usbCable.group);
+
+    // 4. Apply crisp technical ink outlines to hardware matching reference illustration
+    applyInkOutlinesToGroup(this.breadboard.group, { thresholdAngle: 24, color: 0x241c16, opacity: 0.85 });
+    applyInkOutlinesToGroup(this.uno.group, { thresholdAngle: 24, color: 0x241c16, opacity: 0.85 });
   }
 
   createHoverIndicator() {
@@ -670,6 +669,8 @@ export class Workspace3D {
     compObj.rotationYOffset = config.rotationYOffset || 0;
     this.positionComponentInstance(compObj, config);
 
+    applyInkOutlinesToGroup(compObj.group, { thresholdAngle: 24, color: 0x241c16, opacity: 0.85 });
+
     this.scene.add(compObj.group);
     this.components.set(compObj.id, compObj);
     return compObj;
@@ -912,16 +913,16 @@ export class Workspace3D {
 
   setCameraPreset(presetName) {
     if (presetName === 'topdown') {
-      this.targetCameraPos = new THREE.Vector3(0, 24, 0.1);
+      this.targetCameraPos = new THREE.Vector3(0, 18, 0.1);
       this.targetControlsTarget = new THREE.Vector3(0, 0, 0);
     } else if (presetName === 'uno') {
-      this.targetCameraPos = new THREE.Vector3(4.0, 9.2, 10.5);
-      this.targetControlsTarget = new THREE.Vector3(3.75, 0.4, -0.35);
+      this.targetCameraPos = new THREE.Vector3(4.2, 7.2, 8.2);
+      this.targetControlsTarget = new THREE.Vector3(4.2, 0.35, -0.2);
     } else if (presetName === 'breadboard') {
-      this.targetCameraPos = new THREE.Vector3(-4.0, 9.2, 10.5);
-      this.targetControlsTarget = new THREE.Vector3(-3.85, 0.4, 0.45);
+      this.targetCameraPos = new THREE.Vector3(-4.2, 7.2, 8.2);
+      this.targetControlsTarget = new THREE.Vector3(-4.2, 0.35, 0.2);
     } else {
-      this.targetCameraPos = new THREE.Vector3(-0.2, 23.5, 27.5);
+      this.targetCameraPos = new THREE.Vector3(-0.2, 16.5, 19.5);
       this.targetControlsTarget = new THREE.Vector3(0.0, 0.35, 0);
     }
   }

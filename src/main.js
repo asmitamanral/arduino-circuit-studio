@@ -1492,6 +1492,40 @@ document.querySelectorAll('.component-card-btn[data-part]').forEach(btn => {
   });
 });
 
+// Left Icon Navigation Actions
+document.querySelectorAll('.left-icon-nav .nav-icon-btn[data-nav]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    document.querySelectorAll('.left-icon-nav .nav-icon-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const target = btn.dataset.nav;
+    if (target === 'lessons') {
+      const el = document.querySelector('.lessons-section-header');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else if (target === 'parts') {
+      if (floatingComponentTray) {
+        floatingComponentTray.style.display = floatingComponentTray.style.display === 'block' ? 'none' : 'block';
+      }
+    } else if (target === 'simulate') {
+      if (runSimulationBtn) runSimulationBtn.click();
+    } else if (target === 'scope') {
+      const el = document.querySelector('.oscilloscope-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+
+const settingsNavBtn = document.querySelector('.left-icon-nav .nav-settings');
+if (settingsNavBtn) {
+  settingsNavBtn.addEventListener('click', () => {
+    if (soundEnabled) soundManager.playClick();
+    const isSplit = document.body.classList.contains('layout-split');
+    setStudioLayout(isSplit ? 'story' : 'split');
+    showHoverCard('Layout Toggled', isSplit ? 'Switched to Story View' : 'Switched to Split Studio View');
+  });
+}
+
 // Expose for inspection and debugging
 window.__workspace = workspace;
 window.__netlist = netlist;

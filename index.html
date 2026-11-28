@@ -85,8 +85,70 @@
   <!-- 2. MAIN STUDIO WORKSPACE -->
   <main class="studio-workspace">
 
-    <!-- LEFT: 3D COZY WORKBENCH VIEWPORT -->
+    <!-- LEFT ICON NAV SIDEBAR (like reference illustration) -->
+    <nav class="left-icon-nav" aria-label="Studio Navigation">
+      <div class="nav-brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 68 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="19" r="13.5" stroke="#241c16" stroke-width="5.6"/>
+          <circle cx="48" cy="19" r="13.5" stroke="#241c16" stroke-width="5.6"/>
+          <line x1="14" y1="19" x2="26" y2="19" stroke="#0f8b8d" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="48" y1="13" x2="48" y2="25" stroke="#d96846" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="42" y1="19" x2="54" y2="19" stroke="#d96846" stroke-width="3.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="nav-divider-rule" aria-hidden="true"></div>
+      <div class="nav-icon-stack">
+        <button class="nav-icon-btn active" title="Lessons &amp; Curriculum" data-nav="lessons" aria-label="Lessons">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/>
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/>
+          </svg>
+          <span class="nav-tooltip">Lessons</span>
+        </button>
+        <button class="nav-icon-btn" title="Circuit Components" data-nav="parts" aria-label="Components">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="7" width="10" height="10" rx="2"/>
+            <path d="M7 9H5M7 12H3M7 15H5"/>
+            <path d="M17 9h2M17 12h4M17 15h2"/>
+          </svg>
+          <span class="nav-tooltip">Parts</span>
+        </button>
+        <button class="nav-icon-btn" title="Run Simulation" data-nav="simulate" aria-label="Simulate">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+          <span class="nav-tooltip">Simulate</span>
+        </button>
+        <button class="nav-icon-btn" title="Oscilloscope &amp; Serial" data-nav="scope" aria-label="Oscilloscope">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M6 14l3-5 3 7 3-9 3 5"/>
+          </svg>
+          <span class="nav-tooltip">Scope</span>
+        </button>
+      </div>
+      <div class="nav-spacer"></div>
+      <button class="nav-icon-btn nav-settings" title="Settings &amp; Preferences" aria-label="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span class="nav-tooltip">Settings</span>
+      </button>
+    </nav>
+
+    <!-- CENTRE: 3D COZY WORKBENCH VIEWPORT -->
     <section class="viewport-card-frame" aria-label="Interactive 3D Circuit Workbench">
+      <!-- Warm parchment graph-paper grid backdrop -->
+      <div class="drafting-grid-backdrop" aria-hidden="true"></div>
+      <!-- Corner annotation tags -->
+      <div class="drafting-corner-tag top-left-tag" aria-hidden="true">SHEET 01 &middot; ISO 30&deg;</div>
+      <div class="drafting-corner-tag bottom-center-tag" aria-hidden="true">
+        <span class="rail-pill rail-5v"><i class="rail-dot"></i>+5V REG</span>
+        <span class="rail-pill rail-gnd"><i class="rail-dot"></i>GND 0V</span>
+        <span class="rail-pill rail-io"><i class="rail-dot"></i>I/O 16 MHz</span>
+      </div>
+
       <div id="canvas3d-container"></div>
 
       <!-- Screen-space dot + label callouts projected onto 3D coordinates -->
