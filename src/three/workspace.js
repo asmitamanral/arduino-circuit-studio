@@ -209,53 +209,52 @@ export class Workspace3D {
 
     // Peripheral cozy desk props matching Image 2 diorama
     this.cozyPropsGroup = new THREE.Group();
-    this.cozyPropsGroup.position.set(0.1, 0, 0);
-    this.cozyPropsGroup.rotation.y = -0.55;
+    this.cozyPropsGroup.position.set(0, 0, 0);
 
     // 1. Ceramic Coffee Mug (top-right above Uno)
     this.coffeeMug = createCoffeeMugProp();
-    this.coffeeMug.group.position.set(7.2, -0.01, -4.4);
+    this.coffeeMug.group.position.set(6.2, -0.01, -3.8);
     this.coffeeMug.group.rotation.y = 0.45;
     this.cozyPropsGroup.add(this.coffeeMug.group);
 
     // 2. Drafting Notebook & Brass Ruler (upper-middle above Uno/center)
     this.notebookRuler = createNotebookAndRulerProp();
-    this.notebookRuler.group.position.set(1.4, -0.01, -4.6);
+    this.notebookRuler.group.position.set(0.6, -0.01, -3.8);
     this.notebookRuler.group.rotation.y = -0.28;
     this.cozyPropsGroup.add(this.notebookRuler.group);
 
     // 3. Drafting Pencil (top-left above breadboard)
     this.pencil = createDraftingPencilProp();
-    this.pencil.group.position.set(-4.8, -0.01, -4.2);
+    this.pencil.group.position.set(-4.5, -0.01, -3.8);
     this.pencil.group.rotation.y = -0.22;
     this.cozyPropsGroup.add(this.pencil.group);
 
     // 4. Yellow Digital Multimeter (front center between boards)
     this.dmmProp = createMultimeterProp();
-    this.dmmProp.group.position.set(0.2, -0.01, 3.8);
+    this.dmmProp.group.position.set(0.4, -0.01, 3.4);
     this.dmmProp.group.rotation.y = -0.24;
     this.cozyPropsGroup.add(this.dmmProp.group);
 
     // 5. Brass Magnifying Glass (between Uno and Multimeter)
     this.magGlass = createMagnifyingGlassProp();
-    this.magGlass.group.position.set(2.8, -0.01, 2.2);
+    this.magGlass.group.position.set(2.4, -0.01, 2.2);
     this.magGlass.group.rotation.y = -0.85;
     this.cozyPropsGroup.add(this.magGlass.group);
 
     // 6. Terracotta Succulent Planter (bottom center)
     this.succulent = createSucculentPotProp();
-    this.succulent.group.position.set(-1.8, -0.01, 5.2);
+    this.succulent.group.position.set(-1.4, -0.01, 4.4);
     this.cozyPropsGroup.add(this.succulent.group);
 
     // 7. Wire Stripper / Pliers & Solder Spool (bottom left below breadboard)
     this.pliersAndSolder = createPliersAndSolderProp();
-    this.pliersAndSolder.group.position.set(-6.8, -0.01, 3.6);
+    this.pliersAndSolder.group.position.set(-6.8, -0.01, 1.4);
     this.pliersAndSolder.group.rotation.y = -0.15;
     this.cozyPropsGroup.add(this.pliersAndSolder.group);
 
     // 8. Loose Component Cards & Wire Ribbon
     this.looseParts = createLooseComponentsAndRibbonProp();
-    this.looseParts.group.position.set(-1.2, -0.01, -1.8);
+    this.looseParts.group.position.set(-1.0, -0.01, -1.8);
     this.looseParts.group.rotation.y = 0.42;
     this.cozyPropsGroup.add(this.looseParts.group);
 
@@ -373,13 +372,10 @@ export class Workspace3D {
       source: 'uno'
     });
 
-    // 3. Orange USB Cable plugged into Uno
+    // 3. Orange USB Cable plugged into Uno's USB port
     this.usbCable = createOrangeUsbCableProp();
-    const usbLocal = new THREE.Vector3(-2.87, 0.15, -1.45);
-    const usbWorld = usbLocal.clone().applyEuler(this.uno.group.rotation).add(this.uno.group.position);
-    this.usbCable.group.position.copy(usbWorld);
-    this.usbCable.group.rotation.y = this.uno.group.rotation.y;
-    this.scene.add(this.usbCable.group);
+    this.usbCable.group.position.set(-2.87, 0.2, -1.45);
+    this.uno.group.add(this.usbCable.group);
   }
 
   createHoverIndicator() {

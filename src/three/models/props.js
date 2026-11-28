@@ -842,31 +842,31 @@ export function createOrangeUsbCableProp() {
   const group = new THREE.Group();
   group.name = 'CozyUsbCable';
 
-  // Molded black connector boot
-  const bootGeo = new THREE.BoxGeometry(0.82, 0.65, 0.75);
+  // Shiny metal connector plug entering Uno USB port cavity
+  const plugGeo = new THREE.BoxGeometry(0.5, 0.52, 0.65);
+  const plugMat = new THREE.MeshStandardMaterial({ color: 0xedf2f7, metalness: 0.9, roughness: 0.15 });
+  const plug = new THREE.Mesh(plugGeo, plugMat);
+  plug.position.set(0.15, 0.58, 0);
+  group.add(plug);
+
+  // Molded black connector boot right outside the USB port
+  const bootGeo = new THREE.BoxGeometry(0.85, 0.68, 0.78);
   const bootMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
   const boot = new THREE.Mesh(bootGeo, bootMat);
-  boot.position.set(0, 0.36, 0);
+  boot.position.set(-0.5, 0.58, 0);
   boot.castShadow = true;
   addInkOutline(boot, 20, 0x0f172a, 0.8);
   group.add(boot);
 
-  // Shiny metal connector plug entering Uno USB port
-  const plugGeo = new THREE.BoxGeometry(0.42, 0.52, 0.62);
-  const plugMat = new THREE.MeshStandardMaterial({ color: 0xedf2f7, metalness: 0.9, roughness: 0.15 });
-  const plug = new THREE.Mesh(plugGeo, plugMat);
-  plug.position.set(-0.55, 0.36, 0);
-  group.add(plug);
-
-  // Thick orange silicone cable curving smoothly off to the right
+  // Thick orange silicone cable curving smoothly off to the right desk edge
   const cableCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.41, 0.36, 0),
-    new THREE.Vector3(1.1, 0.32, 0.1),
-    new THREE.Vector3(2.2, 0.16, 0.5),
-    new THREE.Vector3(3.8, 0.08, 1.2),
-    new THREE.Vector3(5.6, 0.06, 2.1)
+    new THREE.Vector3(-0.95, 0.58, 0),
+    new THREE.Vector3(-1.8, 0.52, 0.25),
+    new THREE.Vector3(-3.2, 0.32, 0.9),
+    new THREE.Vector3(-4.8, 0.15, 1.8),
+    new THREE.Vector3(-6.8, 0.08, 2.8)
   ]);
-  const cableGeo = new THREE.TubeGeometry(cableCurve, 32, 0.095, 10, false);
+  const cableGeo = new THREE.TubeGeometry(cableCurve, 32, 0.11, 10, false);
   const cableMat = new THREE.MeshStandardMaterial({
     color: 0xf97316,
     roughness: 0.42

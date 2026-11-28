@@ -99,6 +99,7 @@ void loop() {
   delay(500);
 }`,
     defaultComponents: [
+      { type: 'button', id: 'btn_1', pinAnchors: ['bb-e-8', 'bb-e-10', 'bb-f-8', 'bb-f-10'] },
       { type: 'resistor', id: 'res_1', resistance: 220, pinAnchors: ['bb-d-12', 'bb-d-16'] },
       { type: 'led', id: 'led_1', color: 0xef4444, pinAnchors: ['bb-e-16', 'bb-e-18'] }
     ],
@@ -108,8 +109,8 @@ void loop() {
     ],
     recommendedBadges: [
       { id: 'b-gnd', anchorId: 'uno-gnd-top', label: 'GND', align: 'left', yOffset: 0.12 },
-      { id: 'b-d13', anchorId: 'uno-d13', label: 'PIN 13', align: 'right', yOffset: 0.12 },
-      { id: 'b-uno-led', anchorId: 'uno-led-l', label: 'BUILT-IN LED', align: 'right', yOffset: 0.05 },
+      { id: 'b-uno-led', anchorId: 'uno-led-l', label: 'BUILT-IN LED', align: 'right', yOffset: 0.22 },
+      { id: 'b-d13', anchorId: 'uno-d13', label: 'PIN 13', align: 'right', yOffset: 0.04 },
       { id: 'b-led', anchorId: 'bb-e-17', label: 'LED', align: 'right', yOffset: 0.95 },
       { id: 'b-res', anchorId: 'bb-d-14', label: 'RESISTOR', align: 'left', yOffset: 0.35 }
     ],
