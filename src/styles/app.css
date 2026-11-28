@@ -1,0 +1,959 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+:root {
+  --bg-parchment: #f6f1ea;
+  --bg-card: #fbf9f5;
+  --bg-surface: #f3ede4;
+  --border-light: #e4dcd2;
+  --border-dark: #283733;
+  --text-main: #252422;
+  --text-muted: #7d7770;
+  
+  --arduino-teal: #00878f;
+  --arduino-teal-dark: #005c62;
+  --arduino-mint: #2dd4bf;
+  --arduino-amber: #e59934;
+  --arduino-red: #e65243;
+  --arduino-blue: #3b82f6;
+  --arduino-navy: #172832;
+  
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(44, 39, 36, 0.09);
+  --shadow-lg: 0 16px 40px rgba(44, 39, 36, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--bg-parchment);
+  color: var(--text-main);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+/* 1. TOP HEADER */
+.top-header {
+  height: 60px;
+  background-color: var(--bg-parchment);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arduino-symbol {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #172832;
+  text-transform: uppercase;
+}
+
+.brand-subtitle {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  color: #7b7f83;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ede6dc;
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid #dfd6c8;
+}
+
+.curriculum-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #2e3b3d;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress-pill-track {
+  width: 110px;
+  height: 6px;
+  background: #dbd2c3;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-pill-fill {
+  height: 100%;
+  background: #395250;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2e3b3d;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.clock-display {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4b5563;
+  letter-spacing: 0.6px;
+}
+
+.camera-preset-group {
+  display: flex;
+  background: #ede6dc;
+  border: 1px solid #dfd6c8;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.preset-chip-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.preset-chip-btn:hover {
+  background: #dfd7cb;
+  color: #111827;
+}
+
+.preset-chip-btn.active {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* 2. LESSON CAROUSEL STRIP */
+.lesson-strip-container {
+  height: 72px;
+  background: #fbf9f5;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 8px;
+  flex-shrink: 0;
+  z-index: 9;
+}
+
+.carousel-nav-btn {
+  width: 28px;
+  height: 48px;
+  background: #ede7dc;
+  border: 1px solid #dfd6c8;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #4a5568;
+}
+
+.carousel-nav-btn:hover {
+  background: #e2dbce;
+}
+
+.lessons-track {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 0;
+}
+
+.lessons-track::-webkit-scrollbar {
+  display: none;
+}
+
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #f4eee5;
+  border: 1.5px solid #ded5c7;
+  border-radius: 12px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.lesson-card:hover {
+  border-color: #baa996;
+  background: #eee6db;
+}
+
+.lesson-card.active {
+  background: #ffffff;
+  border-color: var(--arduino-navy);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.card-icon {
+  font-size: 20px;
+}
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #1a202c;
+  text-transform: uppercase;
+}
+
+.card-subtitle {
+  font-size: 10px;
+  color: #718096;
+}
+
+/* 3. MAIN WORKSPACE GRID */
+.workspace-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 248px 1fr 390px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* LEFT SIDEBAR: COMPONENT TRAY & TOOLS */
+.left-tray {
+  background: #f7f3ec;
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+  overflow-y: auto;
+  gap: 18px;
+  z-index: 5;
+}
+
+.tray-section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b8377;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tool-button {
+  padding: 9px 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+
+.tool-button:hover {
+  background: #f0e9df;
+}
+
+.tool-button.active {
+  background: #253331;
+  color: #ffffff;
+  border-color: #253331;
+}
+
+.components-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.component-card-btn {
+  padding: 10px 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.component-card-btn:hover {
+  border-color: var(--arduino-teal);
+  background: #fcfbfa;
+}
+
+.component-card-btn.active {
+  border-color: var(--arduino-teal);
+  background: #eef7f7;
+  box-shadow: 0 0 0 2px rgba(0, 135, 143, 0.2);
+}
+
+.part-emoji {
+  font-size: 20px;
+}
+
+.part-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.wire-palette {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  justify-content: space-between;
+}
+
+.wire-color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.wire-color-dot:hover {
+  transform: scale(1.15);
+}
+
+.wire-color-dot.active {
+  border-color: #172832;
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.18);
+}
+
+.wiring-hints-box {
+  background: #efe7dc;
+  border: 1px solid #ded5c7;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #575249;
+}
+
+.wiring-hints-box b {
+  color: #22201d;
+}
+
+/* CENTER 3D STAGE */
+.center-viewport {
+  position: relative;
+  background-color: var(--bg-parchment);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#canvas3d-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  outline: none;
+}
+
+#badges-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.screen-badge {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1.5px solid #283733;
+  padding: 4px 10px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.screen-badge:hover {
+  transform: translate(-50%, -110%) scale(1.06);
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--arduino-mint);
+  box-shadow: 0 0 8px var(--arduino-mint);
+}
+
+.badge-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: 0.5px;
+}
+
+/* Hover Info Card */
+.hover-info-card {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  background: #ffffff;
+  border: 1.5px solid #283733;
+  border-radius: 12px;
+  padding: 12px 16px;
+  max-width: 320px;
+  box-shadow: var(--shadow-md);
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.hover-info-card h4 {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #111827;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.hover-info-card p {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #4b5563;
+}
+
+/* Selected Wire Card */
+.wire-action-card {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  border: 1.5px solid #283733;
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-md);
+  z-index: 6;
+}
+
+.wire-delete-btn {
+  background: #fee2e2;
+  border: 1px solid #f87171;
+  color: #b91c1c;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.wire-delete-btn:hover {
+  background: #fca5a5;
+}
+
+/* Onscreen View Controls */
+.view-controls-bar {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 6px;
+  z-index: 6;
+}
+
+.view-btn {
+  width: 32px;
+  height: 32px;
+  background: #ffffff;
+  border: 1.5px solid #283733;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937;
+  box-shadow: var(--shadow-sm);
+}
+
+.view-btn:hover {
+  background: #f3ede4;
+}
+
+/* RIGHT SIDEBAR: CODE & CHECKS */
+.right-sidebar {
+  background: #fbf9f5;
+  border-left: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  z-index: 5;
+}
+
+.sub-tabs-strip {
+  display: flex;
+  border-bottom: 1px solid var(--border-light);
+  background: #f4ede4;
+  padding: 0 8px;
+}
+
+.sub-tab-btn {
+  padding: 12px 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #6b7280;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+}
+
+.sub-tab-btn:hover {
+  color: #111827;
+}
+
+.sub-tab-btn.active {
+  color: #111827;
+  border-bottom-color: #111827;
+}
+
+.tab-content {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lesson-headline {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: #111827;
+  text-transform: uppercase;
+}
+
+.lesson-desc {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #4b5563;
+}
+
+/* Interactive Component Tweaks Card */
+.interactive-tweaks-card {
+  background: #f7f3ec;
+  border: 1px solid #ded5c7;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tweak-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.tweak-label {
+  font-weight: 700;
+  color: #374151;
+}
+
+.tweak-pill-group {
+  display: flex;
+  gap: 4px;
+}
+
+.tweak-btn {
+  padding: 4px 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.tweak-btn.active {
+  background: var(--arduino-navy);
+  color: #ffffff;
+  border-color: var(--arduino-navy);
+}
+
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tweak-slider {
+  width: 110px;
+  cursor: pointer;
+}
+
+/* Feature items */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 11px;
+  color: #374151;
+}
+
+.feature-icon {
+  font-size: 15px;
+  color: var(--arduino-teal);
+}
+
+/* TRY IT YOURSELF CODE CARD */
+.code-editor-card {
+  background: #fcfbfa;
+  border: 1.5px solid #283733;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.code-card-header {
+  height: 42px;
+  background: #f4ede4;
+  border-bottom: 1px solid #ded5c7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+
+.code-card-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #111827;
+  text-transform: uppercase;
+}
+
+.code-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-action-btn {
+  width: 28px;
+  height: 28px;
+  background: #ffffff;
+  border: 1px solid #283733;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #1f2937;
+}
+
+.code-action-btn:hover {
+  background: #eee6db;
+}
+
+.run-play-btn {
+  background: #172832;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.run-play-btn:hover {
+  background: #253a47;
+}
+
+.run-play-btn.running {
+  background: #dc2626;
+}
+
+.code-editor-body {
+  position: relative;
+  min-height: 190px;
+  background: #fefdfb;
+}
+
+.code-textarea {
+  width: 100%;
+  height: 190px;
+  padding: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #1f2937;
+  background: transparent;
+  border: none;
+  resize: vertical;
+  outline: none;
+  white-space: pre;
+}
+
+/* CIRCUIT CHECKS CHECKLIST */
+.checks-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.checks-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.checks-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #111827;
+  text-transform: uppercase;
+}
+
+.checks-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #059669;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #4b5563;
+  margin-bottom: 7px;
+}
+
+.check-dot-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.check-item.passed {
+  color: #065f46;
+  font-weight: 600;
+}
+
+.check-item.passed .check-dot-icon {
+  border-color: #059669;
+  background: #059669;
+  color: #ffffff;
+}
+
+/* SERIAL MONITOR DRAWER */
+.serial-card {
+  background: #111827;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #10b981;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.serial-title {
+  color: #9ca3af;
+  font-size: 9px;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* FOOTER */
+.designer-credit {
+  margin-top: auto;
+  padding: 14px 0 0 0;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.designer-x-badge {
+  width: 26px;
+  height: 26px;
+  background: #ffffff;
+  border: 1.5px solid #283733;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.designer-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.designer-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: #8b8377;
+  letter-spacing: 0.8px;
+}
+
+.designer-handle {
+  font-size: 11px;
+  font-weight: 700;
+  color: #111827;
+  text-decoration: none;
+}
+
+/* 4. BOTTOM DOCK NAVIGATION BAR */
+.bottom-dock {
+  height: 50px;
+  background: #ede6dc;
+  border-top: 1px solid #ded5c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.dock-btn {
+  font-size: 17px;
+  color: #555047;
+  padding: 6px 14px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-btn:hover, .dock-btn.active {
+  color: #111827;
+  background: #dfd7cc;
+}
+
+.dock-btn-lang {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
