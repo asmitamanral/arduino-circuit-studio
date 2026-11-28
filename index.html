@@ -3,119 +3,230 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Learn Arduino — 3D Circuit Studio & Simulator</title>
+  <title>Learn Arduino — Cozy 3D Maker Workbench &amp; Simulator</title>
   <link rel="stylesheet" href="/src/styles/app.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='35' cy='50' r='25' fill='%2300878F'/><circle cx='65' cy='50' r='25' fill='%2300878F'/><text x='27' y='57' font-size='22' font-weight='bold' fill='white'>-</text><text x='57' y='57' font-size='22' font-weight='bold' fill='white'>+</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='35' cy='50' r='25' fill='%230f8b8d'/><circle cx='65' cy='50' r='25' fill='%230f8b8d'/><text x='27' y='57' font-size='22' font-weight='bold' fill='white'>-</text><text x='57' y='57' font-size='22' font-weight='bold' fill='white'>+</text></svg>">
 </head>
 <body>
 
-  <!-- 1. TOP HEADER -->
+  <!-- 1. WARM EDITORIAL HEADER -->
   <header class="top-header">
     <div class="brand-section">
-      <div class="arduino-symbol">
-        <svg width="34" height="20" viewBox="0 0 68 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="20" cy="20" r="16" stroke="#172832" stroke-width="6"/>
-          <circle cx="48" cy="20" r="16" stroke="#172832" stroke-width="6"/>
-          <line x1="13" y1="20" x2="27" y2="20" stroke="#172832" stroke-width="4" stroke-linecap="round"/>
-          <line x1="48" y1="13" x2="48" y2="27" stroke="#172832" stroke-width="4" stroke-linecap="round"/>
-          <line x1="41" y1="20" x2="55" y2="20" stroke="#172832" stroke-width="4" stroke-linecap="round"/>
+      <div class="arduino-symbol" aria-hidden="true">
+        <svg width="40" height="22" viewBox="0 0 68 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="19" r="14" stroke="#2a211b" stroke-width="5.6"/>
+          <circle cx="48" cy="19" r="14" stroke="#2a211b" stroke-width="5.6"/>
+          <line x1="14" y1="19" x2="26" y2="19" stroke="#0f8b8d" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="48" y1="13" x2="48" y2="25" stroke="#e07a5f" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="42" y1="19" x2="54" y2="19" stroke="#e07a5f" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
       <div class="brand-titles">
         <span class="brand-title">Learn Arduino</span>
-        <span class="brand-subtitle">EXPLORE · UNDERSTAND</span>
+        <span class="brand-subtitle">Cozy Maker Workbench</span>
       </div>
     </div>
 
     <div class="header-center">
-      <div class="curriculum-label">
-        <span style="font-size:14px">📖</span> BASICS
+      <div class="curriculum-box">
+        <span class="curriculum-book-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f8b8d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/>
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v16h6.5a2.5 2.5 0 0 1 2.5 2V5.5z"/>
+          </svg>
+        </span>
+        <div class="curriculum-progress-wrap">
+          <div class="curriculum-label-row">
+            <span class="curriculum-label">Bench Curriculum</span>
+            <span class="progress-count" id="curriculumProgressText">2 / 6</span>
+          </div>
+          <div class="progress-pill-track" aria-label="Lesson progress">
+            <div class="progress-pill-fill" id="curriculumProgressFill" style="width: 33%;"></div>
+          </div>
+        </div>
       </div>
-      <div class="progress-pill-track">
-        <div class="progress-pill-fill" id="curriculumProgressFill" style="width: 33%;"></div>
-      </div>
-      <span class="progress-count" id="curriculumProgressText">2 / 6</span>
     </div>
 
     <div class="header-right">
-      <div class="clock-display" id="clockDisplay">NOV 28, 2026 &nbsp; 10:51:58</div>
-      <!-- Camera Preset Chips -->
-      <div class="camera-preset-group">
+      <div class="clock-display" id="clockDisplay">
+        <span id="clockDate">NOV 28, 2026</span>
+        <span id="clockTime">10:51:58</span>
+      </div>
+
+      <div class="camera-preset-group" role="group" aria-label="Camera Presets">
         <button class="preset-chip-btn active" data-preset="isometric">3D Orbit</button>
         <button class="preset-chip-btn" data-preset="topdown">Blueprint</button>
         <button class="preset-chip-btn" data-preset="uno">Uno</button>
         <button class="preset-chip-btn" data-preset="breadboard">Board</button>
       </div>
-      <!-- Speed multiplier -->
-      <select class="speed-select" id="speedSelect" title="Simulation Speed">
-        <option value="0.5">0.5x Slow</option>
-        <option value="1.0" selected>1.0x Normal</option>
-        <option value="2.0">2.0x Fast</option>
-        <option value="4.0">4.0x Turbo</option>
+
+      <select class="speed-select" id="speedSelect" title="Simulation Speed" aria-label="Simulation Speed">
+        <option value="0.5">0.5× Slow</option>
+        <option value="1.0" selected>1.0× Normal</option>
+        <option value="2.0">2.0× Fast</option>
+        <option value="4.0">4.0× Turbo</option>
       </select>
-      <button class="preset-chip-btn" id="soundToggleBtn" title="Sound Effects">🔊</button>
+
+      <button class="icon-action-btn" id="soundToggleBtn" title="Mute Sounds" aria-label="Toggle Sound Effects">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <!-- 2. MAIN COZY WORKSPACE -->
+  <!-- 2. MAIN STUDIO WORKSPACE -->
   <main class="studio-workspace">
 
-    <!-- LEFT: 3D HERO VIEWPORT CONTAINER -->
-    <div class="viewport-card-frame">
+    <!-- LEFT: 3D COZY WORKBENCH VIEWPORT -->
+    <section class="viewport-card-frame" aria-label="Interactive 3D Circuit Workbench">
       <div id="canvas3d-container"></div>
-      
-      <!-- Screen-space badges projected onto 3D coordinates -->
+
+      <!-- Screen-space dot + label callouts projected onto 3D coordinates -->
       <div id="badges-overlay"></div>
 
-      <!-- Floating Tool Dock (Upper-Left Overlay inside 3D canvas) -->
+      <!-- Compact Floating Tool Dock (Upper-Left) -->
       <div class="floating-tool-dock">
-        <div class="tool-pill-group">
-          <button class="tool-pill-btn active" data-tool="select" title="Select & inspect parts">↖ Select</button>
-          <button class="tool-pill-btn" data-tool="wire" title="Click two holes to create wire">⌁ Wire</button>
-          <button class="tool-pill-btn" data-tool="multimeter" id="dmmBtn" title="Virtual Multimeter Probe">⚡ Probe</button>
-          <button class="tool-pill-btn" id="clearWiresBtn" title="Clear all wires">⌫ Clear</button>
-          <button class="tool-pill-btn tray-toggle-btn" id="trayToggleBtn" title="Add components">＋ Part</button>
+        <div class="dock-main-row">
+          <div class="tool-pill-group" role="toolbar" aria-label="Workbench Tools">
+            <button class="tool-pill-btn active" data-tool="select" title="Select and inspect parts (V)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/>
+              </svg>
+              <span>Select</span>
+            </button>
+            <button class="tool-pill-btn" data-tool="wire" title="Click two pins or holes to place a jumper wire (W)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5" cy="18" r="2.5"/>
+                <circle cx="19" cy="6" r="2.5"/>
+                <path d="M7.5 16.5C12 14 12 10 16.5 7.5"/>
+              </svg>
+              <span>Wire</span>
+            </button>
+            <button class="tool-pill-btn" data-tool="multimeter" id="dmmBtn" title="Virtual multimeter voltage and continuity probe (M)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2L4 14h7l-1 8 10-12h-7z"/>
+              </svg>
+              <span>Probe</span>
+            </button>
+            <button class="tool-pill-btn" id="clearWiresBtn" title="Clear all wires">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M8 6V4h8v2"/>
+                <path d="M6 6l1 14h10l1-14"/>
+              </svg>
+              <span>Clear</span>
+            </button>
+            <button class="tool-pill-btn tray-toggle-btn" id="trayToggleBtn" title="Plug new components onto breadboard">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>Part</span>
+            </button>
+          </div>
+
+          <div class="wire-color-palette" role="group" aria-label="Jumper Wire Color">
+            <button class="wire-dot active" data-color="#f59e0b" style="background:#f59e0b" title="Amber / Signal" aria-label="Amber signal wire"></button>
+            <button class="wire-dot" data-color="#ef4444" style="background:#ef4444" title="Red / 5V" aria-label="Red 5V wire"></button>
+            <button class="wire-dot" data-color="#334155" style="background:#334155" title="Charcoal / GND" aria-label="Charcoal ground wire"></button>
+            <button class="wire-dot" data-color="#10b981" style="background:#10b981" title="Green" aria-label="Green wire"></button>
+            <button class="wire-dot" data-color="#3b82f6" style="background:#3b82f6" title="Blue" aria-label="Blue wire"></button>
+            <button class="wire-dot" data-color="#8b5cf6" style="background:#8b5cf6" title="Violet" aria-label="Violet wire"></button>
+          </div>
         </div>
 
-        <div class="wire-color-palette">
-          <div class="wire-dot active" data-color="#e4a966" style="background:#e4a966" title="Amber / Signal"></div>
-          <div class="wire-dot" data-color="#ef4444" style="background:#ef4444" title="Red / 5V"></div>
-          <div class="wire-dot" data-color="#334155" style="background:#334155" title="Black / GND"></div>
-          <div class="wire-dot" data-color="#10b981" style="background:#10b981" title="Green"></div>
-          <div class="wire-dot" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></div>
-          <div class="wire-dot" data-color="#8b5cf6" style="background:#8b5cf6" title="Purple"></div>
+        <div class="dock-bench-row">
+          <button class="bench-action-chip" id="blankBenchBtn" title="Empty the breadboard and wire this lesson yourself">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M8 12h8"/>
+            </svg>
+            <span>Build From Scratch</span>
+          </button>
+          <button class="bench-action-chip" id="autoWireBtn" title="Restore the example circuit wiring">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Auto-Wire</span>
+          </button>
+          <button class="bench-action-chip rotate-chip" id="rotatePartBtn" style="display: none;" title="Rotate component orientation (R)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span>Rotate (R)</span>
+          </button>
         </div>
       </div>
 
-      <!-- Component Palette Drawer (Modal popup when + Part is clicked) -->
+      <!-- Component Tray Drawer -->
       <div class="floating-component-tray" id="floatingComponentTray" style="display: none;">
         <div class="tray-drawer-header">
-          <span>Component Tray</span>
-          <button class="tray-close-btn" id="trayCloseBtn">✕</button>
+          <span>Pick Part to Plug In</span>
+          <button class="tray-close-btn" id="trayCloseBtn" aria-label="Close component tray">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
         </div>
         <div class="components-drawer-grid">
-          <button class="component-card-btn" data-part="led">
-            <span class="part-emoji">🔴</span>
-            <span class="part-title">LED</span>
+          <button class="component-card-btn" data-part="led" title="Click a breadboard hole to plug in an LED">
+            <span class="part-icon-svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 14v5M15 14v5"/>
+                <path d="M7 14h10v-3a5 5 0 0 0-10 0v3z" fill="rgba(239,68,68,0.14)"/>
+                <path d="M6 14h12"/>
+              </svg>
+            </span>
+            <span class="part-title">5mm LED</span>
           </button>
-          <button class="component-card-btn" data-part="resistor">
-            <span class="part-emoji">〰️</span>
+          <button class="component-card-btn" data-part="resistor" title="Click a breadboard hole to plug in a Resistor">
+            <span class="part-icon-svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12h3l2-4 3 8 3-8 3 8 2-4h4"/>
+              </svg>
+            </span>
             <span class="part-title">Resistor</span>
           </button>
-          <button class="component-card-btn" data-part="button">
-            <span class="part-emoji">🔘</span>
-            <span class="part-title">Button</span>
+          <button class="component-card-btn" data-part="button" title="Click near the center trench to plug in a Pushbutton">
+            <span class="part-icon-svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="5" width="14" height="14" rx="3" fill="rgba(51,65,85,0.08)"/>
+                <circle cx="12" cy="12" r="3.5" fill="rgba(220,38,38,0.18)" stroke="#dc2626"/>
+              </svg>
+            </span>
+            <span class="part-title">Pushbutton</span>
           </button>
-          <button class="component-card-btn" data-part="potentiometer">
-            <span class="part-emoji">🎛️</span>
+          <button class="component-card-btn" data-part="potentiometer" title="Click a breadboard hole to plug in a Potentiometer">
+            <span class="part-icon-svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="11" r="6.5" fill="rgba(2,132,199,0.12)"/>
+                <path d="M12 11l3-3.5"/>
+                <path d="M8 20v-2.5M12 20v-2.5M16 20v-2.5"/>
+              </svg>
+            </span>
             <span class="part-title">Potentiometer</span>
           </button>
-          <button class="component-card-btn" data-part="servo">
-            <span class="part-emoji">🦾</span>
+          <button class="component-card-btn" data-part="servo" title="Click a breadboard hole to plug in an SG90 Servo">
+            <span class="part-icon-svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="8" width="13" height="11" rx="2" fill="rgba(3,105,161,0.12)"/>
+                <circle cx="13" cy="6" r="2.5"/>
+                <path d="M13 6h7"/>
+              </svg>
+            </span>
             <span class="part-title">Servo SG90</span>
           </button>
-          <button class="component-card-btn" data-part="buzzer">
-            <span class="part-emoji">🔔</span>
+          <button class="component-card-btn" data-part="buzzer" title="Click a breadboard hole to plug in a Piezo Buzzer">
+            <span class="part-icon-svg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="7.5" fill="rgba(13,148,136,0.1)"/>
+                <circle cx="12" cy="12" r="2.2" fill="#0d9488"/>
+              </svg>
+            </span>
             <span class="part-title">Piezo Buzzer</span>
           </button>
         </div>
@@ -123,179 +234,240 @@
 
       <!-- DMM Multimeter Readout Card -->
       <div class="dmm-floating-card" id="dmmStatusBox" style="display: none;">
-        <span class="dmm-status-title">DIGITAL MULTIMETER PROBE</span>
+        <span class="dmm-status-title">Digital Multimeter Probe</span>
         <span class="dmm-status-readout" id="dmmReadout">Click point A then point B</span>
       </div>
 
-      <!-- Wire Action Card -->
-      <div class="wire-action-card" id="wireActionCard" style="display: none;">
-        <span style="font-size:11px; font-weight:700;">Jumper Wire Selected</span>
-        <button class="wire-delete-btn" id="deleteSelectedWireBtn">Delete (⌫)</button>
+      <!-- Top-Right Stack: Interactive Build Coach + Selected Wire / Component Actions -->
+      <div class="viewport-top-right">
+        <div class="build-coach-card" id="buildCoachBar">
+          <div class="coach-info">
+            <span class="coach-label" id="buildCoachStatus">Circuit Ready</span>
+            <span class="coach-step-text" id="buildCoachText">All connections verified. Run or customize wires!</span>
+          </div>
+          <button class="coach-hint-btn" id="hintStepBtn" title="Highlight the next connection in 3D">Hint</button>
+        </div>
+
+        <div class="wire-action-card" id="wireActionCard" style="display: none;">
+          <span class="wire-action-label">Jumper Wire Selected</span>
+          <button class="wire-delete-btn" id="deleteSelectedWireBtn">Delete (⌫)</button>
+        </div>
+
+        <div class="component-action-card" id="componentActionCard" style="display: none;">
+          <span class="wire-action-label" id="selectedCompLabel">5mm LED</span>
+          <div class="comp-action-btns">
+            <button class="comp-chip-btn" id="flipCompBtn" title="Swap polarity / rotate 180°">Flip</button>
+            <button class="comp-chip-btn" id="cycleCompBtn" title="Cycle value or color">Cycle</button>
+            <button class="wire-delete-btn" id="deleteSelectedCompBtn" title="Remove component (⌫)">Remove</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Floating Component Info Card (Bottom-Left: e.g. ATMEGA328P matching Image 1) -->
+      <!-- Floating Component Info Card (Bottom-Left) -->
       <div class="hover-info-card" id="hoverCard">
-        <h4 id="hoverTitle">ATMEGA328P</h4>
+        <h4 id="hoverTitle">ATmega328P</h4>
         <p id="hoverDescription">The 8-bit microcontroller that runs your code, controls the I/O pins, and executes instructions at 16 MHz.</p>
       </div>
 
-      <!-- View Navigation Controls (Bottom-Right) -->
-      <div class="view-controls-bar">
-        <button class="view-btn" id="homeCameraBtn" title="Reset Camera View">⌂</button>
-        <button class="view-btn" id="zoomInBtn" title="Zoom In">+</button>
-        <button class="view-btn" id="zoomOutBtn" title="Zoom Out">−</button>
+      <!-- Bottom-Right Ambience Lighting & Camera Zoom Bar -->
+      <div class="viewport-bottom-right">
+        <div class="ambience-group" role="group" aria-label="Desk Lighting Mood">
+          <button class="ambience-btn active" data-ambience="sunlit" title="Sunlit Morning Desk">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <span>Sunlit</span>
+          </button>
+          <button class="ambience-btn" data-ambience="lamp" title="Warm Amber Desk Lamp">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8M12 17v4M6 12l4-8h4l4 8H6z"/>
+            </svg>
+            <span>Lamp</span>
+          </button>
+          <button class="ambience-btn" data-ambience="evening" title="Cozy Evening Bench">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span>Evening</span>
+          </button>
+        </div>
+
+        <div class="view-controls-bar" role="group" aria-label="Camera Zoom and Reset">
+          <button class="view-btn" id="homeCameraBtn" title="Reset Camera View" aria-label="Reset camera view">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"/>
+              <path d="M5 9.5V20h14V9.5"/>
+            </svg>
+          </button>
+          <button class="view-btn" id="zoomInBtn" title="Zoom In" aria-label="Zoom in">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+          <button class="view-btn" id="zoomOutBtn" title="Zoom Out" aria-label="Zoom out">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- RIGHT: LESSONS, GUIDE & TRY IT YOURSELF (Dilum Sanjaya design) -->
-    <div class="editorial-sidebar">
+    <!-- RIGHT: COZY ILLUSTRATED SKETCHBOOK & SIMULATOR -->
+    <aside class="editorial-sidebar" aria-label="Lesson Guide and Simulator">
 
-      <!-- LESSONS CAROUSEL SECTION -->
+      <!-- ILLUSTRATED LESSONS GALLERY STRIP -->
       <div class="lessons-section-header">
-        <span class="lessons-title">LESSONS</span>
+        <span class="lessons-title">Workbench Lessons</span>
         <div class="carousel-nav-arrows">
-          <button class="carousel-nav-btn" id="carouselLeft">‹</button>
-          <button class="carousel-nav-btn" id="carouselRight">›</button>
+          <button class="carousel-nav-btn" id="carouselLeft" aria-label="Previous lessons">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button class="carousel-nav-btn" id="carouselRight" aria-label="Next lessons">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
         </div>
       </div>
       <div class="lessons-track" id="lessonsTrack"></div>
 
-      <!-- MAIN EDITORIAL CARD -->
+      <!-- MAIN EDITORIAL INSPECTOR CARD -->
       <div class="editorial-card">
-        <!-- Sub-tabs matching Image 2 -->
-        <div class="sub-tabs-strip">
-          <button class="sub-tab-btn active" data-tab="overview">OVERVIEW</button>
-          <button class="sub-tab-btn" data-tab="pinout">PINOUT</button>
-          <button class="sub-tab-btn" data-tab="example">EXAMPLE</button>
-          <button class="sub-tab-btn" data-tab="specifications">SPECIFICATIONS</button>
+        <!-- ILLUSTRATED LESSON STORY HERO -->
+        <div class="lesson-hero-frame" id="lessonHeroFrame">
+          <img id="lessonHeroImg" class="lesson-hero-img" src="" alt="" referrerPolicy="no-referrer" />
+          <div class="lesson-hero-fallback" id="lessonHeroFallback" aria-hidden="true"></div>
+          <div class="lesson-hero-scrim">
+            <span class="lesson-meta-line" id="lessonMetaLine">Lesson 02 · Digital output · Beginner</span>
+            <h2 class="lesson-headline" id="lessonHeadline">Blink an LED</h2>
+          </div>
+        </div>
+
+        <div class="lesson-idea-strip">
+          <span class="idea-label">Real-world spark</span>
+          <span class="idea-text" id="lessonRealWorld">Status indicators, cozy desk beacon lights, and Morse code signal flashers.</span>
+        </div>
+
+        <div class="sub-tabs-strip" role="tablist">
+          <button class="sub-tab-btn active" data-tab="overview" role="tab">Overview</button>
+          <button class="sub-tab-btn" data-tab="diagram" role="tab">Circuit Diagram</button>
+          <button class="sub-tab-btn" data-tab="steps" role="tab">Bench Steps</button>
+          <button class="sub-tab-btn" data-tab="specifications" role="tab">Specs</button>
         </div>
 
         <div class="editorial-card-body">
-          <div class="lesson-header-group">
-            <h2 class="lesson-headline" id="lessonHeadline">BLINK AN LED</h2>
-            <p class="lesson-desc" id="lessonDescription">
-              Your first circuit: an LED and a resistor on a breadboard, driven by pin 13. Switching the pin on and off with a pause in between makes it blink.
-            </p>
-          </div>
+          <p class="lesson-desc" id="lessonDescription">
+            Your first circuit: an LED and a resistor on a breadboard, driven by pin 13. Switching the pin on and off with a pause in between makes it blink.
+          </p>
 
-          <!-- Feature Item Row Pills matching Image 2 -->
-          <div class="features-list" id="featuresList">
-            <div class="feature-item-pill">
-              <span class="pill-icon-box">⚡</span>
-              <span class="pill-text">Digital output with <code>digitalWrite()</code></span>
-            </div>
-            <div class="feature-item-pill">
-              <span class="pill-icon-box">〰️</span>
-              <span class="pill-text">Click the resistor to try other values</span>
-            </div>
-            <div class="feature-item-pill">
-              <span class="pill-icon-box">⏱️</span>
-              <span class="pill-text">Click the LED to change its colour and timing</span>
-            </div>
-          </div>
+          <!-- TAB CONTENT AREA (Overview list / Interactive SVG Diagram / Bench Steps / Specs) -->
+          <div class="tab-dynamic-panel" id="featuresList"></div>
+
+          <!-- LIVE INTERACTIVE CONCEPT LAB (Resistor Bands / Button Pad / Pot Dial / Buzzer Notes / Servo Protractor) -->
+          <div class="concept-lab-box" id="interactiveConceptLab"></div>
+
+          <div class="section-divider"></div>
 
           <!-- LIVE DIGITAL OSCILLOSCOPE -->
-          <div class="oscilloscope-card">
+          <div class="oscilloscope-section">
             <div class="scope-header">
-              <span class="scope-title"><span>📈</span> DIGITAL OSCILLOSCOPE (PIN 13)</span>
-              <span class="scope-metrics" id="scopeMetrics">0.0V · Stopped</span>
+              <span class="scope-title" id="scopeTitle">Oscilloscope · Pin 13</span>
+              <span class="scope-metrics" id="scopeMetrics">0.0 V · Stopped</span>
             </div>
-            <canvas id="scopeCanvas" width="360" height="60"></canvas>
+            <div class="oscilloscope-screen">
+              <canvas id="scopeCanvas" width="380" height="60"></canvas>
+            </div>
           </div>
 
-          <!-- Interactive Component Tweaks Card -->
-          <div class="interactive-tweaks-card" id="interactiveTweaksCard">
+          <!-- INTERACTIVE COMPONENT TWEAKS -->
+          <div class="interactive-tweaks-section" id="interactiveTweaksCard">
             <div class="tweak-row">
-              <span class="tweak-label">LED Color:</span>
+              <span class="tweak-label">LED Color</span>
               <div class="tweak-pill-group">
-                <button class="tweak-btn active" data-led-color="0xef4444">Red</button>
-                <button class="tweak-btn" data-led-color="0x10b981">Green</button>
-                <button class="tweak-btn" data-led-color="0x3b82f6">Blue</button>
-                <button class="tweak-btn" data-led-color="0xf59e0b">Amber</button>
+                <button class="tweak-btn active" data-led-color="0xef4444"><span class="swatch-dot" style="background:#ef4444"></span>Red</button>
+                <button class="tweak-btn" data-led-color="0x10b981"><span class="swatch-dot" style="background:#10b981"></span>Green</button>
+                <button class="tweak-btn" data-led-color="0x3b82f6"><span class="swatch-dot" style="background:#3b82f6"></span>Blue</button>
+                <button class="tweak-btn" data-led-color="0xf59e0b"><span class="swatch-dot" style="background:#f59e0b"></span>Amber</button>
               </div>
             </div>
             <div class="tweak-row">
-              <span class="tweak-label">Resistor Value:</span>
+              <span class="tweak-label">Resistor</span>
               <div class="tweak-pill-group">
-                <button class="tweak-btn active" data-res-val="220">220Ω</button>
-                <button class="tweak-btn" data-res-val="330">330Ω</button>
-                <button class="tweak-btn" data-res-val="1000">1kΩ</button>
-                <button class="tweak-btn" data-res-val="10000">10kΩ</button>
+                <button class="tweak-btn active" data-res-val="220">220 Ω</button>
+                <button class="tweak-btn" data-res-val="330">330 Ω</button>
+                <button class="tweak-btn" data-res-val="1000">1 kΩ</button>
+                <button class="tweak-btn" data-res-val="10000">10 kΩ</button>
               </div>
             </div>
             <div class="tweak-row">
-              <span class="tweak-label">Blink Delay:</span>
+              <span class="tweak-label">Blink Delay</span>
               <div class="slider-container">
-                <input type="range" class="tweak-slider" id="delaySlider" min="100" max="1500" step="50" value="500">
-                <span id="delayDisplay" style="font-family:'DM Mono'; font-size:10px; font-weight:700;">500ms</span>
+                <input type="range" class="tweak-slider" id="delaySlider" min="100" max="1500" step="50" value="500" aria-label="Blink interval in milliseconds">
+                <span id="delayDisplay" class="slider-value">500 ms</span>
               </div>
             </div>
           </div>
 
-          <!-- TRY IT YOURSELF CODE CARD (matching Image 3!) -->
-          <div class="code-editor-card">
+          <div class="section-divider"></div>
+
+          <!-- TRY IT YOURSELF CODE EDITOR -->
+          <div class="code-editor-section">
             <div class="code-card-header">
-              <span class="code-card-title">TRY IT YOURSELF</span>
+              <span class="code-card-title">Try It Yourself</span>
               <div class="code-header-actions">
-                <button class="code-action-btn" id="copyCodeBtn" title="Copy Arduino sketch">📋</button>
+                <button class="code-action-btn" id="copyCodeBtn" title="Copy Arduino sketch" aria-label="Copy Arduino sketch">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
                 <button class="run-play-btn" id="runSimulationBtn">
-                  <span id="playIcon">▶</span>
-                  <span id="playLabel">Run circuit</span>
+                  <span id="playIcon" class="play-icon-wrap">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4"/>
+                    </svg>
+                  </span>
+                  <span id="playLabel">Run Circuit</span>
                 </button>
               </div>
             </div>
             <div class="code-editor-body">
-              <div class="code-editor-line-numbers">
-                <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
-                <div>6</div><div>7</div><div>8</div><div>9</div><div>10</div>
-                <div>11</div><div>12</div>
-              </div>
-              <textarea class="code-textarea" id="sketchEditor" spellcheck="false"></textarea>
+              <div class="code-editor-line-numbers" id="lineNumbers"></div>
+              <textarea class="code-textarea" id="sketchEditor" spellcheck="false" aria-label="Arduino sketch editor"></textarea>
             </div>
           </div>
 
-          <!-- CIRCUIT CHECKS CHECKLIST -->
-          <div class="checks-card">
+          <!-- CIRCUIT CHECKS -->
+          <div class="checks-section">
             <div class="checks-header">
-              <span class="checks-title">Circuit checks</span>
+              <span class="checks-title">Circuit Checks</span>
               <span class="checks-count" id="checksCount">3 / 3</span>
             </div>
             <div id="checksList"></div>
           </div>
 
-          <!-- LIVE SERIAL MONITOR -->
+          <!-- SERIAL MONITOR -->
           <div class="serial-card">
-            <div class="serial-title">Serial Monitor (9600 baud)</div>
-            <div id="serialConsole">Ready. Click 'Run circuit' to execute sketch.</div>
+            <div class="serial-title">Serial Monitor · 9600 Baud</div>
+            <div id="serialConsole">Ready. Click Run Circuit to start simulation.</div>
           </div>
 
-          <!-- HOMAGE FOOTER (Image 3) -->
+          <!-- ATTRIBUTION FOOTER -->
           <div class="designer-credit">
-            <div class="designer-x-badge">𝕏</div>
-            <div class="designer-text">
-              <span class="designer-label">DESIGNED BY</span>
-              <a href="https://x.com/DilumSanjaya" target="_blank" rel="noreferrer" class="designer-handle">x.com/DilumSanjaya</a>
-            </div>
+            <span class="designer-label">Visual concept inspired by</span>
+            <a href="https://x.com/DilumSanjaya" target="_blank" rel="noreferrer" class="designer-handle">@DilumSanjaya</a>
           </div>
 
         </div>
       </div>
 
-    </div>
+    </aside>
 
   </main>
-
-  <!-- 3. BOTTOM DOCK NAVIGATION (matching Image 2) -->
-  <footer class="bottom-dock">
-    <button class="dock-btn active" id="dockHomeBtn" title="Workbench Home">🏠</button>
-    <button class="dock-btn" id="dockLessonsBtn" title="Curriculum Book">📖</button>
-    <button class="dock-btn" id="dockPartBtn" title="Components Tray">🖲️</button>
-    <button class="dock-btn" id="dockRunBtn" title="Run / Stop Simulation">▶️</button>
-    <button class="dock-btn" title="Settings">⚙️</button>
-    <div class="dock-btn-lang">
-      <span>🌐</span> EN
-    </div>
-  </footer>
 
   <script type="module" src="/src/main.js"></script>
 </body>

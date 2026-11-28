@@ -76,26 +76,38 @@ export function createLedComponent(config = {}) {
   post.position.set(0.05, 0.04, 0);
   lensGroup.add(post);
 
-  // Emissive Point Light
-  const light = new THREE.PointLight(currentColor, 0, 3.8);
-  light.position.set(0, 0.25, 0);
+  // Emissive Point Light & Soft Optical Glow Halo
+  const light = new THREE.PointLight(currentColor, 0, 4.2);
+  light.position.set(0, 0.28, 0);
   lensGroup.add(light);
+
+  const haloGeo = new THREE.SphereGeometry(0.42, 24, 16);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: currentColor,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+  haloMesh.position.set(0, 0.08, 0);
+  lensGroup.add(haloMesh);
 
   lensGroup.position.y = 0.96;
   group.add(lensGroup);
 
-  // 3. Tinned Leads
+  // 3. Tinned Leads (exact 2-hole breadboard pitch = 0.508)
   const anodeLead = createBentLead(
     new THREE.Vector3(-0.09, 0.78, 0),
-    new THREE.Vector3(-0.18, 0.78, 0),
-    new THREE.Vector3(-0.18, 0.06, 0)
+    new THREE.Vector3(-0.254, 0.78, 0),
+    new THREE.Vector3(-0.254, 0.06, 0)
   );
   group.add(anodeLead);
 
   const cathodeLead = createBentLead(
     new THREE.Vector3(0.09, 0.78, 0),
-    new THREE.Vector3(0.18, 0.78, 0),
-    new THREE.Vector3(0.18, 0.06, 0)
+    new THREE.Vector3(0.254, 0.78, 0),
+    new THREE.Vector3(0.254, 0.06, 0)
   );
   group.add(cathodeLead);
 
@@ -105,12 +117,14 @@ export function createLedComponent(config = {}) {
     isLit = active;
     if (active) {
       ledMat.emissive.setHex(currentColor);
-      ledMat.emissiveIntensity = 1.5 * brightness;
-      light.intensity = 2.4 * brightness;
+      ledMat.emissiveIntensity = 2.0 * brightness;
+      light.intensity = 3.0 * brightness;
+      haloMat.opacity = 0.36 * brightness;
     } else {
       ledMat.emissive.setHex(0x000000);
       ledMat.emissiveIntensity = 0;
       light.intensity = 0;
+      haloMat.opacity = 0;
     }
   }
 
@@ -118,6 +132,7 @@ export function createLedComponent(config = {}) {
     currentColor = hex;
     ledMat.color.setHex(hex);
     light.color.setHex(hex);
+    haloMat.color.setHex(hex);
     if (isLit) {
       ledMat.emissive.setHex(hex);
     }
@@ -146,20 +161,20 @@ export function createResistorComponent(config = {}) {
   let currentResistance = config.resistance || 220;
   const pinAnchors = config.pinAnchors || ['bb-d-12', 'bb-d-16'];
 
-  const bodyLength = 0.92;
-  const bodyRadius = 0.21;
+  const bodyLength = 0.76;
+  const bodyRadius = 0.19;
 
   const bodyGeo = new THREE.CylinderGeometry(bodyRadius, bodyRadius, bodyLength, 32);
   bodyGeo.rotateZ(Math.PI / 2);
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xedd6ad,
-    roughness: 0.4,
-    metalness: 0.06
+    color: 0xf7e1b5,
+    roughness: 0.36,
+    metalness: 0.05
   });
   const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
   bodyMesh.position.y = 0.55;
   bodyMesh.castShadow = true;
-  addInkOutline(bodyMesh, 20, 0x1f1912, 0.88);
+  addInkOutline(bodyMesh, 20, 0x1f1912, 0.85);
   group.add(bodyMesh);
 
   const endCapGeo = new THREE.SphereGeometry(bodyRadius * 1.06, 24, 16);
@@ -177,9 +192,9 @@ export function createResistorComponent(config = {}) {
   group.add(bandsGroup);
 
   const COLOR_MAP = {
-    0: 0x111111, 1: 0x6e3b1f, 2: 0xcc2222, 3: 0xee7722, 4: 0xeebb22,
-    5: 0x22aa44, 6: 0x2266dd, 7: 0x8833cc, 8: 0x888888, 9: 0xffffff,
-    gold: 0xd4af37
+    0: 0x111111, 1: 0x8b4513, 2: 0xef4444, 3: 0xf97316, 4: 0xfacc15,
+    5: 0x22c55e, 6: 0x3b82f6, 7: 0xa855f7, 8: 0x9ca3af, 9: 0xffffff,
+    gold: 0xfbbf24
   };
 
   function updateBands(resistance) {
@@ -193,14 +208,14 @@ export function createResistorComponent(config = {}) {
     else if (resistance === 10000) { b1 = 1; b2 = 0; mult = 3; }
 
     const bandList = [
-      { color: COLOR_MAP[b1], x: -0.26 },
-      { color: COLOR_MAP[b2], x: -0.09 },
-      { color: COLOR_MAP[mult], x: 0.08 },
-      { color: COLOR_MAP.gold, x: 0.28 }
+      { color: COLOR_MAP[b1], x: -0.22 },
+      { color: COLOR_MAP[b2], x: -0.07 },
+      { color: COLOR_MAP[mult], x: 0.07 },
+      { color: COLOR_MAP.gold, x: 0.23 }
     ];
 
     bandList.forEach(b => {
-      const bandGeo = new THREE.CylinderGeometry(bodyRadius + 0.009, bodyRadius + 0.009, 0.065, 28);
+      const bandGeo = new THREE.CylinderGeometry(bodyRadius + 0.009, bodyRadius + 0.009, 0.06, 28);
       bandGeo.rotateZ(Math.PI / 2);
       const bandMat = new THREE.MeshStandardMaterial({
         color: b.color,
@@ -216,15 +231,15 @@ export function createResistorComponent(config = {}) {
 
   const lead1 = createBentLead(
     new THREE.Vector3(-bodyLength / 2, 0.55, 0),
-    new THREE.Vector3(-0.62, 0.55, 0),
-    new THREE.Vector3(-0.62, 0.06, 0)
+    new THREE.Vector3(-0.508, 0.55, 0),
+    new THREE.Vector3(-0.508, 0.06, 0)
   );
   group.add(lead1);
 
   const lead2 = createBentLead(
     new THREE.Vector3(bodyLength / 2, 0.55, 0),
-    new THREE.Vector3(0.62, 0.55, 0),
-    new THREE.Vector3(0.62, 0.06, 0)
+    new THREE.Vector3(0.508, 0.55, 0),
+    new THREE.Vector3(0.508, 0.06, 0)
   );
   group.add(lead2);
 
@@ -268,7 +283,7 @@ export function createButtonComponent(config = {}) {
   group.add(plate);
 
   const actGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.26, 24);
-  const actMat = new THREE.MeshStandardMaterial({ color: 0xd93838, roughness: 0.35 });
+  const actMat = new THREE.MeshStandardMaterial({ color: 0xff3b3b, roughness: 0.3 });
   const actuator = new THREE.Mesh(actGeo, actMat);
   actuator.position.y = 0.56;
   actuator.castShadow = true;
@@ -309,7 +324,7 @@ export function createPotentiometerComponent(config = {}) {
   const pinAnchors = config.pinAnchors || ['bb-i-20', 'bb-i-21', 'bb-i-22'];
 
   const bodyGeo = new THREE.BoxGeometry(0.92, 0.68, 0.92);
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.45 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.38 });
   const body = new THREE.Mesh(bodyGeo, bodyMat);
   body.position.y = 0.4;
   body.castShadow = true;
@@ -402,9 +417,9 @@ export function createServoComponent(config = {}) {
   // Blue translucent plastic case
   const caseGeo = new THREE.BoxGeometry(1.2, 1.4, 0.6);
   const caseMat = new THREE.MeshStandardMaterial({
-    color: 0x0284c7, // SG90 iconic blue
-    roughness: 0.35,
-    metalness: 0.1,
+    color: 0x0ea5e9, // Bright SG90 azure blue
+    roughness: 0.3,
+    metalness: 0.08,
     transparent: true,
     opacity: 0.92
   });
@@ -473,7 +488,7 @@ export function createUltrasonicComponent(config = {}) {
 
   // Blue PCB Backing Plate
   const pcbGeo = new THREE.BoxGeometry(1.8, 0.85, 0.12);
-  const pcbMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+  const pcbMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35 });
   const pcb = new THREE.Mesh(pcbGeo, pcbMat);
   pcb.position.y = 0.55;
   pcb.castShadow = true;

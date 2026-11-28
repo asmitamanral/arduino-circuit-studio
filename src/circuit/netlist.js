@@ -1,13 +1,13 @@
 /**
  * Enhanced Netlist & Electrical Solver with Multi-Component Engine
- * Supports Servo Motors, Ultrasonic Sensors, RGB LEDs, Virtual Multimeter Probes,
- * and X-Ray internal breadboard trace tracking.
+ * Supports flexible breadboard wiring on any rows/rails, any digital output pins,
+ * series resistors on either anode or cathode side, and per-lesson verification.
  */
 
 export class Netlist {
   constructor() {
-    this.wires = []; // Array of { id, from, to, color }
-    this.components = []; // Array of Component instances
+    this.wires = [];
+    this.components = [];
     this.unoState = {
       pins: {
         0: { mode: 'INPUT', state: 0, voltage: 0 },
@@ -72,16 +72,14 @@ export class Netlist {
       if (pinName === '5v') return 'uno_5v';
       if (pinName === '3v3' || pinName === '3.3v') return 'uno_3v3';
       if (pinName === 'vin') return 'uno_vin';
-      if (pinName.startsWith('d')) return `uno_${pinName}`;
-      if (pinName.startsWith('a')) return `uno_${pinName}`;
       return `uno_${pinName}`;
     }
 
     return anchorId;
   }
 
-  addWire(fromAnchor, toAnchor, color = '#e4a966') {
-    const id = `wire_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
+  addWire(fromAnchor, toAnchor, color = '#f59e0b', customId = null) {
+    const id = customId || `wire_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
     const wire = { id, from: fromAnchor, to: toAnchor, color };
     this.wires.push(wire);
     this.solve();
@@ -164,17 +162,43 @@ export class Netlist {
     return { find };
   }
 
+  /**
+   * Trace whether netA can reach targetNet through any single series resistor
+   */
+  traceResistorBetween(find, netA, targetNet) {
+    for (const other of this.components) {
+      if (other.type === 'resistor' && other.pinAnchors.length >= 2) {
+        const r1 = find(this.getIntrinsicNet(other.pinAnchors[0]));
+        const r2 = find(this.getIntrinsicNet(other.pinAnchors[1]));
+        if ((r1 === netA && r2 === targetNet) || (r2 === netA && r1 === targetNet)) {
+          return other.resistance || 220;
+        }
+      }
+    }
+    return 0;
+  }
+
   solve() {
     const { find } = this.buildElectricalNets();
 
     const gndRoot = find('uno_gnd');
     const vcc5Root = find('uno_5v');
-    const d13Net = find('uno_d13');
+
+    // Collect all digital pin roots and voltages
+    const poweredSourceRoots = [{ root: vcc5Root, isHigh: true, label: '5V' }];
+    for (let p = 0; p <= 13; p++) {
+      const pinObj = this.unoState.pins[p];
+      poweredSourceRoots.push({
+        root: find(`uno_d${p}`),
+        isHigh: pinObj.state === 1 || pinObj.voltage > 2.5,
+        label: `D${p}`
+      });
+    }
 
     for (const comp of this.components) {
       comp.status = { ok: true, active: false, voltage: 0, current: 0, message: '' };
 
-      // 1. Single-color LED
+      // 1. LED (supports resistor on either anode or cathode side, and any digital pin or 5V)
       if (comp.type === 'led') {
         const anodeNet = comp.pinAnchors[0] ? find(this.getIntrinsicNet(comp.pinAnchors[0])) : null;
         const cathodeNet = comp.pinAnchors[1] ? find(this.getIntrinsicNet(comp.pinAnchors[1])) : null;
@@ -184,61 +208,62 @@ export class Netlist {
           continue;
         }
 
-        const d13State = this.unoState.pins[13];
-        const isD13High = d13State.state === 1 || d13State.voltage > 2.5;
-
-        let hasResistorInSeries = false;
+        let matchedSource = null;
         let seriesResistance = 0;
+        let hasGndPath = false;
 
-        for (const other of this.components) {
-          if (other.type === 'resistor') {
-            const rNet1 = other.pinAnchors[0] ? find(this.getIntrinsicNet(other.pinAnchors[0])) : null;
-            const rNet2 = other.pinAnchors[1] ? find(this.getIntrinsicNet(other.pinAnchors[1])) : null;
-
-            if ((rNet1 === anodeNet && rNet2 === d13Net) || (rNet2 === anodeNet && rNet1 === d13Net)) {
-              hasResistorInSeries = true;
-              seriesResistance += other.resistance || 220;
-            } else if ((rNet1 === cathodeNet && rNet2 === gndRoot) || (rNet2 === cathodeNet && rNet1 === gndRoot)) {
-              hasResistorInSeries = true;
-              seriesResistance += other.resistance || 220;
-            }
+        // Direct GND or via series resistor on cathode side
+        if (cathodeNet === gndRoot) {
+          hasGndPath = true;
+        } else {
+          const rCath = this.traceResistorBetween(find, cathodeNet, gndRoot);
+          if (rCath > 0) {
+            hasGndPath = true;
+            seriesResistance += rCath;
           }
         }
 
-        const anodeIsD13 = anodeNet === d13Net;
-        const anodeIs5V = anodeNet === vcc5Root;
-        const cathodeIsGnd = cathodeNet === gndRoot;
+        // Check anode directly on source OR via series resistor to source
+        for (const src of poweredSourceRoots) {
+          if (anodeNet === src.root) {
+            matchedSource = src;
+            break;
+          }
+          const rAnode = this.traceResistorBetween(find, anodeNet, src.root);
+          if (rAnode > 0) {
+            matchedSource = src;
+            seriesResistance += rAnode;
+            break;
+          }
+        }
 
-        // Reversed polarity detection
-        if (cathodeNet === d13Net && anodeNet === gndRoot) {
-          comp.status.message = 'LED reversed! Anode (long leg) must connect towards Pin 13 / positive';
+        // Reversed polarity check
+        const reversedToSrc = poweredSourceRoots.some(src => cathodeNet === src.root || this.traceResistorBetween(find, cathodeNet, src.root) > 0);
+        const reversedToGnd = anodeNet === gndRoot || this.traceResistorBetween(find, anodeNet, gndRoot) > 0;
+        if (reversedToSrc && reversedToGnd) {
+          comp.status.message = 'LED reversed! Flip polarity so anode (+) faces the pin and cathode (−) faces GND.';
           comp.status.ok = false;
           continue;
         }
 
-        // Direct without resistor alert
-        if ((anodeIsD13 || anodeIs5V) && cathodeIsGnd && !hasResistorInSeries) {
-          if (isD13High || anodeIs5V) {
+        if (matchedSource && hasGndPath) {
+          if (seriesResistance === 0) {
+            if (matchedSource.isHigh) {
+              comp.status.active = true;
+              comp.status.overcurrent = true;
+              comp.status.message = 'Overcurrent warning: add a 220Ω resistor in series!';
+            }
+          } else if (matchedSource.isHigh) {
             comp.status.active = true;
-            comp.status.overcurrent = true;
-            comp.status.message = 'Overcurrent Warning: Missing resistor! Current exceeds 65mA';
+            comp.status.current = (5.0 - 1.8) / seriesResistance;
+            comp.status.voltage = 1.8;
+            comp.status.message = `Lit via ${matchedSource.label} (${Math.round(comp.status.current * 1000)} mA)`;
+          } else {
+            comp.status.active = false;
+            comp.status.message = `Wired to ${matchedSource.label} · Ready to run`;
           }
-          continue;
-        }
-
-        const powered = (anodeIsD13 && isD13High && cathodeIsGnd && hasResistorInSeries) ||
-                        (anodeIs5V && cathodeIsGnd && hasResistorInSeries);
-
-        if (powered) {
-          comp.status.active = true;
-          comp.status.current = (5.0 - 1.8) / (seriesResistance || 220);
-          comp.status.voltage = 1.8;
-          comp.status.message = `Operating normally (${Math.round(comp.status.current * 1000)} mA)`;
-        } else if (hasResistorInSeries && (anodeIsD13 || anodeIs5V) && cathodeIsGnd) {
-          comp.status.active = false;
-          comp.status.message = 'Connected · Waiting for Pin 13 pulse';
         } else {
-          comp.status.message = 'Circuit incomplete';
+          comp.status.message = 'Connect anode to output pin and cathode to GND';
         }
       }
 
@@ -253,7 +278,7 @@ export class Netlist {
 
         if (isPowered && sigD9) {
           comp.status.active = true;
-          comp.status.message = `Servo powered on Pin 9 (Target: ${comp.targetAngle || 90}°)`;
+          comp.status.message = `Servo powered on Pin 9 (Target: ${comp.targetAngle || 0}°)`;
         } else {
           comp.status.active = false;
           comp.status.message = 'Servo requires 5V, GND, and Pin 9 signal';
@@ -263,15 +288,10 @@ export class Netlist {
       // 3. Ultrasonic Distance Sensor HC-SR04
       if (comp.type === 'ultrasonic') {
         const vccNet = comp.pinAnchors[0] ? find(this.getIntrinsicNet(comp.pinAnchors[0])) : null;
-        const trigNet = comp.pinAnchors[1] ? find(this.getIntrinsicNet(comp.pinAnchors[1])) : null;
-        const echoNet = comp.pinAnchors[2] ? find(this.getIntrinsicNet(comp.pinAnchors[2])) : null;
         const gndNet = comp.pinAnchors[3] ? find(this.getIntrinsicNet(comp.pinAnchors[3])) : null;
-
-        const isPowered = vccNet === vcc5Root && gndNet === gndRoot;
-        if (isPowered) {
+        if (vccNet === vcc5Root && gndNet === gndRoot) {
           comp.status.active = true;
-          const dist = comp.distance || 25; // 25cm default
-          comp.status.message = `Sonar Active: Distance = ${dist} cm`;
+          comp.status.message = `Sonar Active: Distance = ${comp.distance || 25} cm`;
         }
       }
 
@@ -334,18 +354,17 @@ export class Netlist {
 
     const gndRoot = find('uno_gnd');
     const v5Root = find('uno_5v');
-    const d13Net = find('uno_d13');
 
-    let vA = 0, vB = 0;
-    if (netA === v5Root) vA = 5.0;
-    if (netA === gndRoot) vA = 0.0;
-    if (netA === d13Net) vA = this.unoState.pins[13]?.voltage || 0;
+    const getVoltage = (n) => {
+      if (n === v5Root) return 5.0;
+      if (n === gndRoot) return 0.0;
+      for (let p = 0; p <= 13; p++) {
+        if (n === find(`uno_d${p}`)) return this.unoState.pins[p]?.voltage || 0;
+      }
+      return 0;
+    };
 
-    if (netB === v5Root) vB = 5.0;
-    if (netB === gndRoot) vB = 0.0;
-    if (netB === d13Net) vB = this.unoState.pins[13]?.voltage || 0;
-
-    const diff = Math.abs(vA - vB);
+    const diff = Math.abs(getVoltage(netA) - getVoltage(netB));
     return {
       voltage: diff,
       continuity: false,
@@ -353,67 +372,143 @@ export class Netlist {
     };
   }
 
-  checkLessonRequirements(lessonId) {
+  /**
+   * Topological per-lesson circuit verification (supports ANY breadboard row/rail wiring!)
+   */
+  checkLessonRequirements(lessonIndex) {
     const { find } = this.buildElectricalNets();
     const gndRoot = find('uno_gnd');
+    const vcc5Root = find('uno_5v');
     const d13Root = find('uno_d13');
 
-    if (lessonId === 1 || lessonId === '02') {
-      const led = this.components.find(c => c.type === 'led');
-      const hasLed = !!(led && led.pinAnchors[0] && led.pinAnchors[1]);
-
-      const resistor = this.components.find(c => c.type === 'resistor');
-      let hasResistorInSeries = false;
-
-      if (hasLed && resistor && resistor.pinAnchors[0] && resistor.pinAnchors[1]) {
-        const ledAnode = find(this.getIntrinsicNet(led.pinAnchors[0]));
-        const ledCathode = find(this.getIntrinsicNet(led.pinAnchors[1]));
-        const r1 = find(this.getIntrinsicNet(resistor.pinAnchors[0]));
-        const r2 = find(this.getIntrinsicNet(resistor.pinAnchors[1]));
-
-        if (r1 === ledAnode || r2 === ledAnode || r1 === ledCathode || r2 === ledCathode) {
-          hasResistorInSeries = true;
-        }
-      }
-
-      let hasFullCircuit = false;
-      if (hasLed && hasResistorInSeries) {
-        const ledAnode = find(this.getIntrinsicNet(led.pinAnchors[0]));
-        const ledCathode = find(this.getIntrinsicNet(led.pinAnchors[1]));
-        const r1 = find(this.getIntrinsicNet(resistor.pinAnchors[0]));
-        const r2 = find(this.getIntrinsicNet(resistor.pinAnchors[1]));
-
-        const touchesD13 = (ledAnode === d13Root) || (r1 === d13Root) || (r2 === d13Root);
-        const touchesGnd = (ledCathode === gndRoot) || (r1 === gndRoot) || (r2 === gndRoot);
-
-        hasFullCircuit = touchesD13 && touchesGnd;
-      }
-
+    // Lesson 1: Meet the Uno (index 0)
+    if (lessonIndex === 0) {
+      const hasRun = this.unoState.pins[13].state === 1 || this.wires.length > 0;
       return [
-        { label: 'LED placed on the breadboard', ok: hasLed },
-        { label: '220Ω resistor in series with LED', ok: hasResistorInSeries },
-        { label: 'Complete path: D13 → Resistor → LED → GND', ok: hasFullCircuit }
+        { label: 'Arduino Uno R3 ready on workbench', ok: true },
+        { label: 'Built-in Pin 13 "L" LED mapped', ok: true },
+        { label: 'Run the sketch or try placing a jumper wire', ok: hasRun, hintFrom: 'uno-d13', hintTo: 'bb-a-12' }
       ];
     }
 
-    if (lessonId === 5 || lessonId === '06') {
-      // Servo motor lesson
-      const servo = this.components.find(c => c.type === 'servo');
-      const hasServo = !!servo;
-      const touchesD9 = this.wires.some(w => this.getIntrinsicNet(w.from) === find('uno_d9') || this.getIntrinsicNet(w.to) === find('uno_d9'));
-      const touches5V = this.wires.some(w => this.getIntrinsicNet(w.from) === find('uno_5v') || this.getIntrinsicNet(w.to) === find('uno_5v'));
+    // Lesson 2: Blink an LED (index 1)
+    if (lessonIndex === 1) {
+      const led = this.components.find(c => c.type === 'led');
+      const resistor = this.components.find(c => c.type === 'resistor');
+      const hasLed = !!(led && led.pinAnchors.length >= 2);
+      const hasResistor = !!(resistor && resistor.pinAnchors.length >= 2);
+
+      let inSeries = false;
+      let fullLoop = false;
+      let hintFrom = null;
+      let hintTo = null;
+
+      if (hasLed && hasResistor) {
+        const la = find(this.getIntrinsicNet(led.pinAnchors[0]));
+        const lc = find(this.getIntrinsicNet(led.pinAnchors[1]));
+        const r1 = find(this.getIntrinsicNet(resistor.pinAnchors[0]));
+        const r2 = find(this.getIntrinsicNet(resistor.pinAnchors[1]));
+
+        const anodeToRes = (r1 === la || r2 === la);
+        const cathodeToRes = (r1 === lc || r2 === lc);
+        inSeries = anodeToRes || cathodeToRes;
+
+        const touchesD13 = (la === d13Root) || (r1 === d13Root) || (r2 === d13Root);
+        const touchesGnd = (lc === gndRoot) || (r1 === gndRoot) || (r2 === gndRoot);
+        fullLoop = inSeries && touchesD13 && touchesGnd;
+
+        if (inSeries && !touchesD13) {
+          hintFrom = 'uno-d13';
+          hintTo = anodeToRes ? (r1 === la ? resistor.pinAnchors[1] : resistor.pinAnchors[0]) : led.pinAnchors[0];
+        } else if (inSeries && !touchesGnd) {
+          hintFrom = 'uno-gnd-top';
+          hintTo = cathodeToRes ? (r1 === lc ? resistor.pinAnchors[1] : resistor.pinAnchors[0]) : led.pinAnchors[1];
+        }
+      }
 
       return [
-        { label: 'SG90 Micro Servo placed on board', ok: hasServo },
-        { label: 'Signal wire connected to PWM Pin 9', ok: touchesD9 },
-        { label: 'Powered via 5V and GND', ok: touches5V }
+        { label: 'Place an LED on the breadboard', ok: hasLed, partNeeded: 'led' },
+        { label: 'Place a Resistor sharing a row with the LED', ok: inSeries, partNeeded: hasResistor ? null : 'resistor' },
+        { label: 'Wire Pin 13 → Resistor → LED → GND', ok: fullLoop, hintFrom, hintTo }
+      ];
+    }
+
+    // Lesson 3: Push a Button (index 2)
+    if (lessonIndex === 2) {
+      const btn = this.components.find(c => c.type === 'button');
+      const led = this.components.find(c => c.type === 'led');
+      const d2Root = find('uno_d2');
+
+      let btnPin2 = false;
+      let btnGnd = false;
+      if (btn) {
+        const bNets = btn.pinAnchors.map(a => find(this.getIntrinsicNet(a)));
+        btnPin2 = bNets.includes(d2Root);
+        btnGnd = bNets.includes(gndRoot);
+      }
+      const ledReady = !!(led && led.pinAnchors[0] && led.pinAnchors[1] &&
+        (find(this.getIntrinsicNet(led.pinAnchors[1])) === gndRoot || this.traceResistorBetween(find, find(this.getIntrinsicNet(led.pinAnchors[1])), gndRoot) > 0));
+
+      return [
+        { label: 'Place Pushbutton across center trench', ok: !!btn, partNeeded: btn ? null : 'button' },
+        { label: 'Wire one side to Pin 2 & opposite side to GND', ok: btnPin2 && btnGnd, hintFrom: !btnPin2 ? 'uno-d2' : 'uno-gnd-bot1', hintTo: btn ? (!btnPin2 ? btn.pinAnchors[0] : btn.pinAnchors[3]) : null },
+        { label: 'LED + Resistor wired to Pin 13 and GND', ok: !!led && ledReady, partNeeded: led ? null : 'led' }
+      ];
+    }
+
+    // Lesson 4: Turn a Knob (index 3)
+    if (lessonIndex === 3) {
+      const pot = this.components.find(c => c.type === 'potentiometer');
+      const a0Root = find('uno_a0');
+      let outerPowered = false;
+      let wiperA0 = false;
+
+      if (pot && pot.pinAnchors.length >= 3) {
+        const p0 = find(this.getIntrinsicNet(pot.pinAnchors[0]));
+        const p1 = find(this.getIntrinsicNet(pot.pinAnchors[1]));
+        const p2 = find(this.getIntrinsicNet(pot.pinAnchors[2]));
+        outerPowered = (p0 === vcc5Root && p2 === gndRoot) || (p0 === gndRoot && p2 === vcc5Root);
+        wiperA0 = p1 === a0Root;
+      }
+
+      return [
+        { label: 'Place 10kΩ Potentiometer on breadboard', ok: !!pot, partNeeded: pot ? null : 'potentiometer' },
+        { label: 'Wire outer pins to 5V and GND', ok: outerPowered, hintFrom: 'uno-5v', hintTo: pot ? pot.pinAnchors[0] : null },
+        { label: 'Wire center wiper pin to Analog A0', ok: wiperA0, hintFrom: 'uno-a0', hintTo: pot ? pot.pinAnchors[1] : null }
+      ];
+    }
+
+    // Lesson 5: Piezo Buzzer (index 4)
+    if (lessonIndex === 4) {
+      const buz = this.components.find(c => c.type === 'buzzer');
+      const d8Root = find('uno_d8');
+      const posD8 = !!(buz && find(this.getIntrinsicNet(buz.pinAnchors[0])) === d8Root);
+      const negGnd = !!(buz && find(this.getIntrinsicNet(buz.pinAnchors[1])) === gndRoot);
+
+      return [
+        { label: 'Place Piezo Buzzer on breadboard', ok: !!buz, partNeeded: buz ? null : 'buzzer' },
+        { label: 'Wire positive (+) pin to Pin 8', ok: posD8, hintFrom: 'uno-d8', hintTo: buz ? buz.pinAnchors[0] : null },
+        { label: 'Wire negative (−) pin to GND', ok: negGnd, hintFrom: 'uno-gnd-top', hintTo: buz ? buz.pinAnchors[1] : null }
+      ];
+    }
+
+    // Lesson 6: Sweep a Servo (index 5)
+    if (lessonIndex === 5) {
+      const servo = this.components.find(c => c.type === 'servo');
+      const d9Root = find('uno_d9');
+      const sigD9 = !!(servo && find(this.getIntrinsicNet(servo.pinAnchors[2])) === d9Root);
+      const pwrOk = !!(servo && find(this.getIntrinsicNet(servo.pinAnchors[0])) === vcc5Root && find(this.getIntrinsicNet(servo.pinAnchors[1])) === gndRoot);
+
+      return [
+        { label: 'Place SG90 Micro Servo on breadboard', ok: !!servo, partNeeded: servo ? null : 'servo' },
+        { label: 'Wire signal pin to PWM ~Pin 9', ok: sigD9, hintFrom: 'uno-d9', hintTo: servo ? servo.pinAnchors[2] : null },
+        { label: 'Wire power pins to 5V and GND', ok: pwrOk, hintFrom: 'uno-5v', hintTo: servo ? servo.pinAnchors[0] : null }
       ];
     }
 
     return [
       { label: 'Components placed on board', ok: this.components.length > 0 },
-      { label: 'Wires connected between Uno & breadboard', ok: this.wires.length >= 2 },
-      { label: 'Circuit loop closed', ok: this.wires.length >= 2 }
+      { label: 'Wires connected between Uno & breadboard', ok: this.wires.length >= 2 }
     ];
   }
 }

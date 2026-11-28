@@ -63,12 +63,12 @@ export function createArduinoUno() {
   canvas.height = 2048;
   const ctx = canvas.getContext('2d');
 
-  // Rich Italian Arduino Slate-Cobalt / Navy Solder Mask (Dilum Sanjaya aesthetic)
-  ctx.fillStyle = '#24456c';
+  // Bright Sapphire-Cobalt Arduino Solder Mask
+  ctx.fillStyle = '#2e5ec4';
   ctx.fillRect(0, 0, 2048, 2048);
 
   // Subtle copper trace grid
-  ctx.strokeStyle = '#1d3a58';
+  ctx.strokeStyle = '#244ea8';
   ctx.lineWidth = 5;
   for (let i = 120; i < 1920; i += 60) {
     ctx.beginPath();
@@ -78,8 +78,8 @@ export function createArduinoUno() {
   }
 
   // Gold annular pads for mounting holes
-  ctx.fillStyle = '#d4af37';
-  ctx.strokeStyle = '#997a20';
+  ctx.fillStyle = '#f5c43d';
+  ctx.strokeStyle = '#b58918';
   ctx.lineWidth = 10;
   const mapCoord = (x, z) => ({
     cx: ((x + w2) / pcbWidth) * 2048,
@@ -92,11 +92,11 @@ export function createArduinoUno() {
     ctx.arc(pt.cx, pt.cy, 58, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#24456c';
+    ctx.fillStyle = '#2e5ec4';
     ctx.beginPath();
     ctx.arc(pt.cx, pt.cy, 42, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#d4af37';
+    ctx.fillStyle = '#f5c43d';
   });
 
   // Silkscreen Graphics (High-Contrast Crisp White & Cream)
@@ -159,8 +159,8 @@ export function createArduinoUno() {
   });
 
   const sideMat = new THREE.MeshStandardMaterial({
-    color: 0x24456c,
-    roughness: 0.75,
+    color: 0x2e5ec4,
+    roughness: 0.68,
     metalness: 0.04
   });
 
@@ -174,9 +174,9 @@ export function createArduinoUno() {
   const usbGroup = new THREE.Group();
   const usbBodyGeo = new THREE.BoxGeometry(1.6, 1.15, 1.25);
   const metalMat = new THREE.MeshStandardMaterial({
-    color: 0xd8dde4,
-    metalness: 0.9,
-    roughness: 0.22
+    color: 0xedf2f7,
+    metalness: 0.85,
+    roughness: 0.18
   });
   const usbBody = new THREE.Mesh(usbBodyGeo, metalMat);
   usbBody.position.y = 0.58;
@@ -396,9 +396,9 @@ export function createArduinoUno() {
 
   // ON (Power LED)
   const ledOnMat = new THREE.MeshStandardMaterial({
-    color: 0x145214,
-    emissive: 0x22ee22,
-    emissiveIntensity: 0.85,
+    color: 0x16a34a,
+    emissive: 0x22ff66,
+    emissiveIntensity: 1.15,
     roughness: 0.2
   });
   const ledOn = new THREE.Mesh(smdGeo, ledOnMat);

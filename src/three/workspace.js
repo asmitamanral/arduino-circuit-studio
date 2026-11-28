@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createArduinoUno } from './models/uno.js';
 import { createBreadboard } from './models/breadboard.js';
 import {
@@ -12,6 +13,12 @@ import {
   createUltrasonicComponent
 } from './models/components.js';
 import { createJumperWire } from './models/wire.js';
+import {
+  createOakDeskAndMat,
+  createCoffeeMugProp,
+  createDraftingPencilProp,
+  createSucculentPotProp
+} from './models/props.js';
 
 export class Workspace3D {
   constructor(container, options = {}) {
@@ -25,6 +32,7 @@ export class Workspace3D {
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
     this.clock = new THREE.Clock();
+    this.elapsedTime = 0;
 
     // 3D Objects
     this.uno = null;
@@ -37,12 +45,25 @@ export class Workspace3D {
     this.raycastTargets = [];
 
     // Interaction State
-    this.currentTool = 'select';
-    this.wireColor = '#e4a966';
+    this.currentTool = 'select'; // 'select' | 'wire' | 'multimeter' | 'place'
+    this.wireColor = '#f59e0b';
     this.pendingWireStart = null;
     this.hoveredAnchor = null;
     this.hoveredWire = null;
     this.selectedWire = null;
+    this.selectedComponent = null;
+
+    // Interactive Placement & Preview State
+    this.pendingPlaceType = null;
+    this.placementOrientation = 0;
+    this.previewGhostGroup = null;
+    this.previewPinMarkers = [];
+    this.pendingWirePreviewMesh = null;
+    this.pendingWirePreviewMat = null;
+    this.boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.35);
+    this.busHighlightMarkers = [];
+    this.hintMarkers = [];
+    this.compSelectionRing = null;
 
     // Camera animation state
     this.targetCameraPos = null;
@@ -54,83 +75,117 @@ export class Workspace3D {
     this.onHoverInfo = null;
     this.onWireCreated = null;
     this.onWireSelected = null;
+    this.onWireRemoved = null;
     this.onComponentClick = null;
+    this.onComponentPlaced = null;
+    this.onComponentSelected = null;
+    this.onPlacementCancelled = null;
 
     this.init();
+  }
+
+  detectSoftwareWebGL() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      if (!gl) return true;
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+      const gpu = String(gl.getParameter(param));
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    } catch {
+      return false;
+    }
   }
 
   init() {
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
+    const isSoftwareGl = this.detectSoftwareWebGL();
 
-    // 1. Scene with Warm Cozy Buttermilk Background
+    // 1. Cozy Warm Morning Backdrop + Horizon Fog
+    const bgHex = 0xfdf5e6;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xfaf6ef); // Warm Eggshell / Buttermilk Cream
+    this.scene.background = new THREE.Color(bgHex);
+    this.scene.fog = new THREE.FogExp2(bgHex, 0.012);
 
-    // 2. Isometric Diorama Camera (Low FOV = 23° removes mechanical distortion and creates charming miniature look)
-    this.camera = new THREE.PerspectiveCamera(23, width / height, 0.1, 120);
-    this.camera.position.set(-0.6, 26, 28);
+    // 2. Isometric Illustration Camera (Low FOV = 22° removes perspective distortion)
+    this.camera = new THREE.PerspectiveCamera(22, width / height, 0.1, 120);
+    this.camera.position.set(-0.2, 21.5, 24.5);
 
-    // 3. Renderer with High-Quality Soft Shadows & Warm Tone Mapping
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    // 3. Renderer with Crisp Antialiasing & Soft Shadows
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.shadowMap.enabled = !isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.16;
     this.container.appendChild(this.renderer.domElement);
+
+    this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+    });
+
+    // Studio environment reflections for metallic USB, capacitors & gold contacts
+    const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.52;
+    pmremGenerator.dispose();
 
     // 4. Smooth Orbit Controls
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.05;
-    this.controls.target.set(-0.4, 0.4, 0);
-    this.controls.maxPolarAngle = Math.PI / 2.1;
+    this.controls.enableDamping = !isSoftwareGl;
+    this.controls.dampingFactor = 0.06;
+    this.controls.target.set(0.1, 0.35, 0);
+    this.controls.maxPolarAngle = Math.PI / 2.12;
     this.controls.minDistance = 8;
     this.controls.maxDistance = 42;
+    this.controls.addEventListener('start', () => {
+      this.targetCameraPos = null;
+      this.targetControlsTarget = null;
+    });
 
-    // 5. Warm Golden Sunlight & Cozy Ambient Lighting
-    const ambientLight = new THREE.AmbientLight(0xfff7ed, 1.15); // Warm peach/parchment
-    this.scene.add(ambientLight);
+    // 5. Three-Point Cozy Desk Lighting (stored on this for ambience modes)
+    this.ambientLight = new THREE.AmbientLight(0xfffaf0, 1.15);
+    this.scene.add(this.ambientLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe8dacb, 0.85);
-    hemiLight.position.set(0, 25, 0);
-    this.scene.add(hemiLight);
+    this.hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xe8d9bf, 0.95);
+    this.hemiLight.position.set(0, 25, 0);
+    this.scene.add(this.hemiLight);
 
-    // Key Light: Warm golden sunlight casting soft buttery shadows diagonally toward bottom-right
-    const sunLight = new THREE.DirectionalLight(0xfff3db, 1.4);
-    sunLight.position.set(-14, 28, 14);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.bias = -0.0002;
-    sunLight.shadow.radius = 3.5; // Soft diffused shadow edges
-    sunLight.shadow.camera.near = 5;
-    sunLight.shadow.camera.far = 50;
-    sunLight.shadow.camera.left = -18;
-    sunLight.shadow.camera.right = 18;
-    sunLight.shadow.camera.top = 18;
-    sunLight.shadow.camera.bottom = -18;
-    this.scene.add(sunLight);
+    this.sunLight = new THREE.DirectionalLight(0xfff3db, 1.58);
+    this.sunLight.position.set(-14, 28, 14);
+    this.sunLight.castShadow = !isSoftwareGl;
+    this.sunLight.shadow.mapSize.width = 2048;
+    this.sunLight.shadow.mapSize.height = 2048;
+    this.sunLight.shadow.bias = -0.0002;
+    this.sunLight.shadow.normalBias = 0.015;
+    this.sunLight.shadow.radius = 3.5;
+    this.sunLight.shadow.camera.near = 5;
+    this.sunLight.shadow.camera.far = 55;
+    this.sunLight.shadow.camera.left = -18;
+    this.sunLight.shadow.camera.right = 18;
+    this.sunLight.shadow.camera.top = 18;
+    this.sunLight.shadow.camera.bottom = -18;
+    this.scene.add(this.sunLight);
 
-    // Warm Bounce Fill Light from bottom-left
-    const bounceLight = new THREE.DirectionalLight(0xffeed9, 0.55);
-    bounceLight.position.set(-15, 14, -10);
-    this.scene.add(bounceLight);
+    this.fillLight = new THREE.DirectionalLight(0xeef6ff, 0.56);
+    this.fillLight.position.set(14, 14, -10);
+    this.scene.add(this.fillLight);
 
-    // Subtle sky rim light
-    const rimLight = new THREE.DirectionalLight(0xdcebf5, 0.4);
-    rimLight.position.set(-10, 18, 14);
-    this.scene.add(rimLight);
-
-    // 6. Ground Table with Warm Isometric Diamond Grid
+    // 6. Warm Oak Desk, Stitched Cream Drafting Mat & Cozy Peripheral Props
     this.createIsometricGround();
 
-    // 7. Setup Uno & Breadboard with Soft Contact Shadows
+    // 7. Setup Uno & Breadboard aligned harmoniously to the isometric mat
     this.setupHardware();
 
-    // 8. Glowing Hover Ring Indicator
+    // 8. Precision Hover & Wire-Start Indicators
     this.createHoverIndicator();
 
     // 9. Event Listeners
@@ -142,66 +197,91 @@ export class Workspace3D {
   }
 
   createIsometricGround() {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d');
+    const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
+    const { group: deskSurface } = createOakDeskAndMat(maxAniso);
+    this.scene.add(deskSurface);
 
-    // Warm Ivory Buttermilk Paper
-    ctx.fillStyle = '#faf6ef';
-    ctx.fillRect(0, 0, 512, 512);
+    // Peripheral cozy desk props aligned cleanly on the outer corners of the mat
+    this.cozyPropsGroup = new THREE.Group();
+    this.cozyPropsGroup.position.set(0.1, 0, 0);
+    this.cozyPropsGroup.rotation.y = 0.52;
 
-    // Warm crisp 45-degree isometric diamond grid lines (Dilum Sanjaya aesthetic)
-    ctx.strokeStyle = '#dfd2c0';
-    ctx.lineWidth = 2.2;
+    this.coffeeMug = createCoffeeMugProp();
+    this.coffeeMug.group.position.set(-8.1, -0.01, -4.3);
+    this.coffeeMug.group.rotation.y = 0.45;
+    this.cozyPropsGroup.add(this.coffeeMug.group);
 
-    for (let x = -512; x <= 1024; x += 64) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + 512, 512);
-      ctx.stroke();
+    this.succulent = createSucculentPotProp();
+    this.succulent.group.position.set(8.2, -0.01, -4.1);
+    this.cozyPropsGroup.add(this.succulent.group);
 
-      ctx.beginPath();
-      ctx.moveTo(x, 512);
-      ctx.lineTo(x + 512, 0);
-      ctx.stroke();
-    }
+    this.pencil = createDraftingPencilProp();
+    this.pencil.group.position.set(5.4, -0.01, 4.4);
+    this.pencil.group.rotation.y = -0.28;
+    this.cozyPropsGroup.add(this.pencil.group);
 
-    const gridTexture = new THREE.CanvasTexture(canvas);
-    gridTexture.wrapS = THREE.RepeatWrapping;
-    gridTexture.wrapT = THREE.RepeatWrapping;
-    gridTexture.repeat.set(14, 14);
-    gridTexture.anisotropy = 8;
-
-    const groundGeo = new THREE.PlaneGeometry(80, 80);
-    const groundMat = new THREE.MeshStandardMaterial({
-      map: gridTexture,
-      roughness: 0.92,
-      metalness: 0.0
-    });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.01;
-    ground.receiveShadow = true;
-    this.scene.add(ground);
+    this.scene.add(this.cozyPropsGroup);
   }
 
-  createContactShadow(width, depth, x, z) {
+  setBenchAmbience(mode = 'sunlit') {
+    if (mode === 'lamp') {
+      const bg = 0xfaf0dc;
+      this.scene.background.setHex(bg);
+      this.scene.fog.color.setHex(bg);
+      this.ambientLight.color.setHex(0xffefd2);
+      this.ambientLight.intensity = 1.05;
+      this.hemiLight.color.setHex(0xffe7bd);
+      this.hemiLight.intensity = 0.85;
+      this.sunLight.color.setHex(0xffd796);
+      this.sunLight.intensity = 1.85;
+      this.fillLight.color.setHex(0xffecc8);
+      this.fillLight.intensity = 0.48;
+      this.renderer.toneMappingExposure = 1.15;
+    } else if (mode === 'evening') {
+      const bg = 0x1e2530;
+      this.scene.background.setHex(bg);
+      this.scene.fog.color.setHex(bg);
+      this.ambientLight.color.setHex(0x8ba2c7);
+      this.ambientLight.intensity = 0.65;
+      this.hemiLight.color.setHex(0x9fb8de);
+      this.hemiLight.intensity = 0.52;
+      this.sunLight.color.setHex(0xffc978);
+      this.sunLight.intensity = 1.55;
+      this.fillLight.color.setHex(0x7496c9);
+      this.fillLight.intensity = 0.42;
+      this.renderer.toneMappingExposure = 1.05;
+    } else {
+      const bg = 0xfdf5e6;
+      this.scene.background.setHex(bg);
+      this.scene.fog.color.setHex(bg);
+      this.ambientLight.color.setHex(0xfffaf0);
+      this.ambientLight.intensity = 1.15;
+      this.hemiLight.color.setHex(0xfffdf8);
+      this.hemiLight.intensity = 0.95;
+      this.sunLight.color.setHex(0xfff3db);
+      this.sunLight.intensity = 1.58;
+      this.fillLight.color.setHex(0xeef6ff);
+      this.fillLight.intensity = 0.56;
+      this.renderer.toneMappingExposure = 1.16;
+    }
+  }
+
+  createContactShadow(width, depth, x, z, rotY = 0) {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
     canvas.height = 256;
     const ctx = canvas.getContext('2d');
 
-    const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 120);
-    grad.addColorStop(0, 'rgba(46, 36, 28, 0.38)');
-    grad.addColorStop(0.5, 'rgba(56, 44, 34, 0.14)');
-    grad.addColorStop(1, 'rgba(56, 44, 34, 0)');
+    const grad = ctx.createRadialGradient(128, 128, 14, 128, 128, 120);
+    grad.addColorStop(0, 'rgba(38, 32, 24, 0.34)');
+    grad.addColorStop(0.55, 'rgba(38, 32, 24, 0.12)');
+    grad.addColorStop(1, 'rgba(38, 32, 24, 0)');
 
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
 
     const shadowTex = new THREE.CanvasTexture(canvas);
-    const shadowGeo = new THREE.PlaneGeometry(width * 1.35, depth * 1.35);
+    const shadowGeo = new THREE.PlaneGeometry(width * 1.32, depth * 1.32);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
@@ -209,18 +289,19 @@ export class Workspace3D {
     });
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
     shadow.rotation.x = -Math.PI / 2;
+    shadow.rotation.z = -rotY;
     shadow.position.set(x, 0.005, z);
     this.scene.add(shadow);
     return shadow;
   }
 
   setupHardware() {
-    // 1. Arduino Uno on left with soft warm shadow & cozy rotation
+    // 1. Arduino Uno on left (aligned at classic isometric angle)
     this.uno = createArduinoUno();
-    this.uno.group.position.set(-4.0, 0, 0);
-    this.uno.group.rotation.y = 0.32; // Charming editorial angle matching Dilum Sanjaya Image 1
+    this.uno.group.position.set(-3.75, 0, 0.35);
+    this.uno.group.rotation.y = 0.52;
     this.scene.add(this.uno.group);
-    this.createContactShadow(7.8, 6.2, -4.0, 0);
+    this.createContactShadow(7.8, 6.2, -3.75, 0.35, 0.52);
 
     this.uno.anchors.forEach(a => {
       const worldPos = a.position.clone().applyEuler(this.uno.group.rotation).add(this.uno.group.position);
@@ -229,12 +310,22 @@ export class Workspace3D {
       this.raycastTargets.push(a.mesh);
     });
 
-    // 2. Breadboard on right with soft warm shadow
+    // Special visual callout anchor for the onboard Pin 13 "L" LED
+    const onboardLedLocal = new THREE.Vector3(-0.35, 0.25, -1.05);
+    const onboardLedWorld = onboardLedLocal.clone().applyEuler(this.uno.group.rotation).add(this.uno.group.position);
+    this.anchorLookup.set('uno-led-l', {
+      id: 'uno-led-l',
+      label: 'BUILT-IN LED',
+      worldPos: onboardLedWorld,
+      source: 'uno'
+    });
+
+    // 2. Breadboard on right (parallel isometric angle)
     this.breadboard = createBreadboard();
-    this.breadboard.group.position.set(4.2, 0, 0);
-    this.breadboard.group.rotation.y = 0.05;
+    this.breadboard.group.position.set(3.95, 0, -0.35);
+    this.breadboard.group.rotation.y = 0.52;
     this.scene.add(this.breadboard.group);
-    this.createContactShadow(9.6, 6.4, 4.2, 0);
+    this.createContactShadow(9.6, 6.4, 3.95, -0.35, 0.52);
 
     this.breadboard.anchors.forEach(a => {
       const worldPos = a.position.clone().applyEuler(this.breadboard.group.rotation).add(this.breadboard.group.position);
@@ -245,10 +336,10 @@ export class Workspace3D {
   }
 
   createHoverIndicator() {
-    const ringGeo = new THREE.RingGeometry(0.12, 0.19, 24);
+    const ringGeo = new THREE.RingGeometry(0.11, 0.175, 28);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x2dd4bf, // Friendly Mint / Cyan
+      color: 0x14b8a6,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0
@@ -256,13 +347,161 @@ export class Workspace3D {
     this.hoverRing = new THREE.Mesh(ringGeo, ringMat);
     this.hoverRing.position.y = 0.08;
     this.scene.add(this.hoverRing);
+
+    const startRingGeo = new THREE.RingGeometry(0.12, 0.19, 28);
+    startRingGeo.rotateX(-Math.PI / 2);
+    const startRingMat = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0
+    });
+    this.wireStartRing = new THREE.Mesh(startRingGeo, startRingMat);
+    this.wireStartRing.position.y = 0.08;
+    this.scene.add(this.wireStartRing);
+
+    // Selected Component Halo Ring
+    const compRingGeo = new THREE.RingGeometry(0.45, 0.56, 36);
+    compRingGeo.rotateX(-Math.PI / 2);
+    const compRingMat = new THREE.MeshBasicMaterial({
+      color: 0x0f8b8d,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0
+    });
+    this.compSelectionRing = new THREE.Mesh(compRingGeo, compRingMat);
+    this.compSelectionRing.position.y = 0.06;
+    this.scene.add(this.compSelectionRing);
+
+    // Reusable pool of 30 breadboard bus/rail highlight rings
+    const busGeo = new THREE.RingGeometry(0.078, 0.118, 16);
+    busGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < 30; i++) {
+      const busMat = new THREE.MeshBasicMaterial({
+        color: 0x14b8a6,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0
+      });
+      const marker = new THREE.Mesh(busGeo, busMat);
+      marker.visible = false;
+      this.scene.add(marker);
+      this.busHighlightMarkers.push(marker);
+    }
+
+    // 2 Guided Hint Target Rings (for Build Coach hints)
+    const hintGeo = new THREE.RingGeometry(0.14, 0.23, 28);
+    hintGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < 2; i++) {
+      const hintMat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xf59e0b : 0x0f8b8d,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0
+      });
+      const marker = new THREE.Mesh(hintGeo, hintMat);
+      marker.visible = false;
+      this.scene.add(marker);
+      this.hintMarkers.push(marker);
+    }
+  }
+
+  updateBusHighlights(anchor) {
+    for (const m of this.busHighlightMarkers) {
+      m.visible = false;
+      m.material.opacity = 0;
+    }
+    if (!anchor || anchor.type !== 'breadboard' || !anchor.netId) return;
+
+    const showTools = this.currentTool === 'wire' || this.currentTool === 'place' || this.currentTool === 'multimeter';
+    if (!showTools) return;
+
+    let idx = 0;
+    for (const [, entry] of this.anchorLookup) {
+      if (entry.source === 'breadboard' && entry.netId === anchor.netId && idx < this.busHighlightMarkers.length) {
+        const marker = this.busHighlightMarkers[idx++];
+        marker.position.set(entry.worldPos.x, entry.worldPos.y + 0.015, entry.worldPos.z);
+        marker.material.color.setHex(
+          anchor.polarity === 'plus' ? 0xef4444 : anchor.polarity === 'minus' ? 0x3b82f6 : 0x14b8a6
+        );
+        marker.material.opacity = 0.65;
+        marker.visible = true;
+      }
+    }
+  }
+
+  showWiringHint(anchorIdA, anchorIdB) {
+    this.clearWiringHint();
+    const ids = [anchorIdA, anchorIdB].filter(Boolean);
+    ids.forEach((id, idx) => {
+      const entry = this.getWorldAnchor(id);
+      if (entry && this.hintMarkers[idx]) {
+        this.hintMarkers[idx].position.set(entry.worldPos.x, entry.worldPos.y + 0.035, entry.worldPos.z);
+        this.hintMarkers[idx].material.opacity = 0.95;
+        this.hintMarkers[idx].visible = true;
+      }
+    });
+  }
+
+  clearWiringHint() {
+    for (const m of this.hintMarkers) {
+      m.visible = false;
+      m.material.opacity = 0;
+    }
+  }
+
+  updatePendingWirePreview(endWorldPos) {
+    if (!this.pendingWireStart || !endWorldPos) {
+      this.clearPendingWirePreview();
+      return;
+    }
+    const startEntry = this.anchorLookup.get(this.pendingWireStart.id);
+    if (!startEntry) return;
+
+    const startPos = startEntry.worldPos;
+    const p0 = startPos.clone().add(new THREE.Vector3(0, 0.35, 0));
+    const p4 = endWorldPos.clone().add(new THREE.Vector3(0, 0.25, 0));
+    const dist = startPos.distanceTo(endWorldPos);
+    const archHeight = Math.max(0.9, Math.min(2.9, dist * 0.36 + 0.4));
+    const mid = new THREE.Vector3().addVectors(p0, p4).multiplyScalar(0.5).add(new THREE.Vector3(0, archHeight, 0));
+    const p1 = new THREE.Vector3().lerpVectors(p0, mid, 0.5).add(new THREE.Vector3(0, 0.16, 0));
+    const p3 = new THREE.Vector3().lerpVectors(p4, mid, 0.5).add(new THREE.Vector3(0, 0.16, 0));
+
+    const curve = new THREE.CatmullRomCurve3([p0, p1, mid, p3, p4]);
+    const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.042, 10, false);
+
+    if (!this.pendingWirePreviewMat) {
+      this.pendingWirePreviewMat = new THREE.MeshStandardMaterial({
+        color: this.wireColor,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.72
+      });
+    } else {
+      this.pendingWirePreviewMat.color.set(this.wireColor);
+    }
+
+    if (!this.pendingWirePreviewMesh) {
+      this.pendingWirePreviewMesh = new THREE.Mesh(tubeGeo, this.pendingWirePreviewMat);
+      this.scene.add(this.pendingWirePreviewMesh);
+    } else {
+      this.pendingWirePreviewMesh.geometry.dispose();
+      this.pendingWirePreviewMesh.geometry = tubeGeo;
+    }
+    this.pendingWirePreviewMesh.visible = true;
+  }
+
+  clearPendingWirePreview() {
+    if (this.pendingWirePreviewMesh) {
+      this.pendingWirePreviewMesh.visible = false;
+    }
   }
 
   getWorldAnchor(anchorId) {
     return this.anchorLookup.get(anchorId);
   }
 
-  addWire(fromId, toId, color = '#e4a966') {
+  addWire(fromId, toId, color = '#f59e0b') {
     const fromAnchor = this.getWorldAnchor(fromId);
     const toAnchor = this.getWorldAnchor(toId);
     if (!fromAnchor || !toAnchor) return null;
@@ -289,59 +528,110 @@ export class Workspace3D {
   }
 
   clearAllWires() {
-    for (const [id, wireObj] of this.wires) {
+    for (const [, wireObj] of this.wires) {
       this.scene.remove(wireObj.group);
     }
     this.wires.clear();
     this.selectedWire = null;
+    this.pendingWireStart = null;
+    this.clearPendingWirePreview();
+    if (this.wireStartRing) this.wireStartRing.material.opacity = 0;
+  }
+
+  buildComponentInstance(type, config = {}) {
+    if (type === 'led') return createLedComponent(config);
+    if (type === 'resistor') return createResistorComponent(config);
+    if (type === 'button') return createButtonComponent(config);
+    if (type === 'potentiometer') return createPotentiometerComponent(config);
+    if (type === 'buzzer') return createBuzzerComponent(config);
+    if (type === 'servo') return createServoComponent(config);
+    if (type === 'ultrasonic') return createUltrasonicComponent(config);
+    return null;
+  }
+
+  positionComponentInstance(compObj, config = {}) {
+    const rotOffset = config.rotationYOffset || 0;
+    const type = compObj.type;
+    if (type === 'led' || type === 'resistor' || type === 'buzzer') {
+      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
+      const a2 = this.getWorldAnchor(compObj.pinAnchors[1]);
+      if (a1 && a2) {
+        const center = new THREE.Vector3().addVectors(a1.worldPos, a2.worldPos).multiplyScalar(0.5);
+        if (type === 'buzzer') {
+          compObj.group.position.set(center.x, 0, center.z);
+        } else {
+          compObj.group.position.copy(center);
+        }
+        compObj.group.rotation.y = this.breadboard.group.rotation.y + rotOffset;
+      }
+    } else if (type === 'button') {
+      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
+      const a2 = this.getWorldAnchor(compObj.pinAnchors[3] || compObj.pinAnchors[1]);
+      if (a1 && a2) {
+        const center = new THREE.Vector3().addVectors(a1.worldPos, a2.worldPos).multiplyScalar(0.5);
+        compObj.group.position.set(center.x, 0, center.z);
+        compObj.group.rotation.y = this.breadboard.group.rotation.y + rotOffset;
+      }
+    } else if (type === 'potentiometer') {
+      const a1 = this.getWorldAnchor(compObj.pinAnchors[1]);
+      if (a1) {
+        compObj.group.position.set(a1.worldPos.x, 0, a1.worldPos.z);
+        compObj.group.rotation.y = this.breadboard.group.rotation.y + rotOffset;
+      }
+    } else if (type === 'servo') {
+      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
+      if (a1) {
+        compObj.group.position.set(a1.worldPos.x + 0.25, 0, a1.worldPos.z);
+        compObj.group.rotation.y = this.breadboard.group.rotation.y + rotOffset;
+      }
+    } else if (type === 'ultrasonic') {
+      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
+      if (a1) {
+        compObj.group.position.set(a1.worldPos.x + 0.35, 0, a1.worldPos.z);
+        compObj.group.rotation.y = this.breadboard.group.rotation.y + rotOffset;
+      }
+    }
   }
 
   addComponent(type, config = {}) {
-    let compObj = null;
+    const compObj = this.buildComponentInstance(type, config);
+    if (!compObj) return null;
 
-    if (type === 'led') {
-      compObj = createLedComponent(config);
-      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
-      const a2 = this.getWorldAnchor(compObj.pinAnchors[1]);
-      if (a1 && a2) {
-        const center = new THREE.Vector3().addVectors(a1.worldPos, a2.worldPos).multiplyScalar(0.5);
-        compObj.group.position.copy(center);
-      }
-    } else if (type === 'resistor') {
-      compObj = createResistorComponent(config);
-      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
-      const a2 = this.getWorldAnchor(compObj.pinAnchors[1]);
-      if (a1 && a2) {
-        const center = new THREE.Vector3().addVectors(a1.worldPos, a2.worldPos).multiplyScalar(0.5);
-        compObj.group.position.copy(center);
-      }
-    } else if (type === 'button') {
-      compObj = createButtonComponent(config);
-      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
-      if (a1) compObj.group.position.set(a1.worldPos.x + 0.12, 0, 0);
-    } else if (type === 'potentiometer') {
-      compObj = createPotentiometerComponent(config);
-      const a1 = this.getWorldAnchor(compObj.pinAnchors[1]);
-      if (a1) compObj.group.position.set(a1.worldPos.x, 0, a1.worldPos.z);
-    } else if (type === 'buzzer') {
-      compObj = createBuzzerComponent(config);
-      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
-      if (a1) compObj.group.position.set(a1.worldPos.x + 0.25, 0, a1.worldPos.z);
-    } else if (type === 'servo') {
-      compObj = createServoComponent(config);
-      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
-      if (a1) compObj.group.position.set(a1.worldPos.x + 0.3, 0, a1.worldPos.z);
-    } else if (type === 'ultrasonic') {
-      compObj = createUltrasonicComponent(config);
-      const a1 = this.getWorldAnchor(compObj.pinAnchors[0]);
-      if (a1) compObj.group.position.set(a1.worldPos.x + 0.4, 0, a1.worldPos.z);
-    }
+    compObj.rotationYOffset = config.rotationYOffset || 0;
+    this.positionComponentInstance(compObj, config);
 
-    if (compObj) {
-      this.scene.add(compObj.group);
-      this.components.set(compObj.id, compObj);
-    }
+    this.scene.add(compObj.group);
+    this.components.set(compObj.id, compObj);
     return compObj;
+  }
+
+  selectComponent(compObj) {
+    this.selectedComponent = compObj || null;
+    if (this.compSelectionRing) {
+      if (compObj) {
+        this.compSelectionRing.position.set(compObj.group.position.x, 0.08, compObj.group.position.z);
+        this.compSelectionRing.material.opacity = 0.85;
+      } else {
+        this.compSelectionRing.material.opacity = 0;
+      }
+    }
+    if (this.onComponentSelected) {
+      this.onComponentSelected(this.selectedComponent);
+    }
+  }
+
+  flipComponentPolarity(compId) {
+    const comp = this.components.get(compId);
+    if (!comp || !comp.pinAnchors || comp.pinAnchors.length < 2) return false;
+    if (comp.type === 'led' || comp.type === 'resistor' || comp.type === 'buzzer') {
+      const tmp = comp.pinAnchors[0];
+      comp.pinAnchors[0] = comp.pinAnchors[1];
+      comp.pinAnchors[1] = tmp;
+      comp.rotationYOffset = (comp.rotationYOffset || 0) + Math.PI;
+      comp.group.rotation.y += Math.PI;
+      return true;
+    }
+    return false;
   }
 
   removeComponent(compId) {
@@ -349,14 +639,201 @@ export class Workspace3D {
     if (compObj) {
       this.scene.remove(compObj.group);
       this.components.delete(compId);
+      if (this.selectedComponent === compObj) {
+        this.selectComponent(null);
+      }
     }
   }
 
   clearAllComponents() {
-    for (const [id, compObj] of this.components) {
+    for (const [, compObj] of this.components) {
       this.scene.remove(compObj.group);
     }
     this.components.clear();
+    this.selectComponent(null);
+  }
+
+  computePlacementForAnchor(partType, anchor, orientation = 0) {
+    if (!anchor || anchor.type !== 'breadboard' || anchor.section === 'rail') {
+      return null;
+    }
+
+    const col = anchor.col;
+    const row = anchor.row;
+    const upperLetters = ['a', 'b', 'c', 'd', 'e'];
+    const lowerLetters = ['f', 'g', 'h', 'i', 'j'];
+
+    if (partType === 'led') {
+      const mode = orientation % 4;
+      if (mode === 0 || mode === 1) {
+        const r = Math.min(28, Math.max(1, row));
+        const pinAnchors = mode === 0
+          ? [`bb-${col}-${r}`, `bb-${col}-${r + 2}`]
+          : [`bb-${col}-${r + 2}`, `bb-${col}-${r}`];
+        return { pinAnchors, rotationYOffset: mode === 0 ? 0 : Math.PI };
+      } else {
+        const letters = anchor.section === 'upper' ? upperLetters : lowerLetters;
+        const idx = Math.min(2, Math.max(0, letters.indexOf(col)));
+        const c1 = letters[idx];
+        const c2 = letters[idx + 2];
+        const pinAnchors = mode === 2
+          ? [`bb-${c1}-${row}`, `bb-${c2}-${row}`]
+          : [`bb-${c2}-${row}`, `bb-${c1}-${row}`];
+        return { pinAnchors, rotationYOffset: mode === 2 ? -Math.PI / 2 : Math.PI / 2 };
+      }
+    }
+
+    if (partType === 'resistor') {
+      const mode = orientation % 2;
+      if (mode === 0) {
+        const r = Math.min(26, Math.max(1, row));
+        return { pinAnchors: [`bb-${col}-${r}`, `bb-${col}-${r + 4}`], rotationYOffset: 0 };
+      } else {
+        const pinAnchors = anchor.section === 'upper'
+          ? [`bb-a-${row}`, `bb-e-${row}`]
+          : [`bb-f-${row}`, `bb-j-${row}`];
+        return { pinAnchors, rotationYOffset: -Math.PI / 2 };
+      }
+    }
+
+    if (partType === 'button') {
+      const r = Math.min(28, Math.max(1, row));
+      return {
+        pinAnchors: [`bb-e-${r}`, `bb-e-${r + 2}`, `bb-f-${r}`, `bb-f-${r + 2}`],
+        rotationYOffset: 0
+      };
+    }
+
+    if (partType === 'potentiometer') {
+      const r = Math.min(28, Math.max(1, row));
+      return {
+        pinAnchors: [`bb-${col}-${r}`, `bb-${col}-${r + 1}`, `bb-${col}-${r + 2}`],
+        rotationYOffset: 0
+      };
+    }
+
+    if (partType === 'servo') {
+      const r = Math.min(28, Math.max(1, row));
+      return {
+        pinAnchors: [`bb-${col}-${r}`, `bb-${col}-${r + 1}`, `bb-${col}-${r + 2}`],
+        rotationYOffset: 0
+      };
+    }
+
+    if (partType === 'buzzer') {
+      const r = Math.min(28, Math.max(1, row));
+      return {
+        pinAnchors: [`bb-${col}-${r}`, `bb-${col}-${r + 2}`],
+        rotationYOffset: 0
+      };
+    }
+
+    return null;
+  }
+
+  startPlacingComponent(partType) {
+    this.cancelPlacement(false);
+    this.pendingWireStart = null;
+    this.clearPendingWirePreview();
+    if (this.wireStartRing) this.wireStartRing.material.opacity = 0;
+
+    this.pendingPlaceType = partType;
+    this.placementOrientation = 0;
+    this.currentTool = 'place';
+
+    const ghostComp = this.buildComponentInstance(partType, {
+      pinAnchors: ['bb-e-14', 'bb-e-16', 'bb-e-18', 'bb-f-16']
+    });
+    if (ghostComp) {
+      ghostComp.group.traverse((child) => {
+        if (child.isMesh && child.material) {
+          child.material = child.material.clone();
+          child.material.transparent = true;
+          child.material.opacity = Math.min(0.62, child.material.opacity || 0.62);
+          child.castShadow = false;
+        }
+      });
+      ghostComp.group.visible = false;
+      this.scene.add(ghostComp.group);
+      this.previewGhostGroup = ghostComp;
+    }
+
+    // Create up to 4 pin target rings under ghost legs
+    const markerGeo = new THREE.RingGeometry(0.085, 0.14, 20);
+    markerGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < 4; i++) {
+      const markerMat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xf59e0b : 0x0f8b8d,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9
+      });
+      const ring = new THREE.Mesh(markerGeo, markerMat);
+      ring.visible = false;
+      this.scene.add(ring);
+      this.previewPinMarkers.push(ring);
+    }
+  }
+
+  rotatePlacement() {
+    if (this.currentTool !== 'place' || !this.pendingPlaceType) return;
+    this.placementOrientation = (this.placementOrientation + 1) % 4;
+    if (this.hoveredAnchor) {
+      this.updatePlacementPreview(this.hoveredAnchor);
+    }
+  }
+
+  updatePlacementPreview(anchor) {
+    if (!this.previewGhostGroup || !this.pendingPlaceType) return;
+    const plan = this.computePlacementForAnchor(this.pendingPlaceType, anchor, this.placementOrientation);
+    if (!plan) {
+      this.previewGhostGroup.group.visible = false;
+      for (const m of this.previewPinMarkers) m.visible = false;
+      return;
+    }
+
+    this.previewGhostGroup.pinAnchors = plan.pinAnchors;
+    this.positionComponentInstance(this.previewGhostGroup, { rotationYOffset: plan.rotationYOffset });
+    this.previewGhostGroup.group.visible = true;
+
+    for (let i = 0; i < this.previewPinMarkers.length; i++) {
+      const ring = this.previewPinMarkers[i];
+      const anchorId = plan.pinAnchors[i];
+      const entry = anchorId ? this.getWorldAnchor(anchorId) : null;
+      if (entry) {
+        ring.position.set(entry.worldPos.x, entry.worldPos.y + 0.028, entry.worldPos.z);
+        ring.visible = true;
+      } else {
+        ring.visible = false;
+      }
+    }
+  }
+
+  cancelPlacement(notify = true) {
+    if (this.previewGhostGroup) {
+      this.scene.remove(this.previewGhostGroup.group);
+      this.previewGhostGroup.group.traverse((child) => {
+        if (child.isMesh) {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) child.material.dispose();
+        }
+      });
+      this.previewGhostGroup = null;
+    }
+    for (const m of this.previewPinMarkers) {
+      this.scene.remove(m);
+      if (m.geometry) m.geometry.dispose();
+      if (m.material) m.material.dispose();
+    }
+    this.previewPinMarkers = [];
+    this.pendingPlaceType = null;
+    this.placementOrientation = 0;
+    if (this.currentTool === 'place') {
+      this.currentTool = 'select';
+    }
+    if (notify && this.onPlacementCancelled) {
+      this.onPlacementCancelled();
+    }
   }
 
   setBadges(badgeDefinitions) {
@@ -368,15 +845,14 @@ export class Workspace3D {
       this.targetCameraPos = new THREE.Vector3(0, 24, 0.1);
       this.targetControlsTarget = new THREE.Vector3(0, 0, 0);
     } else if (presetName === 'uno') {
-      this.targetCameraPos = new THREE.Vector3(-4.5, 9.5, 10.5);
-      this.targetControlsTarget = new THREE.Vector3(-4.5, 0.5, 0);
+      this.targetCameraPos = new THREE.Vector3(-4.0, 9.2, 10.8);
+      this.targetControlsTarget = new THREE.Vector3(-3.75, 0.4, 0.35);
     } else if (presetName === 'breadboard') {
-      this.targetCameraPos = new THREE.Vector3(3.8, 9.5, 10.5);
-      this.targetControlsTarget = new THREE.Vector3(3.8, 0.5, 0);
+      this.targetCameraPos = new THREE.Vector3(4.0, 9.2, 10.2);
+      this.targetControlsTarget = new THREE.Vector3(3.95, 0.4, -0.35);
     } else {
-      // Default cozy isometric diorama matching Dilum Sanjaya perspective
-      this.targetCameraPos = new THREE.Vector3(-0.6, 26, 28);
-      this.targetControlsTarget = new THREE.Vector3(-0.4, 0.4, 0);
+      this.targetCameraPos = new THREE.Vector3(-0.2, 21.5, 24.5);
+      this.targetControlsTarget = new THREE.Vector3(0.1, 0.35, 0);
     }
   }
 
@@ -401,11 +877,24 @@ export class Workspace3D {
     const dom = this.renderer.domElement;
 
     window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (this.selectedWire) {
           const id = this.selectedWire.id;
           this.removeWire(id);
           if (this.onWireSelected) this.onWireSelected(null);
+          if (this.onWireRemoved) this.onWireRemoved(id);
+        }
+      } else if (e.key === 'Escape') {
+        if (this.pendingWireStart) {
+          this.pendingWireStart = null;
+          this.clearPendingWirePreview();
+          this.wireStartRing.material.opacity = 0;
+          if (this.onHoverInfo) this.onHoverInfo(null);
+        }
+        if (this.currentTool === 'place') {
+          this.cancelPlacement(true);
         }
       }
     });
@@ -421,14 +910,27 @@ export class Workspace3D {
       const pinHits = this.raycaster.intersectObjects(this.raycastTargets, false);
       if (pinHits.length > 0) {
         const hit = pinHits[0].object.userData;
-        if (hit && hit !== this.hoveredAnchor) {
-          this.hoveredAnchor = hit;
-          dom.style.cursor = 'crosshair';
+        if (hit) {
+          const worldEntry = this.anchorLookup.get(hit.id);
+          const pos = worldEntry ? worldEntry.worldPos : hit.position;
 
-          this.hoverRing.position.set(hit.position.x, hit.position.y + 0.02, hit.position.z);
-          this.hoverRing.material.opacity = 0.9;
+          if (hit !== this.hoveredAnchor) {
+            this.hoveredAnchor = hit;
+            dom.style.cursor = 'crosshair';
+            this.hoverRing.position.set(pos.x, pos.y + 0.025, pos.z);
+            this.hoverRing.material.opacity = 0.92;
+            this.updateBusHighlights(hit);
 
-          if (this.onHoverInfo) this.onHoverInfo(hit);
+            if (this.currentTool === 'place') {
+              this.updatePlacementPreview(hit);
+            }
+
+            if (this.onHoverInfo) this.onHoverInfo(hit);
+          }
+
+          if (this.currentTool === 'wire' && this.pendingWireStart) {
+            this.updatePendingWirePreview(pos);
+          }
         }
         return;
       } else {
@@ -436,7 +938,20 @@ export class Workspace3D {
           this.hoveredAnchor = null;
           dom.style.cursor = 'default';
           this.hoverRing.material.opacity = 0;
+          this.updateBusHighlights(null);
+          if (this.currentTool === 'place' && this.previewGhostGroup) {
+            this.previewGhostGroup.group.visible = false;
+            for (const m of this.previewPinMarkers) m.visible = false;
+          }
           if (this.onHoverInfo) this.onHoverInfo(null);
+        }
+      }
+
+      // Live rubber-band wire preview follows pointer on board plane
+      if (this.currentTool === 'wire' && this.pendingWireStart) {
+        const hitPoint = new THREE.Vector3();
+        if (this.raycaster.ray.intersectPlane(this.boardPlane, hitPoint)) {
+          this.updatePendingWirePreview(hitPoint);
         }
       }
 
@@ -462,20 +977,54 @@ export class Workspace3D {
     });
 
     dom.addEventListener('click', () => {
+      if (this.currentTool === 'place' && this.pendingPlaceType) {
+        if (this.hoveredAnchor) {
+          const plan = this.computePlacementForAnchor(
+            this.pendingPlaceType,
+            this.hoveredAnchor,
+            this.placementOrientation
+          );
+          if (plan) {
+            const placedType = this.pendingPlaceType;
+            const compObj = this.addComponent(placedType, {
+              pinAnchors: plan.pinAnchors,
+              rotationYOffset: plan.rotationYOffset
+            });
+            this.cancelPlacement(false);
+            if (compObj && this.onComponentPlaced) {
+              this.onComponentPlaced(compObj);
+            }
+          } else if (this.onHoverInfo) {
+            this.onHoverInfo({
+              label: 'Pick Main Grid Row',
+              actionMessage: 'Click a main breadboard row hole (a–e or f–j) to plug in this component.'
+            });
+          }
+        }
+        return;
+      }
+
       if (this.hoveredAnchor) {
         if (this.currentTool === 'wire') {
           if (!this.pendingWireStart) {
             this.pendingWireStart = this.hoveredAnchor;
+            const startEntry = this.anchorLookup.get(this.pendingWireStart.id);
+            const pos = startEntry ? startEntry.worldPos : this.pendingWireStart.position;
+            this.wireStartRing.position.set(pos.x, pos.y + 0.03, pos.z);
+            this.wireStartRing.material.opacity = 0.95;
+
             if (this.onHoverInfo) {
               this.onHoverInfo({
                 ...this.hoveredAnchor,
-                actionMessage: `Connecting from ${this.hoveredAnchor.label}. Click destination hole/pin.`
+                actionMessage: `Connecting from ${this.hoveredAnchor.label}. Click a destination hole or pin.`
               });
             }
           } else {
             const start = this.pendingWireStart;
             const end = this.hoveredAnchor;
             this.pendingWireStart = null;
+            this.clearPendingWirePreview();
+            this.wireStartRing.material.opacity = 0;
             if (start.id !== end.id && this.onWireCreated) {
               this.onWireCreated(start.id, end.id, this.wireColor);
             }
@@ -485,6 +1034,7 @@ export class Workspace3D {
       }
 
       if (this.hoveredWire) {
+        this.selectComponent(null);
         if (this.selectedWire && this.selectedWire !== this.hoveredWire) {
           this.selectedWire.setSelected(false);
         }
@@ -501,14 +1051,22 @@ export class Workspace3D {
       }
 
       this.raycaster.setFromCamera(this.pointer, this.camera);
-      for (const [id, comp] of this.components) {
+      let clickedComp = null;
+      for (const [, comp] of this.components) {
         const compHits = this.raycaster.intersectObjects(comp.group.children, true);
         if (compHits.length > 0) {
-          if (this.onComponentClick) {
-            this.onComponentClick(comp);
-          }
+          clickedComp = comp;
           break;
         }
+      }
+
+      if (clickedComp) {
+        this.selectComponent(clickedComp);
+        if (this.onComponentClick) {
+          this.onComponentClick(clickedComp);
+        }
+      } else {
+        this.selectComponent(null);
       }
     });
   }
@@ -516,10 +1074,36 @@ export class Workspace3D {
   animate() {
     requestAnimationFrame(this.animate);
     const delta = this.clock.getDelta();
+    this.elapsedTime += delta;
+
+    if (this.hoverRing && this.hoverRing.material.opacity > 0) {
+      const pulse = 1.0 + Math.sin(this.elapsedTime * 6) * 0.1;
+      this.hoverRing.scale.setScalar(pulse);
+    }
+
+    if (this.wireStartRing && this.wireStartRing.material.opacity > 0) {
+      const pulse = 1.05 + Math.sin(this.elapsedTime * 7) * 0.12;
+      this.wireStartRing.scale.setScalar(pulse);
+    }
+
+    for (const m of this.hintMarkers) {
+      if (m.visible) {
+        const pulse = 1.0 + Math.sin(this.elapsedTime * 5) * 0.16;
+        m.scale.setScalar(pulse);
+      }
+    }
+
+    if (this.coffeeMug) {
+      this.coffeeMug.update(this.elapsedTime);
+    }
 
     if (this.targetCameraPos) {
-      this.camera.position.lerp(this.targetCameraPos, 0.08);
-      this.controls.target.lerp(this.targetControlsTarget, 0.08);
+      this.camera.position.x = THREE.MathUtils.damp(this.camera.position.x, this.targetCameraPos.x, 7, delta);
+      this.camera.position.y = THREE.MathUtils.damp(this.camera.position.y, this.targetCameraPos.y, 7, delta);
+      this.camera.position.z = THREE.MathUtils.damp(this.camera.position.z, this.targetCameraPos.z, 7, delta);
+      this.controls.target.x = THREE.MathUtils.damp(this.controls.target.x, this.targetControlsTarget.x, 7, delta);
+      this.controls.target.y = THREE.MathUtils.damp(this.controls.target.y, this.targetControlsTarget.y, 7, delta);
+      this.controls.target.z = THREE.MathUtils.damp(this.controls.target.z, this.targetControlsTarget.z, 7, delta);
       if (this.camera.position.distanceTo(this.targetCameraPos) < 0.05) {
         this.targetCameraPos = null;
         this.targetControlsTarget = null;
@@ -534,7 +1118,7 @@ export class Workspace3D {
       }
     }
 
-    // Screen-space badge projection with collision avoidance
+    // Screen-space callout dot + label projection anchored right onto components
     if (this.projectedBadges.length > 0 && this.onBadgeUpdate) {
       const containerRect = this.container.getBoundingClientRect();
       const screenBadges = [];
@@ -547,8 +1131,9 @@ export class Workspace3D {
         }
 
         if (worldPos) {
-          const elevatedPos = worldPos.clone().add(new THREE.Vector3(0, 1.35, 0));
-          const proj = elevatedPos.project(this.camera);
+          const yLift = b.yOffset !== undefined ? b.yOffset : 0.25;
+          const targetPos = worldPos.clone().add(new THREE.Vector3(0, yLift, 0));
+          const proj = targetPos.project(this.camera);
 
           if (proj.z < 1) {
             const x = ((proj.x + 1) / 2) * containerRect.width;
@@ -556,7 +1141,7 @@ export class Workspace3D {
             screenBadges.push({
               id: b.id,
               label: b.label,
-              tag: b.tag || 'PIN',
+              align: b.align || 'right',
               x,
               y
             });
@@ -571,8 +1156,8 @@ export class Workspace3D {
           const dx = b1.x - b2.x;
           const dy = b1.y - b2.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 44) {
-            b2.y -= (44 - dist) * 0.85;
+          if (dist < 32) {
+            b2.y += (32 - dist) * 0.7;
           }
         }
       }

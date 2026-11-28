@@ -1,6 +1,14 @@
+import imgUno from '../assets/images/lesson_meet_uno_1795851820723.jpg';
+import imgBlink from '../assets/images/lesson_blink_led_1795851820937.jpg';
+import imgButton from '../assets/images/lesson_push_button_1795851821406.jpg';
+import imgPot from '../assets/images/lesson_turn_knob_1795851821258.jpg';
+import imgBuzzer from '../assets/images/lesson_piezo_buzzer_1795851822018.jpg';
+import imgServo from '../assets/images/lesson_sweep_servo_1795851822705.jpg';
+
 /**
  * Lesson Curriculum and Project Definitions
- * Detailed guide, starter sketches, interactive wiring requirements, and hardware setups.
+ * Includes curated studio illustrations, interactive guide steps,
+ * real-world maker ideas, and hardware setups.
  */
 
 export const LESSONS = [
@@ -9,7 +17,16 @@ export const LESSONS = [
     codeNumber: '01',
     title: 'Meet the Uno',
     category: 'Board tour',
-    tag: 'BEGINNER',
+    tag: 'Beginner',
+    image: imgUno,
+    imageAlt: 'Illustrated cozy oak workbench featuring an Arduino Uno, notebook, calipers, and coffee mug',
+    realWorldIdea: 'The brain inside weather stations, automated plant waterers, and bedside clocks.',
+    experimentPrompt: 'Change delay(500) to delay(120) in the sketch to create a rapid heartbeat flash on the built-in orange L LED.',
+    steps: [
+      'Orbit the 3D Arduino Uno and click the ATmega328P chip or pin headers to inspect them.',
+      'Spot the Built-In LED label near digital Pin 13 — it blinks without extra wiring.',
+      'Press Run Circuit to watch Pin 13 pulse on both the 3D board and the live oscilloscope.'
+    ],
     description: 'Explore the core anatomy of your Arduino Uno R3: the ATmega328P microcontroller, power pins, USB interface, and built-in Pin 13 LED.',
     overview: 'Before wiring a breadboard, get familiar with the Uno board itself. It features 14 digital I/O pins, 6 analog input pins, and dedicated 5V/3.3V/GND power headers.',
     pinoutNotes: 'Pin 13 is directly connected to the onboard amber "L" LED. Pins labeled with a tilde (~) support PWM analog output.',
@@ -35,9 +52,9 @@ void loop() {
     defaultWires: [],
     defaultComponents: [],
     recommendedBadges: [
-      { id: 'b-uno-d13', anchorId: 'uno-d13', label: 'PIN 13' },
-      { id: 'b-uno-gnd', anchorId: 'uno-gnd-top', label: 'GND' },
-      { id: 'b-uno-led', anchorId: 'uno-d13', label: 'BUILT-IN LED' }
+      { id: 'b-uno-gnd', anchorId: 'uno-gnd-top', label: 'GND', align: 'left', yOffset: 0.12 },
+      { id: 'b-uno-d13', anchorId: 'uno-d13', label: 'PIN 13', align: 'right', yOffset: 0.12 },
+      { id: 'b-uno-led', anchorId: 'uno-led-l', label: 'BUILT-IN LED', align: 'right', yOffset: 0.05 }
     ],
     checks: [
       { id: 'chk-tour', label: 'Inspect the ATmega328P microcontroller' },
@@ -50,7 +67,16 @@ void loop() {
     codeNumber: '02',
     title: 'Blink an LED',
     category: 'Digital output',
-    tag: 'BEGINNER',
+    tag: 'Beginner',
+    image: imgBlink,
+    imageAlt: 'Illustrated glowing red LED and ceramic resistor plugged into a warm cream breadboard',
+    realWorldIdea: 'Status indicators, cozy desk beacon lights, and Morse code signal flashers.',
+    experimentPrompt: 'Switch the resistor from 220 Ω to 10 kΩ below and observe how Ohm’s Law lowers the current flowing into the LED.',
+    steps: [
+      'Pin 13 sends 5V along the amber jumper wire into breadboard row 12.',
+      'Current passes safely through the 220 Ω resistor to limit milliamps before entering the LED.',
+      'Return current exits the cathode leg via the charcoal jumper wire back to GND.'
+    ],
     description: 'Your first circuit: an LED and a resistor on a breadboard, driven by pin 13. Switching the pin on and off with a pause in between makes it blink.',
     overview: 'A resistor limits current to protect your LED from burning out. Connect its long leg (anode) toward the output pin and the short leg (cathode) toward GND.',
     pinoutNotes: 'D13 supplies 5V when HIGH and 0V when LOW. The breadboard ties each 5-hole column together so current passes smoothly through components.',
@@ -77,14 +103,15 @@ void loop() {
       { type: 'led', id: 'led_1', color: 0xef4444, pinAnchors: ['bb-e-16', 'bb-e-18'] }
     ],
     defaultWires: [
-      { from: 'uno-d13', to: 'bb-a-12', color: '#e4a966' },
+      { from: 'uno-d13', to: 'bb-a-12', color: '#f59e0b' },
       { from: 'uno-gnd-top', to: 'bb-a-18', color: '#334155' }
     ],
     recommendedBadges: [
-      { id: 'b-gnd', anchorId: 'uno-gnd-top', label: 'GND' },
-      { id: 'b-d13', anchorId: 'uno-d13', label: 'PIN 13' },
-      { id: 'b-led', anchorId: 'bb-e-18', label: 'LED' },
-      { id: 'b-res', anchorId: 'bb-d-12', label: 'RESISTOR' }
+      { id: 'b-gnd', anchorId: 'uno-gnd-top', label: 'GND', align: 'left', yOffset: 0.12 },
+      { id: 'b-d13', anchorId: 'uno-d13', label: 'PIN 13', align: 'right', yOffset: 0.12 },
+      { id: 'b-uno-led', anchorId: 'uno-led-l', label: 'BUILT-IN LED', align: 'right', yOffset: 0.05 },
+      { id: 'b-led', anchorId: 'bb-e-17', label: 'LED', align: 'right', yOffset: 0.95 },
+      { id: 'b-res', anchorId: 'bb-d-14', label: 'RESISTOR', align: 'right', yOffset: 0.5 }
     ],
     checks: [
       { id: 'c1', label: 'LED placed on the breadboard' },
@@ -97,7 +124,16 @@ void loop() {
     codeNumber: '03',
     title: 'Push a Button',
     category: 'Digital input',
-    tag: 'INTERMEDIATE',
+    tag: 'Intermediate',
+    image: imgButton,
+    imageAlt: 'Illustrated tactile red-cap pushbutton wired on a breadboard beside circuit sketch notes',
+    realWorldIdea: 'Desk doorbell triggers, custom macro keypads, and interactive camera shutters.',
+    experimentPrompt: 'Run the circuit, then hold down the Test Pushbutton pad in the card (or click the 3D red button) to close the circuit!',
+    steps: [
+      'Notice how the tactile button straddles the breadboard center trench so top and bottom pins stay isolated until pressed.',
+      'Pin 2 enables INPUT_PULLUP, holding the wire gently at 5V (HIGH) while unpressed.',
+      'Pressing the red cap bridges Pin 2 straight to GND (LOW), signaling the LED to light.'
+    ],
     description: 'Use a momentary push button as a digital input to turn on the LED when pressed.',
     overview: 'The Arduino reads the digital state of pin 2 using INPUT_PULLUP. When the button is unpressed, pin 2 is pulled HIGH. Pressing it connects to GND, reading LOW.',
     pinoutNotes: 'The tactile switch straddles the center divider groove of the breadboard so opposite pins connect cleanly.',
@@ -129,7 +165,7 @@ void loop() {
       { type: 'resistor', id: 'res_1', resistance: 220, pinAnchors: ['bb-d-12', 'bb-d-16'] }
     ],
     defaultWires: [
-      { from: 'uno-d13', to: 'bb-a-12', color: '#e4a966' },
+      { from: 'uno-d13', to: 'bb-a-12', color: '#f59e0b' },
       { from: 'uno-gnd-top', to: 'bb-a-18', color: '#334155' },
       { from: 'uno-d2', to: 'bb-b-22', color: '#3b82f6' },
       { from: 'bb-g-24', to: 'bb-bot-m-24', color: '#334155' },
@@ -150,7 +186,16 @@ void loop() {
     codeNumber: '04',
     title: 'Turn a Knob',
     category: 'Analog input',
-    tag: 'INTERMEDIATE',
+    tag: 'Intermediate',
+    image: imgPot,
+    imageAlt: 'Illustrated blue rotary potentiometer knob controlling an amber LED on a warm wood workbench',
+    realWorldIdea: 'Warm reading-lamp dimmers, analog synth tone knobs, and coffee-grinder timers.',
+    experimentPrompt: 'Turn the live Potentiometer Dial in the sidebar while running the simulation to speed up or slow down the LED blink rate!',
+    steps: [
+      'Red and charcoal wires feed 5V and GND across the outer legs of the 10 kΩ resistive track.',
+      'The center wiper slides along the track, sending a smooth 0V–5V signal down the green wire to Pin A0.',
+      'The 10-bit ADC converts that voltage into 0–1023 so the sketch maps dial position to blink tempo.'
+    ],
     description: 'Read smooth analog voltage from a 10kΩ potentiometer on pin A0 to control LED blink speed in real time.',
     overview: 'The potentiometer acts as an adjustable voltage divider. Turning the knob changes the voltage from 0V to 5V, converted by the 10-bit ADC into numbers from 0 to 1023.',
     pinoutNotes: 'Terminal 1 connects to 5V, Terminal 3 to GND, and the center wiper pin connects to Analog In A0.',
@@ -186,7 +231,7 @@ void loop() {
       { from: 'bb-bot-p-20', to: 'bb-j-20', color: '#ef4444' },
       { from: 'bb-bot-m-22', to: 'bb-j-22', color: '#334155' },
       { from: 'bb-j-21', to: 'uno-a0', color: '#10b981' },
-      { from: 'uno-d13', to: 'bb-a-12', color: '#e4a966' },
+      { from: 'uno-d13', to: 'bb-a-12', color: '#f59e0b' },
       { from: 'uno-gnd-top', to: 'bb-a-18', color: '#334155' }
     ],
     recommendedBadges: [
@@ -204,7 +249,16 @@ void loop() {
     codeNumber: '05',
     title: 'Piezo Buzzer',
     category: 'Tone & frequency',
-    tag: 'SOUND',
+    tag: 'Sound',
+    image: imgBuzzer,
+    imageAlt: 'Illustrated piezo buzzer emitting warm musical notes and sound ripples on a breadboard',
+    realWorldIdea: 'Kitchen baking timers, retro chiptune synthesizers, and door chime melodies.',
+    experimentPrompt: 'Make sure sound is unmuted in the header, then edit the Hz frequencies (440, 523, 659) to compose your own chime!',
+    steps: [
+      'Pin 8 drives a rapid 5V square wave into the positive piezo terminal along the violet jumper wire.',
+      'Each electrical pulse flexes a tiny piezoelectric ceramic disc inside the housing, vibrating the air.',
+      'Changing the frequency in tone() steps smoothly from A4 (440 Hz) to C5 (523 Hz) and E5 (659 Hz).'
+    ],
     description: 'Generate sound frequencies and play simple tunes using the Arduino tone() command and a piezo buzzer.',
     overview: 'A piezo buzzer vibrates a tiny ceramic disc when driven by square wave pulses, producing audible frequencies corresponding to musical notes.',
     pinoutNotes: 'Connect the positive (+) pin of the buzzer to digital pin 8 and the negative pin to GND.',
@@ -251,7 +305,16 @@ void loop() {
     codeNumber: '06',
     title: 'Sweep a Servo',
     category: 'Motors & Actuators',
-    tag: 'ROBOTICS',
+    tag: 'Robotics',
+    image: imgServo,
+    imageAlt: 'Illustrated azure SG90 micro servo motor with sweeping horn arm over a drafting protractor',
+    realWorldIdea: 'Robotic grippers, analog weather dials, pan-tilt camera mounts, and smart latches.',
+    experimentPrompt: 'Run the sweep loop or click the preset angles on the Servo Angle Gauge to watch the 3D horn arm snap into position.',
+    steps: [
+      'Power rails supply steady 5V and GND to drive the servo’s internal DC motor and gearbox.',
+      'PWM Pin ~9 sends timed control pulses every 20 ms to command an exact shaft angle.',
+      'An internal potentiometer reads horn position so the motor stops cleanly at 0°, 90°, and 180°.'
+    ],
     description: 'Control an SG90 micro servo motor to sweep its horn arm smoothly between 0° and 180° using PWM signals.',
     overview: 'Servos position their output shaft precisely based on the width of pulses sent every 20ms (PWM 1ms to 2ms corresponding to 0° to 180°).',
     pinoutNotes: 'Connect Brown/Black wire to GND, Red wire to 5V, and Orange wire to PWM digital pin 9.',
@@ -285,7 +348,7 @@ void loop() {
       { from: 'uno-gnd-bot1', to: 'bb-bot-m-5', color: '#334155' },
       { from: 'bb-bot-p-6', to: 'bb-j-6', color: '#ef4444' },
       { from: 'bb-bot-m-7', to: 'bb-j-7', color: '#334155' },
-      { from: 'uno-d9', to: 'bb-j-8', color: '#e4a966' }
+      { from: 'uno-d9', to: 'bb-j-8', color: '#f59e0b' }
     ],
     recommendedBadges: [
       { id: 'b-servo', anchorId: 'bb-h-6', label: 'SG90 SERVO' },

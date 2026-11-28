@@ -10,7 +10,7 @@ export function createJumperWire(startPos, endPos, config = {}) {
   const group = new THREE.Group();
   group.name = 'JumperWire';
 
-  const wireColor = config.color || '#e4a966';
+  const wireColor = config.color || '#f59e0b';
   const wireId = config.id || `wire_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
   const hasStripe = config.hasStripe !== undefined ? config.hasStripe : (wireColor !== '#334155');
 
@@ -21,7 +21,7 @@ export function createJumperWire(startPos, endPos, config = {}) {
     // Main rectangular/cylindrical sleeve
     const bootGeo = new THREE.CylinderGeometry(0.084, 0.084, 0.44, 16);
     const bootMat = new THREE.MeshStandardMaterial({
-      color: wireColor === '#334155' ? 0x222831 : 0x1c242b, // Dark navy/black dupont boot
+      color: wireColor === '#334155' ? 0x2b3440 : 0x242e38, // Crisp charcoal-navy dupont boot
       roughness: 0.45,
       metalness: 0.1
     });
@@ -90,16 +90,25 @@ export function createJumperWire(startPos, endPos, config = {}) {
   curve.tension = 0.45;
 
   // Main Cable Mesh
-  const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.048, 14, false);
+  const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.05, 14, false);
   const wireMat = new THREE.MeshStandardMaterial({
     color: wireColor,
-    roughness: 0.32,
-    metalness: 0.12
+    roughness: 0.34,
+    metalness: 0.08
   });
 
   const wireMesh = new THREE.Mesh(tubeGeo, wireMat);
-  wireMesh.castShadow = false;
+  wireMesh.castShadow = true;
   group.add(wireMesh);
+
+  // Crisp technical illustration ink contour around wire
+  const outlineGeo = new THREE.TubeGeometry(curve, 48, 0.066, 14, false);
+  const outlineMat = new THREE.MeshBasicMaterial({
+    color: 0x16202b,
+    side: THREE.BackSide
+  });
+  const wireOutline = new THREE.Mesh(outlineGeo, outlineMat);
+  group.add(wireOutline);
 
   // 3. Electric Current Flow Pulse Particles (energized when circuit runs!)
   const pulseCount = 7;

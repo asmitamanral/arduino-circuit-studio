@@ -62,17 +62,17 @@ export function createBreadboard() {
   const baseGeo = new THREE.ExtrudeGeometry(baseShape, extrudeSettings);
   baseGeo.rotateX(Math.PI / 2); // Lay flat on XZ plane
 
-  // Porcelain bone-cream material for body
+  // Bright Ivory ABS plastic body
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xf8f5ee,
-    roughness: 0.75,
-    metalness: 0.03
+    color: 0xfffdf8,
+    roughness: 0.72,
+    metalness: 0.02
   });
 
   const baseMesh = new THREE.Mesh(baseGeo, bodyMat);
   baseMesh.castShadow = true;
   baseMesh.receiveShadow = true;
-  addInkOutline(baseMesh, 20, 0x1b232a, 0.88);
+  addInkOutline(baseMesh, 20, 0x1b232a, 0.85);
   group.add(baseMesh);
 
   // Canvas Silkscreen for Breadboard Top Face (High-res 2048x1024)
@@ -81,34 +81,34 @@ export function createBreadboard() {
   canvas.height = 1024;
   const ctx = canvas.getContext('2d');
 
-  // Ivory/Bone ABS plastic background
-  ctx.fillStyle = '#faf7f2';
+  // Crisp bright ivory background
+  ctx.fillStyle = '#fffdf9';
   ctx.fillRect(0, 0, 2048, 1024);
 
-  // Red (+) and Blue (-) power rail silkscreen lines
+  // Vibrant Red (+) and Blue (-) power rail silkscreen lines
   ctx.lineWidth = 12;
 
   // Top rails
-  ctx.strokeStyle = '#2b6cb0'; // Blue (-)
+  ctx.strokeStyle = '#2563eb'; // Blue (-)
   ctx.beginPath();
   ctx.moveTo(140, 95);
   ctx.lineTo(1908, 95);
   ctx.stroke();
 
-  ctx.strokeStyle = '#e53e3e'; // Red (+)
+  ctx.strokeStyle = '#ef4444'; // Red (+)
   ctx.beginPath();
   ctx.moveTo(140, 165);
   ctx.lineTo(1908, 165);
   ctx.stroke();
 
   // Bottom rails
-  ctx.strokeStyle = '#e53e3e'; // Red (+)
+  ctx.strokeStyle = '#ef4444'; // Red (+)
   ctx.beginPath();
   ctx.moveTo(140, 858);
   ctx.lineTo(1908, 858);
   ctx.stroke();
 
-  ctx.strokeStyle = '#2b6cb0'; // Blue (-)
+  ctx.strokeStyle = '#2563eb'; // Blue (-)
   ctx.beginPath();
   ctx.moveTo(140, 928);
   ctx.lineTo(1908, 928);
