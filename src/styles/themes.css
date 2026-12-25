@@ -128,11 +128,10 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
 :root[data-theme="paper"] .arduino-symbol {
   background: linear-gradient(145deg, #5c1f24, #3b1316);
   border: 1.5px solid #c2a266;
+  color: #f6ebd4;
   box-shadow: inset 0 0 0 2px rgba(194, 162, 102, 0.25), 0 3px 10px rgba(36, 25, 20, 0.22);
 }
-:root[data-theme="paper"] .arduino-symbol svg circle { stroke: #f2dfb7; }
-:root[data-theme="paper"] .arduino-symbol svg line[stroke="#0f8b8d"] { stroke: #d4b475; }
-:root[data-theme="paper"] .arduino-symbol svg line[stroke="#e07a5f"] { stroke: #f2dfb7; }
+:root[data-theme="paper"] .arduino-symbol svg g[stroke="#f59e0b"] { stroke: #f6d07a; }
 
 /* Double-ruled gallery header */
 :root[data-theme="paper"] .top-header {
@@ -444,10 +443,10 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
 :root[data-theme="midnight"] .arduino-symbol {
   background: rgba(8, 20, 42, 0.92);
   border-color: rgba(0, 240, 255, 0.55);
+  color: #eef8ff;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.25), 2px 2px 0 rgba(255, 46, 136, 0.65);
 }
-
-:root[data-theme="midnight"] .arduino-symbol svg circle { stroke: #eef8ff; }
+:root[data-theme="midnight"] .arduino-symbol svg g[stroke="#f59e0b"] { stroke: #fbbf24; }
 
 :root[data-theme="midnight"] .curriculum-box,
 :root[data-theme="midnight"] .camera-preset-group,
@@ -658,11 +657,10 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
 :root[data-theme="sage"] .arduino-symbol {
   background: linear-gradient(145deg, #1b432b, #0e2618);
   border: 1.5px solid #e0b960;
+  color: #f3f8f2;
   box-shadow: inset 0 1px 0 rgba(134, 239, 172, 0.32), 0 0 14px rgba(74, 222, 128, 0.18), 0 3px 10px rgba(0, 0, 0, 0.35);
 }
-:root[data-theme="sage"] .arduino-symbol svg circle { stroke: #f3f8f2; }
-:root[data-theme="sage"] .arduino-symbol svg line[stroke="#0f8b8d"] { stroke: #4ade80; }
-:root[data-theme="sage"] .arduino-symbol svg line[stroke="#e07a5f"] { stroke: #e0b960; }
+:root[data-theme="sage"] .arduino-symbol svg g[stroke="#f59e0b"] { stroke: #f5c96b; }
 
 /* Luminous botanical-solar header */
 :root[data-theme="sage"] .top-header {
