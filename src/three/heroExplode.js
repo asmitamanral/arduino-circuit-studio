@@ -721,6 +721,7 @@ export class HeroExplodeShowcase {
       return;
     }
     this.rafId = requestAnimationFrame(this.animate);
+    if (document.hidden || document.body.classList.contains('view-digital')) return;
 
     const delta = Math.min(this.clock.getDelta(), 0.05);
     this.elapsed += delta;

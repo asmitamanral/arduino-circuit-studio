@@ -2308,6 +2308,7 @@ export class Workspace3D {
 
   animate() {
     requestAnimationFrame(this.animate);
+    if (document.hidden || document.body.classList.contains('view-digital') || document.body.classList.contains('view-home')) return;
     const delta = this.clock.getDelta();
     this.elapsedTime += delta;
 

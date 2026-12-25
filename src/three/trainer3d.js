@@ -1241,12 +1241,16 @@ export class Trainer3DWorkspace {
     this.swLedMats.forEach((m, i) => { m.emissiveIntensity = powerOn && sw[i] ? 1.6 : 0.0; });
     this.swVisuals.forEach((lever, i) => { lever.rotation.x = sw[i] ? -0.34 : 0.34; });
     if (this.bcdScreen && this.bcdMat) {
-      if (this.bcdTex) this.bcdTex.dispose();
-      this.bcdTex = makeBcdTex(powerOn ? bcd : '--');
-      this.bcdMat.map = this.bcdTex;
-      this.bcdMat.emissiveMap = this.bcdTex;
+      const nextBcd = powerOn ? bcd : '--';
+      if (this._lastBcdText !== nextBcd) {
+        this._lastBcdText = nextBcd;
+        if (this.bcdTex) this.bcdTex.dispose();
+        this.bcdTex = makeBcdTex(nextBcd);
+        this.bcdMat.map = this.bcdTex;
+        this.bcdMat.emissiveMap = this.bcdTex;
+        this.bcdMat.needsUpdate = true;
+      }
       this.bcdMat.emissiveIntensity = powerOn ? 1.55 : 0.0;
-      this.bcdMat.needsUpdate = true;
     }
   }
 

@@ -222,6 +222,8 @@ function renderCarousel() {
 
     const img = document.createElement('img');
     img.className = 'lesson-thumb-img';
+    img.loading = 'lazy';
+    img.decoding = 'async';
     img.src = lesson.image;
     img.alt = lesson.imageAlt;
     img.referrerPolicy = 'no-referrer';
