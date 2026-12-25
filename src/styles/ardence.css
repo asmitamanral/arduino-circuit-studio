@@ -1,0 +1,521 @@
+/* =====================================================
+   ARDENCE FULL-PAGE 3D SCROLL HOMEPAGE & MULTI-BOARD STYLES
+   Fixed 3D exploded-view background with editorial side cards
+   ===================================================== */
+
+.ardence-home-view {
+  position: relative;
+  width: 100%;
+  min-height: 290vh;
+  padding: 28px 28px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+body.view-home .studio-workspace {
+  display: none !important;
+}
+
+body.view-home .ardence-home-view {
+  display: flex;
+}
+
+body:not(.view-home) .ardence-home-view {
+  display: none;
+}
+
+/* Header Home / Workbench nav pill */
+.brand-section.clickable-brand {
+  cursor: pointer;
+}
+
+.view-switcher-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 246, 226, 0.85);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-nav-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.view-nav-btn:hover {
+  color: var(--ink-espresso);
+}
+
+.view-nav-btn.active {
+  background: var(--cocoa);
+  color: #ffe9bf;
+  box-shadow: 0 2px 0 var(--honey);
+}
+
+body.view-home .camera-preset-group,
+body.view-home .layout-toggle-group,
+body.view-home .speed-select {
+  display: none;
+}
+
+/* Full-Viewport Fixed 3D Background Canvas */
+.home-bg-3d-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 250, 238, 0.72) 0%, rgba(247, 230, 198, 0.48) 55%, rgba(235, 206, 160, 0.55) 100%),
+    linear-gradient(30deg, rgba(164, 130, 88, 0.08) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(164, 130, 88, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 27.7px, 48px 27.7px;
+}
+
+.hero-explode-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scroll Bands — Left & Right Side Columns leaving Center 3D Board WIDE OPEN */
+.home-scroll-band {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  pointer-events: none;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.band-hero {
+  min-height: 78vh;
+  padding-top: 22px;
+}
+
+.band-tracks {
+  min-height: 72vh;
+  align-items: center;
+}
+
+.band-features {
+  min-height: 62vh;
+  align-items: center;
+}
+
+.band-finale {
+  min-height: 64vh;
+  align-items: flex-end;
+  padding-bottom: 36px;
+}
+
+.home-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 300px;
+  max-width: 30vw;
+  pointer-events: auto;
+}
+
+.side-card {
+  width: 310px;
+  max-width: 31vw;
+  background: rgba(255, 250, 240, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid var(--cocoa);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: 5px 5px 0 rgba(232, 163, 61, 0.45), 0 14px 32px rgba(96, 54, 14, 0.14);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero-side-card {
+  width: 340px;
+}
+
+.side-card h4 {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-espresso);
+}
+
+.side-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  background: var(--cocoa);
+  color: #ffd78a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.hero-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--ink-espresso);
+  letter-spacing: -0.02em;
+}
+
+.hero-sub {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hero-btn-primary {
+  padding: 10px 18px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #f4b24d, #d98a1f);
+  color: #3a2208;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  border: 2px solid var(--cocoa);
+  box-shadow: 0 3px 0 var(--cocoa);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--cocoa);
+}
+
+.hero-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--cocoa);
+}
+
+.hero-btn-secondary {
+  padding: 10px 15px;
+  border-radius: 11px;
+  background: #fffaf0;
+  color: var(--ink-espresso);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  border: 2px solid var(--cocoa);
+  box-shadow: 0 3px 0 rgba(160, 100, 30, 0.25);
+}
+
+.hero-btn-secondary:hover {
+  background: #ffeec8;
+  transform: translateY(-1px);
+}
+
+.hero-board-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mosaic-chip {
+  background: #fffdf8;
+  border: 1.5px solid var(--cocoa);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  box-shadow: 2px 2px 0 rgba(232, 163, 61, 0.45);
+}
+
+.mosaic-chip:hover {
+  transform: translateY(-1px);
+  background: #fff3d4;
+}
+
+.mosaic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-bottom: 2px;
+}
+
+.mosaic-title {
+  font-family: 'Fraunces', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-espresso);
+}
+
+.mosaic-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--ink-muted);
+}
+
+.beat-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-teal);
+}
+
+/* Hardware Track Cards (Stacked neatly on Left & Right edges) */
+.track-card {
+  background: rgba(255, 250, 240, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid var(--cocoa);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 4px 4px 0 rgba(232, 163, 61, 0.42);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.track-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 6px 6px 0 var(--cocoa);
+  background: #fff4da;
+}
+
+.track-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.track-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #ffffff;
+}
+
+.track-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.track-name {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-espresso);
+}
+
+.track-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.track-footer {
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--border-warm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+.track-cta {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-teal);
+}
+
+/* Fixed Bottom Compact 3D Control Dock */
+.home-floating-dock {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  background: rgba(255, 250, 240, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid var(--cocoa);
+  border-radius: 999px;
+  padding: 6px 8px 6px 8px;
+  box-shadow: 0 5px 0 rgba(58, 36, 24, 0.2), 0 14px 32px rgba(90, 50, 14, 0.22);
+}
+
+.explode-board-pills {
+  display: flex;
+  gap: 4px;
+  background: rgba(243, 223, 191, 0.7);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.explode-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.explode-pill:hover {
+  color: var(--ink-espresso);
+}
+
+.explode-pill.active {
+  background: var(--cocoa);
+  color: #ffe9bf;
+}
+
+.dock-scrub-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.explode-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.explode-slider {
+  width: 110px;
+  accent-color: #d98a1f;
+  cursor: pointer;
+}
+
+.explode-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-espresso);
+  min-width: 34px;
+  text-align: right;
+}
+
+.beat-cta-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f4b24d, #d98a1f);
+  color: #3a2208;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1.5px solid var(--cocoa);
+  white-space: nowrap;
+}
+
+/* Track filter pills inside Workbench lessons header */
+.track-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.track-filter-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 248, 232, 0.9);
+  border: 1.5px solid var(--border-warm);
+  color: var(--ink-secondary);
+}
+
+.track-filter-btn:hover {
+  border-color: var(--cocoa);
+  color: var(--ink-espresso);
+}
+
+.track-filter-btn.active {
+  background: var(--cocoa);
+  color: #ffe9bf;
+  border-color: var(--cocoa);
+}
+
+.lesson-board-pill {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+  color: #fff;
+  vertical-align: middle;
+}
+
+@media (max-width: 960px) {
+  .home-scroll-band {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .side-card,
+  .hero-side-card,
+  .home-side-column {
+    width: 100%;
+    max-width: 100%;
+  }
+  .home-floating-dock {
+    width: calc(100% - 24px);
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 18px;
+  }
+}
