@@ -126,6 +126,127 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
   outline: 1px solid rgba(242, 166, 90, 0.85);
   outline-offset: -3px;
 }
+
+/* Luxury Walnut, Oxblood & Antique Brass Floating Controls over the Sunlit Oak Desk */
+:root[data-theme="paper"] .viewport-card-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: inset 0 0 64px rgba(42, 22, 10, 0.30), inset 0 0 18px rgba(90, 22, 29, 0.14);
+  border-radius: inherit;
+}
+
+:root[data-theme="paper"] .tool-pill-group,
+:root[data-theme="paper"] .wire-color-palette,
+:root[data-theme="paper"] .dock-bench-row,
+:root[data-theme="paper"] .build-coach-card,
+:root[data-theme="paper"] .ambience-group,
+:root[data-theme="paper"] .view-controls-bar,
+:root[data-theme="paper"] .solar-time-pill,
+:root[data-theme="paper"] .hover-info-card {
+  background: linear-gradient(180deg, rgba(44, 27, 20, 0.90), rgba(29, 17, 13, 0.94)) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 170, 96, 0.65) !important;
+  box-shadow: 0 10px 26px rgba(24, 12, 6, 0.34), inset 0 1px 0 rgba(255, 238, 200, 0.18) !important;
+  color: #f6ebd4 !important;
+}
+
+:root[data-theme="paper"] .tool-pill-btn,
+:root[data-theme="paper"] .bench-action-chip,
+:root[data-theme="paper"] .ambience-btn,
+:root[data-theme="paper"] .view-btn,
+:root[data-theme="paper"] .solar-time-label {
+  color: #efe2c8 !important;
+  background: transparent;
+  border-color: rgba(212, 170, 96, 0.22) !important;
+}
+
+:root[data-theme="paper"] .tool-pill-btn:hover,
+:root[data-theme="paper"] .bench-action-chip:hover,
+:root[data-theme="paper"] .ambience-btn:hover,
+:root[data-theme="paper"] .view-btn:hover {
+  background: rgba(212, 170, 96, 0.18) !important;
+  color: #fff8ea !important;
+  border-color: rgba(242, 198, 118, 0.65) !important;
+}
+
+:root[data-theme="paper"] .tool-pill-btn.active,
+:root[data-theme="paper"] .ambience-btn.active {
+  background: linear-gradient(135deg, #d4a656, #a8762c) !important;
+  color: #1a0f09 !important;
+  font-weight: 800;
+  border-color: #f6dc9c !important;
+  box-shadow: 0 2px 10px rgba(212, 166, 86, 0.42);
+}
+
+:root[data-theme="paper"] .tool-pill-btn.tray-toggle-btn {
+  background: linear-gradient(135deg, #1b4a36, #113123) !important;
+  color: #f6ebd4 !important;
+  border-color: #d4a656 !important;
+}
+
+:root[data-theme="paper"] .build-coach-card {
+  border-left: 3px solid #d4a656 !important;
+}
+:root[data-theme="paper"] .build-coach-card .coach-label {
+  color: #f2c97d !important;
+}
+:root[data-theme="paper"] .build-coach-card .coach-step-text {
+  color: #efe3cc !important;
+}
+:root[data-theme="paper"] .coach-hint-btn {
+  background: linear-gradient(135deg, #6e1c24, #4a1117) !important;
+  color: #fff8ea !important;
+  border: 1px solid #d4a656 !important;
+  box-shadow: 0 2px 10px rgba(110, 28, 36, 0.45);
+}
+:root[data-theme="paper"] .coach-hint-btn:hover {
+  background: linear-gradient(135deg, #d4a656, #a8762c) !important;
+  color: #1a0f09 !important;
+}
+
+:root[data-theme="paper"] .hover-info-card h4 { color: #f6d796 !important; }
+:root[data-theme="paper"] .hover-info-card p { color: #eadbc0 !important; }
+:root[data-theme="paper"] .hover-card-kicker { color: #d4a656 !important; }
+
+:root[data-theme="paper"] .wire-dot {
+  border-color: rgba(255, 245, 224, 0.55) !important;
+}
+:root[data-theme="paper"] .wire-dot.active {
+  box-shadow: 0 0 0 2px #f6d796, 0 0 12px rgba(246, 215, 150, 0.65) !important;
+}
+
+:root[data-theme="paper"] .bench-lift-slider,
+:root[data-theme="paper"] .solar-time-slider {
+  accent-color: #d4a656 !important;
+}
+
+/* Richer Lessons Strip & Filter Bar in Paper Theme */
+:root[data-theme="paper"] .lessons-strip-card {
+  background: linear-gradient(180deg, #fffdf8, #f2e5ce) !important;
+}
+:root[data-theme="paper"] .lessons-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  color: #3a1216;
+}
+:root[data-theme="paper"] .lesson-card {
+  background: linear-gradient(180deg, #fffefb, #f5ebd8);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+:root[data-theme="paper"] .lesson-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(42, 22, 10, 0.18);
+  border-color: #a87c30;
+}
+:root[data-theme="paper"] .lesson-board-pill {
+  background: #1b4a36 !important;
+  color: #f6ebd4 !important;
+  border: 1px solid #d4a656;
+}
 :root[data-theme="paper"] .track-filter-btn.active,
 :root[data-theme="paper"] .lesson-card.active {
   background: linear-gradient(135deg, #5a161d, #3b0e12);
