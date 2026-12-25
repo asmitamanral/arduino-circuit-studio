@@ -159,13 +159,13 @@ export class HeroExplodeShowcase {
       };
     }
     return {
-      auraInner: 'rgba(217, 119, 85, 0.24)',
-      auraMid: 'rgba(217, 168, 92, 0.10)',
-      auraOuter: 'rgba(217, 168, 92, 0)',
-      ring: 0xc45b36,
-      ringSecondary: 0x0f766e,
-      guide: 0xa48862,
-      particle: 0xd98a2b
+      auraInner: 'rgba(42, 22, 16, 0.44)',
+      auraMid: 'rgba(90, 22, 29, 0.22)',
+      auraOuter: 'rgba(90, 22, 29, 0)',
+      ring: 0x3b151a,
+      ringSecondary: 0x163d2e,
+      guide: 0x4a2f1d,
+      particle: 0x2c1b12
     };
   }
 
@@ -317,9 +317,9 @@ export class HeroExplodeShowcase {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(axisPts, 3));
     this.paperAxisMat = new THREE.LineBasicMaterial({
-      color: 0xc45b36,
+      color: 0x3b151a,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.42,
       depthWrite: false
     });
     this.paperAxes = new THREE.LineSegments(geo, this.paperAxisMat);
@@ -335,7 +335,7 @@ export class HeroExplodeShowcase {
     const sqGeo = new THREE.BufferGeometry();
     sqGeo.setAttribute('position', new THREE.Float32BufferAttribute(sqPts, 3));
     this.paperFrameMat = new THREE.LineBasicMaterial({
-      color: 0x0f766e,
+      color: 0x163d2e,
       transparent: true,
       opacity: 0.0,
       depthWrite: false
