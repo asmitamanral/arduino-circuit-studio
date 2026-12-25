@@ -19,6 +19,14 @@ body.view-digital .ardence-digital-view {
   display: block;
 }
 
+/* Hide Workbench-only header controls inside Digital Electronics so utility buttons never clip */
+body.view-digital .header-center,
+body.view-digital .header-right .camera-preset-group,
+body.view-digital .header-right .speed-select,
+body.view-digital .header-right .clock-display {
+  display: none !important;
+}
+
 .de-section-shell {
   max-width: 1360px;
   margin: 0 auto;
