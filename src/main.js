@@ -9,7 +9,7 @@ import { BOARD_COMPARISON, AmbientSoundscape, exportCircuitSnapshotPng } from '.
 import { renderThemeShowcaseWidget } from './utils/themeWidgets.js';
 import { renderTutorialPlayer } from './utils/tutorialPlayer.js';
 import { initDigitalElectronicsStudio } from './utils/digitalStudio.js';
-import { initDigitalElectronicsSection } from './utils/digitalSection.js';
+// Digital Electronics Section is lazy-loaded on first click (saves ~800 kB & a hidden WebGL2 context on startup!)
 import { renderIotMatlabPanel, stopIotStream } from './utils/iotMatlabLab.js';
 import {
   renderVivadoAdderLab,
@@ -2360,17 +2360,25 @@ document.querySelectorAll('.theme-swatch-btn[data-theme]').forEach(btn => {
 
 applyArdenceTheme(localStorage.getItem('ardence_theme') || 'paper');
 const digitalStudio = initDigitalElectronicsStudio();
-const digitalSection = initDigitalElectronicsSection();
+let digitalSection = null;
+let digitalSectionLoading = false;
 
 const navDigitalBtn = document.getElementById('navDigitalBtn');
-function openDigitalSection() {
+async function openDigitalSection() {
   document.body.classList.remove('view-home', 'view-workbench');
   document.body.classList.add('view-digital');
   document.querySelectorAll('.view-nav-btn').forEach(b => b.classList.remove('active'));
   if (navDigitalBtn) navDigitalBtn.classList.add('active');
   if (heroExplode && heroExplode.setActive) heroExplode.setActive(false);
+  if (!digitalSection && !digitalSectionLoading) {
+    digitalSectionLoading = true;
+    const mod = await import('./utils/digitalSection.js');
+    digitalSection = mod.initDigitalElectronicsSection();
+    digitalSectionLoading = false;
+  }
 }
 if (navDigitalBtn) navDigitalBtn.addEventListener('click', openDigitalSection);
+if (location.hash.startsWith('#de=')) openDigitalSection();
 document.getElementById('navHomeBtn')?.addEventListener('click', () => {
   document.body.classList.remove('view-digital');
   if (navDigitalBtn) navDigitalBtn.classList.remove('active');
