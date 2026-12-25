@@ -60,21 +60,24 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
    Palette: Travertine ivory, deep lacquer oxblood, antique brass, racing green
    ===================================================== */
 :root[data-theme="paper"] {
-  --bg-oatmeal: #ebe1d0;
-  --bg-parchment: #f6efe2;
-  --bg-card: #fffcf5;
-  --bg-subtle: #eadfc9;
-  --bg-hover: #dfd0b4;
-  --border-warm: #b99e71;
-  --ink-espresso: #1f1612;
-  --ink-secondary: #4a372b;
-  --ink-muted: #765f4b;
-  --accent-teal: #5c1f24; /* Heritage oxblood lacquer */
-  --honey: #9a7a44;       /* Antique champagne brass */
-  --honey-deep: #6f5427;
-  --clay: #6e262c;
-  --sage: #1f4436;        /* British racing green */
-  --cocoa: #1f1612;
+  --bg-oatmeal: #d8c6a8;
+  --bg-parchment: #efe3cc;
+  --bg-card: #fffdf8;
+  --bg-subtle: #e0cfb2;
+  --bg-hover: #d1bc99;
+  --border-warm: #8e7045;
+  --border-strong: #5f4725;
+  --ink-espresso: #140d0a;
+  --ink-secondary: #36241a;
+  --ink-muted: #5a4434;
+  --accent-teal: #5a161d; /* Deep heritage oxblood lacquer */
+  --honey: #9e732b;       /* Burnished antique brass */
+  --honey-deep: #5e4114;
+  --clay: #6e1c24;
+  --sage: #153d2e;        /* Deep British racing green */
+  --cocoa: #140d0a;
+  --shadow-card: 0 8px 24px rgba(34, 20, 10, 0.14), 0 1px 0 rgba(255, 255, 255, 0.75) inset;
+  --shadow-float: 0 16px 38px rgba(28, 16, 8, 0.22);
   --font-display: 'Cormorant Garamond', 'Fraunces', Georgia, serif;
   --font-ui: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -83,12 +86,38 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
 :root[data-theme="paper"] body {
   font-family: var(--font-ui);
   background:
-    radial-gradient(ellipse at 18% 12%, rgba(255, 250, 238, 0.34) 0%, transparent 52%),
-    radial-gradient(ellipse at 85% 88%, rgba(154, 122, 68, 0.14) 0%, transparent 54%),
-    linear-gradient(180deg, rgba(248, 241, 229, 0.22) 0%, rgba(226, 212, 188, 0.36) 100%),
+    radial-gradient(ellipse at 18% 12%, rgba(255, 250, 238, 0.26) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 88%, rgba(90, 22, 29, 0.12) 0%, transparent 52%),
+    linear-gradient(180deg, rgba(226, 209, 180, 0.42) 0%, rgba(196, 174, 140, 0.54) 100%),
     url('/assets/themes/theme-paper-hd.jpg') center / cover no-repeat fixed;
   color: var(--ink-espresso);
 }
+
+:root[data-theme="paper"] .editorial-card,
+:root[data-theme="paper"] .lessons-strip-card,
+:root[data-theme="paper"] .side-card,
+:root[data-theme="paper"] .track-card,
+:root[data-theme="paper"] .de-section-header,
+:root[data-theme="paper"] .de-sec-sidebar,
+:root[data-theme="paper"] .dtk-meta-bar,
+:root[data-theme="paper"] .dtk-quick-sw {
+  border-color: #8e7045;
+  box-shadow: 0 10px 26px rgba(34, 20, 10, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme="paper"] .track-filter-btn,
+:root[data-theme="paper"] .lesson-card,
+:root[data-theme="paper"] .dtk-qbtn {
+  border-color: rgba(94, 65, 20, 0.35);
+}
+:root[data-theme="paper"] .track-filter-btn.active,
+:root[data-theme="paper"] .lesson-card.active {
+  background: linear-gradient(135deg, #5a161d, #3b0e12);
+  border-color: #a87c30;
+  color: #fff8ea;
+}
+:root[data-theme="paper"] .lesson-card.active .card-title { color: #fff8ea; }
+:root[data-theme="paper"] .lesson-card.active .card-subtitle { color: #e9d2a2; }
 
 :root[data-theme="paper"] .brand-title,
 :root[data-theme="paper"] .hero-title,
