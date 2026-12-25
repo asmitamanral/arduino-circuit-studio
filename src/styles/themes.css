@@ -139,7 +139,6 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
 
 :root[data-theme="paper"] .tool-pill-group,
 :root[data-theme="paper"] .wire-color-palette,
-:root[data-theme="paper"] .dock-bench-row,
 :root[data-theme="paper"] .build-coach-card,
 :root[data-theme="paper"] .ambience-group,
 :root[data-theme="paper"] .view-controls-bar,
@@ -152,8 +151,21 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
   color: #f6ebd4 !important;
 }
 
+:root[data-theme="paper"] .dock-bench-row {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  gap: 5px;
+}
+
+:root[data-theme="paper"] .dock-bench-row .bench-action-chip {
+  background: linear-gradient(180deg, rgba(44, 27, 20, 0.92), rgba(29, 17, 13, 0.95)) !important;
+  color: #f6ebd4 !important;
+  border: 1px solid rgba(212, 170, 96, 0.55) !important;
+  box-shadow: 0 4px 12px rgba(24, 12, 6, 0.28) !important;
+}
+
 :root[data-theme="paper"] .tool-pill-btn,
-:root[data-theme="paper"] .bench-action-chip,
 :root[data-theme="paper"] .ambience-btn,
 :root[data-theme="paper"] .view-btn,
 :root[data-theme="paper"] .solar-time-label {
@@ -241,6 +253,13 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
   box-shadow: 0 8px 20px rgba(42, 22, 10, 0.18);
   border-color: #a87c30;
 }
+:root[data-theme="paper"] .dock-bench-row .bench-action-chip.active,
+:root[data-theme="paper"] .dock-bench-row .bench-action-chip.active-mode {
+  background: linear-gradient(135deg, #d4a656, #a8762c) !important;
+  color: #1a0f09 !important;
+  border-color: #f6dc9c !important;
+}
+
 :root[data-theme="paper"] .lesson-board-pill {
   background: #1b4a36 !important;
   color: #f6ebd4 !important;

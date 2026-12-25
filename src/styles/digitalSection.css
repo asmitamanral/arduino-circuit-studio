@@ -882,14 +882,14 @@ body.view-digital .header-right .clock-display {
   font-family: var(--font-mono, monospace);
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--ink-secondary);
+  color: #e2e8f0 !important;
 }
 .dtk-io-sel select {
   padding: 4px 6px;
   border-radius: 6px;
-  border: 1px solid var(--border-warm);
-  background: var(--bg-parchment);
-  color: var(--ink-espresso);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: #0b111b;
+  color: #f8fafc;
   font-family: inherit;
   font-size: 10.5px;
   font-weight: 700;
@@ -904,7 +904,7 @@ body.view-digital .header-right .clock-display {
   width: 100%;
 }
 .dtk-split-stage.has-panel {
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 338px;
 }
 
 .dtk-vp-wrap { position: relative; width: 100%; min-width: 0; }
@@ -1121,12 +1121,18 @@ body.view-digital .header-right .clock-display {
 .viv-sig-trace i.cur { outline: 2px solid #fbbf24; outline-offset: -2px; }
 .viv-edit { width: 100%; min-height: 240px; resize: vertical; outline: none; font-family: 'JetBrains Mono', monospace; }
 
-/* Responsive header & compact layout at 1280px laptop width */
+/* Responsive header & compact layout at 1280-1460px laptop widths */
+@media (max-width: 1480px) {
+  .top-header .clock-display { display: none !important; }
+  .curriculum-label { white-space: nowrap; }
+}
 @media (max-width: 1360px) {
-  .top-header { padding: 0 12px; gap: 8px; }
-  .header-right { gap: 6px; }
-  .preset-chip-btn { padding: 4px 7px; font-size: 11px; }
-  .speed-select { font-size: 10.5px; padding: 0 5px; }
-  .curriculum-box { padding: 5px 10px; gap: 8px; }
-  .progress-pill-track { width: 100px; }
+  .top-header { padding: 0 10px; gap: 6px; }
+  .header-right { gap: 4px; }
+  .preset-chip-btn { padding: 4px 6px; font-size: 10.5px; }
+  .speed-select { font-size: 10px; padding: 0 4px; height: 26px; }
+  .curriculum-box { padding: 4px 8px; gap: 6px; }
+  .curriculum-label { font-size: 9.5px; }
+  .progress-pill-track { width: 72px; }
+  .view-nav-btn { padding: 5px 10px; font-size: 11px; }
 }

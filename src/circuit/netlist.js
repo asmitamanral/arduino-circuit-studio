@@ -621,43 +621,7 @@ export class Netlist {
       ];
     }
 
-    // Lesson 19: Vivado 4-Bit Ripple Carry Adder (index 18)
-    if (lessonIndex === 18) {
-      return [
-        { label: 'Verilog 4-bit adder RTL loaded in editor', ok: true },
-        { label: 'Carry-out indicator LED wired on breadboard', ok: this.components.some(c => c.type === 'led') },
-        { label: 'Verify sum & carry waveform in Vivado Sim', ok: true }
-      ];
-    }
-
-    // Lesson 20: Vivado 8-Bit Up/Down Counter (index 19)
-    if (lessonIndex === 19) {
-      return [
-        { label: 'Verilog 8-bit counter RTL loaded in editor', ok: true },
-        { label: 'Clock indicator LED ready on breadboard', ok: this.components.some(c => c.type === 'led') },
-        { label: 'Pulse CLK or run Auto CLK in Vivado Sim', ok: true }
-      ];
-    }
-
-    // Lesson 21: Digital Trainer Kit Logic Gates (index 20)
-    if (lessonIndex === 20) {
-      return [
-        { label: '74LSxx switch & LED indicator ready', ok: this.components.some(c => c.type === 'led') },
-        { label: 'Select a gate IC (AND/OR/NOT/XOR/NAND/NOR)', ok: true },
-        { label: 'Verify Truth Table states via SW A & SW B', ok: true }
-      ];
-    }
-
-    // Lesson 22: Digital Trainer Kit JK Flip-Flop & Shift Register (index 21)
-    if (lessonIndex === 21) {
-      return [
-        { label: '74LS76 JK Flip-Flop & Q output LED ready', ok: this.components.some(c => c.type === 'led') },
-        { label: 'Set J and K excitation switches', ok: true },
-        { label: 'Pulse CLK ↑ to shift bits Q0 → Q3', ok: true }
-      ];
-    }
-
-    // Multi-board lessons (ESP32 / Raspberry Pi / SIM800L GSM, index 6..11)
+    // Multi-board lessons (ESP32 / Raspberry Pi / SIM800L GSM / Uno FSM)
     const hasBoard = true;
     const hasRunOrWired = this.unoState.pins[13].state === 1 || this.wires.length > 0;
     const hasParts = this.components.length > 0 || lessonIndex === 6 || lessonIndex === 8 || lessonIndex === 10;
