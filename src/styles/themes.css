@@ -86,10 +86,9 @@ body, .top-header, .side-card, .track-card, .home-floating-dock, .editorial-card
 :root[data-theme="paper"] body {
   font-family: var(--font-ui);
   background:
-    radial-gradient(ellipse at 18% 12%, rgba(255, 250, 238, 0.26) 0%, transparent 50%),
-    radial-gradient(ellipse at 85% 88%, rgba(90, 22, 29, 0.12) 0%, transparent 52%),
-    linear-gradient(180deg, rgba(226, 209, 180, 0.42) 0%, rgba(196, 174, 140, 0.54) 100%),
-    url('/assets/themes/theme-paper-hd.jpg') center / cover no-repeat fixed;
+    radial-gradient(ellipse at 18% 12%, rgba(255, 250, 238, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 88%, rgba(90, 22, 29, 0.08) 0%, transparent 52%),
+    url('/assets/themes/theme-paper-hd.jpg') center top / 380px auto repeat fixed;
   color: var(--ink-espresso);
 }
 
