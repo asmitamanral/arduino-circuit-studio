@@ -1430,7 +1430,14 @@ void loop() {
     pinoutNotes: 'Onboard status LED is mapped to GPIO2 (3.3V logic).',
     specifications: [{ key: 'Radio', val: '2.4 GHz 802.11 b/g/n' }, { key: 'Port', val: 'HTTP 80' }, { key: 'Logic Level', val: '3.3V DC' }],
     sketch: `#include <WiFi.h>\n#include <WebServer.h>\nWebServer server(80);\nvoid setup() {\n  pinMode(2, OUTPUT);\n  WiFi.begin("SSID", "PASS");\n  while (WiFi.status() != WL_CONNECTED) delay(250);\n  server.on("/on", [](){ digitalWrite(2, HIGH); server.send(200, "text/plain", "ON"); });\n  server.on("/off", [](){ digitalWrite(2, LOW); server.send(200, "text/plain", "OFF"); });\n  server.begin();\n}\nvoid loop() { server.handleClient(); }`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_24', color: 0x3b82f6, pinAnchors: ['bb-e-16', 'bb-e-18'] },
+      { type: 'resistor', id: 'res_24', resistance: 220, pinAnchors: ['bb-d-12', 'bb-d-16'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-12', color: '#3b82f6' },
+      { from: 'uno-gnd-top', to: 'bb-a-18', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-e24', anchorId: 'uno-d13', label: 'GPIO2 LED', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Configure Wi-Fi credentials' }, { id: 'c2', label: 'Register /on and /off HTTP routes' }, { id: 'c3', label: 'Run server loop()' }]
   },
@@ -1445,7 +1452,14 @@ void loop() {
     pinoutNotes: 'Internal 2.4 GHz PCB trace antenna handles both Wi-Fi and BLE.',
     specifications: [{ key: 'Protocol', val: 'Bluetooth 4.2 BLE' }, { key: 'Band', val: '2.4 GHz ISM' }, { key: 'TX Power', val: 'Up to +9 dBm' }],
     sketch: `#include <BLEDevice.h>\nvoid setup() {\n  BLEDevice::init("Ardence-Beacon");\n  BLEAdvertising *adv = BLEDevice::getAdvertising();\n  adv->start();\n}\nvoid loop() { delay(1000); }`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_25', color: 0x06b6d4, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_25', resistance: 330, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#06b6d4' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-e25', anchorId: 'uno-d13', label: 'BLE ANTENNA', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Init BLEDevice stack' }, { id: 'c2', label: 'Start GATT advertising' }, { id: 'c3', label: 'Verify beacon visibility' }]
   },
@@ -1460,7 +1474,16 @@ void loop() {
     pinoutNotes: 'ESP32 provides 10 capacitive touch pins (T0–T9).',
     specifications: [{ key: 'Touch Pin', val: 'T0 (GPIO4)' }, { key: 'Threshold', val: '< 40 raw counts' }, { key: 'External Parts', val: 'Zero required' }],
     sketch: `void setup() { pinMode(2, OUTPUT); Serial.begin(115200); }\nvoid loop() {\n  int val = touchRead(T0);\n  digitalWrite(2, val < 40);\n  Serial.println(val);\n  delay(80);\n}`,
-    defaultWires: [{ from: 'uno-d13', to: 'bb-a-12', color: '#3b82f6' }], defaultComponents: [],
+    defaultComponents: [
+      { type: 'button', id: 'btn_26', pinAnchors: ['bb-e-20', 'bb-e-22', 'bb-f-20', 'bb-f-22'] },
+      { type: 'led', id: 'led_26', color: 0xf59e0b, pinAnchors: ['bb-e-12', 'bb-e-14'] },
+      { type: 'resistor', id: 'res_26', resistance: 220, pinAnchors: ['bb-d-8', 'bb-d-12'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-8', color: '#f59e0b' },
+      { from: 'uno-d2', to: 'bb-a-20', color: '#3b82f6' },
+      { from: 'uno-gnd-top', to: 'bb-a-14', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-e26', anchorId: 'uno-d13', label: 'T0 / GPIO4', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Attach wire pad to T0' }, { id: 'c2', label: 'Calibrate baseline threshold' }, { id: 'c3', label: 'Trigger LED on touch' }]
   },
@@ -1475,7 +1498,16 @@ void loop() {
     pinoutNotes: 'Uses onboard Wi-Fi stack; analog sensor connects to ADC1 (GPIO34).',
     specifications: [{ key: 'Broker Port', val: '1883 (TCP) / 8883 (TLS)' }, { key: 'QoS', val: '0 / 1' }, { key: 'Payload', val: 'JSON telemetry' }],
     sketch: `// Publish JSON telemetry to MQTT broker\n// Topic: ardence/esp32/temp\nvoid publishTelemetry(float tempC) {\n  String payload = String("{\\"t\\":") + tempC + "}";\n  Serial.println("PUB " + payload);\n}\nvoid setup() { Serial.begin(115200); }\nvoid loop() { publishTelemetry(26.4); delay(2000); }`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'potentiometer', id: 'pot_27', pinAnchors: ['bb-i-20', 'bb-i-21', 'bb-i-22'] },
+      { type: 'led', id: 'led_27', color: 0x10b981, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_27', resistance: 220, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-5v', to: 'bb-i-20', color: '#ef4444' },
+      { from: 'uno-d13', to: 'bb-a-10', color: '#10b981' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-e27', anchorId: 'uno-d13', label: 'MQTT TX', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Define broker host & topic' }, { id: 'c2', label: 'Format JSON payload' }, { id: 'c3', label: 'Run periodic publish' }]
   },
@@ -1490,7 +1522,14 @@ void loop() {
     pinoutNotes: 'GPIO33 / RTC pins can also wake the chip via an external button.',
     specifications: [{ key: 'Active Current', val: '~160 mA (Wi-Fi TX)' }, { key: 'Deep Sleep', val: '~10 µA' }, { key: 'Wake Source', val: 'RTC Timer / Ext0' }],
     sketch: `RTC_DATA_ATTR int bootCount = 0;\nvoid setup() {\n  Serial.begin(115200);\n  Serial.printf("Boot #%d\\n", ++bootCount);\n  esp_sleep_enable_timer_wakeup(10ULL * 1000000ULL);\n  esp_deep_sleep_start();\n}\nvoid loop() {}`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_28', color: 0x10b981, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_28', resistance: 1000, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#10b981' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-e28', anchorId: 'uno-gnd-top', label: 'RTC SLEEP', align: 'left', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Persist state with RTC_DATA_ATTR' }, { id: 'c2', label: 'Configure timer wake source' }, { id: 'c3', label: 'Enter deep sleep cleanly' }]
   },
@@ -1505,7 +1544,14 @@ void loop() {
     pinoutNotes: 'Requires at least 4 MB flash with dual OTA app partition table.',
     specifications: [{ key: 'Transport', val: 'mDNS + TCP' }, { key: 'Fallback', val: 'Dual partition safe swap' }, { key: 'Auth', val: 'MD5 password optional' }],
     sketch: `#include <ArduinoOTA.h>\nvoid setup() {\n  ArduinoOTA.setHostname("ardence-esp32");\n  ArduinoOTA.begin();\n}\nvoid loop() { ArduinoOTA.handle(); }`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_29', color: 0x8b5cf6, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_29', resistance: 220, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#8b5cf6' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-e29', anchorId: 'uno-d13', label: 'OTA FLASH', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Set mDNS hostname' }, { id: 'c2', label: 'Start ArduinoOTA listener' }, { id: 'c3', label: 'Poll ArduinoOTA.handle()' }]
   },
@@ -1520,7 +1566,15 @@ void loop() {
     pinoutNotes: 'Works alongside Wi-Fi or completely offline in pure station mode.',
     specifications: [{ key: 'Latency', val: '< 5 ms' }, { key: 'Max Payload', val: '250 bytes / frame' }, { key: 'Router Required', val: 'No' }],
     sketch: `#include <esp_now.h>\n#include <WiFi.h>\ntypedef struct { uint8_t btn; int adc; } Packet;\nPacket pkt = {1, 2048};\nvoid setup() {\n  WiFi.mode(WIFI_STA);\n  esp_now_init();\n}\nvoid loop() { delay(500); }`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'button', id: 'btn_30', pinAnchors: ['bb-e-20', 'bb-e-22', 'bb-f-20', 'bb-f-22'] },
+      { type: 'buzzer', id: 'buz_30', pinAnchors: ['bb-h-12', 'bb-h-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d2', to: 'bb-a-20', color: '#38bdf8' },
+      { from: 'uno-d13', to: 'bb-h-12', color: '#f59e0b' },
+      { from: 'uno-gnd-top', to: 'bb-h-14', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-e30', anchorId: 'uno-d13', label: 'ESP-NOW TX', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Enable WIFI_STA mode' }, { id: 'c2', label: 'Initialize esp_now_init()' }, { id: 'c3', label: 'Define <=250B struct payload' }]
   },
@@ -1536,7 +1590,16 @@ void loop() {
     pinoutNotes: 'BCM17 (physical pin 11) is 3.3V logic — never feed 5V directly to a Pi GPIO.',
     specifications: [{ key: 'Input Pin', val: 'GPIO17 (PIR)' }, { key: 'Logic Level', val: '3.3V ONLY' }, { key: 'Library', val: 'gpiozero + picamera2' }],
     sketch: `from gpiozero import MotionSensor, LED\nfrom signal import pause\npir = MotionSensor(17)\nled = LED(27)\npir.when_motion = led.on\npir.when_no_motion = led.off\npause()`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'button', id: 'btn_31', pinAnchors: ['bb-e-20', 'bb-e-22', 'bb-f-20', 'bb-f-22'] },
+      { type: 'led', id: 'led_31', color: 0xef4444, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_31', resistance: 330, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#ef4444' },
+      { from: 'uno-d2', to: 'bb-a-20', color: '#10b981' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-r31', anchorId: 'uno-d13', label: 'GPIO17 PIR', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Wire PIR output to 3.3V-safe GPIO17' }, { id: 'c2', label: 'Bind when_motion callback' }, { id: 'c3', label: 'Verify LED alert trigger' }]
   },
@@ -1551,8 +1614,16 @@ void loop() {
     pinoutNotes: 'GPIO18 (physical pin 12) supports hardware PWM.',
     specifications: [{ key: 'PWM Pin', val: 'GPIO18 (Pin 12)' }, { key: 'Driver', val: 'NPN 2N2222 / MOSFET' }, { key: 'Temp Source', val: 'thermal_zone0' }],
     sketch: `from gpiozero import PWMOutputDevice\nimport time\nfan = PWMOutputDevice(18)\nwhile True:\n    temp = int(open("/sys/class/thermal/thermal_zone0/temp").read()) / 1000\n    fan.value = min(1.0, max(0.0, (temp - 45) / 30))\n    time.sleep(2)`,
-    defaultWires: [], defaultComponents: [],
-    recommendedBadges: [{ id: 'b-r32', anchorId: 'uno-d13', label: 'GPIO18 PWM', align: 'right', yOffset: 0.1 }],
+    defaultComponents: [
+      { type: 'servo', id: 'srv_32', pinAnchors: ['bb-e-18', 'bb-e-20', 'bb-e-22'] },
+      { type: 'resistor', id: 'res_32', resistance: 220, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-5v', to: 'bb-a-20', color: '#ef4444' },
+      { from: 'uno-d9', to: 'bb-a-18', color: '#f59e0b' },
+      { from: 'uno-gnd-top', to: 'bb-a-22', color: '#334155' }
+    ],
+    recommendedBadges: [{ id: 'b-r32', anchorId: 'uno-d9', label: 'GPIO18 PWM', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Use transistor driver stage' }, { id: 'c2', label: 'Read thermal_zone0 temp' }, { id: 'c3', label: 'Ramp PWM duty smoothly' }]
   },
   {
@@ -1566,7 +1637,15 @@ void loop() {
     pinoutNotes: 'SPI0: MOSI=GPIO10, MISO=GPIO9, SCLK=GPIO11, CE0=GPIO8.',
     specifications: [{ key: 'Bus', val: 'SPI0 @ 1 MHz' }, { key: 'Resolution', val: '10-bit (0–1023)' }, { key: 'Channels', val: '8 single-ended' }],
     sketch: `from gpiozero import MCP3008\nimport time\npot = MCP3008(channel=0)\nwhile True:\n    print(f"V = {pot.value * 3.3:.2f} V")\n    time.sleep(0.25)`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'potentiometer', id: 'pot_33', pinAnchors: ['bb-i-18', 'bb-i-19', 'bb-i-20'] },
+      { type: 'led', id: 'led_33', color: 0x10b981, pinAnchors: ['bb-e-12', 'bb-e-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-5v', to: 'bb-i-18', color: '#ef4444' },
+      { from: 'uno-d13', to: 'bb-a-12', color: '#10b981' },
+      { from: 'uno-gnd-top', to: 'bb-a-14', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-r33', anchorId: 'uno-d13', label: 'SPI0 ADC', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Enable SPI0 interface' }, { id: 'c2', label: 'Power MCP3008 at 3.3V' }, { id: 'c3', label: 'Read channel 0 voltage' }]
   },
@@ -1581,7 +1660,14 @@ void loop() {
     pinoutNotes: 'GPIO17 drives the LED via a 330 Ω resistor to GND.',
     specifications: [{ key: 'Framework', val: 'Python Flask' }, { key: 'Port', val: '5000 (HTTP)' }, { key: 'GPIO Pin', val: 'BCM17' }],
     sketch: `from flask import Flask\nfrom gpiozero import LED\napp = Flask(__name__)\nled = LED(17)\n@app.route("/on")\ndef on(): led.on(); return "LED ON"\n@app.route("/off")\ndef off(): led.off(); return "LED OFF"\napp.run(host="0.0.0.0", port=5000)`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_34', color: 0x10b981, pinAnchors: ['bb-e-16', 'bb-e-18'] },
+      { type: 'resistor', id: 'res_34', resistance: 330, pinAnchors: ['bb-d-12', 'bb-d-16'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-12', color: '#10b981' },
+      { from: 'uno-gnd-top', to: 'bb-a-18', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-r34', anchorId: 'uno-d13', label: 'FLASK :5000', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Define /on and /off endpoints' }, { id: 'c2', label: 'Bind host=0.0.0.0' }, { id: 'c3', label: 'Toggle LED from browser' }]
   },
@@ -1596,7 +1682,14 @@ void loop() {
     pinoutNotes: 'Writes directly to the SD card or attached USB SSD.',
     specifications: [{ key: 'Database', val: 'SQLite 3' }, { key: 'Schema', val: 'ts, sensor, val' }, { key: 'Export', val: 'CSV / JSON' }],
     sketch: `import sqlite3, time\nconn = sqlite3.connect("lab.db")\nconn.execute("CREATE TABLE IF NOT EXISTS logs (ts REAL, val REAL)")\nconn.execute("INSERT INTO logs VALUES (?, ?)", (time.time(), 24.8))\nconn.commit()\nprint(conn.execute("SELECT COUNT(*) FROM logs").fetchone())`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_35', color: 0x3b82f6, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_35', resistance: 220, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#3b82f6' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-r35', anchorId: 'uno-gnd-top', label: 'SQLITE DB', align: 'left', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Create logs table schema' }, { id: 'c2', label: 'Insert parameterized row' }, { id: 'c3', label: 'Commit & query count' }]
   },
@@ -1611,7 +1704,14 @@ void loop() {
     pinoutNotes: 'Use absolute paths for Python binaries and log files inside crontab.',
     specifications: [{ key: 'Scheduler', val: 'crontab (5-field)' }, { key: 'Format', val: 'min hr dom mon dow' }, { key: 'Boot Hook', val: '@reboot' }],
     sketch: `# Run Ardence logger every 5 minutes\n# Edit with: crontab -e\n*/5 * * * * /usr/bin/python3 /home/pi/log_sensor.py >> /home/pi/lab.log 2>&1\n@reboot /usr/bin/python3 /home/pi/boot_led.py`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_36', color: 0xf59e0b, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_36', resistance: 330, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#f59e0b' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-r36', anchorId: 'uno-d13', label: 'CRON JOB', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Use absolute binary path' }, { id: 'c2', label: 'Add 5-field schedule' }, { id: 'c3', label: 'Redirect output to log' }]
   },
@@ -1626,7 +1726,15 @@ void loop() {
     pinoutNotes: 'Pi 4 quad-core Cortex-A72 handles 640×480 HSV contour tracking smoothly.',
     specifications: [{ key: 'Library', val: 'OpenCV (cv2)' }, { key: 'Resolution', val: '640×480 @ 20+ FPS' }, { key: 'Pipeline', val: 'BGR → HSV → Mask' }],
     sketch: `import cv2\ncap = cv2.VideoCapture(0)\nret, frame = cap.read()\nhsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)\nmask = cv2.inRange(hsv, (85, 100, 80), (105, 255, 255))\nprint("Matched pixels:", cv2.countNonZero(mask))`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_37', color: 0x10b981, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'buzzer', id: 'buz_37', pinAnchors: ['bb-h-22', 'bb-h-24'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-14', color: '#10b981' },
+      { from: 'uno-d2', to: 'bb-h-22', color: '#f59e0b' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-r37', anchorId: 'uno-d13', label: 'OPENCV AI', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Capture camera frame' }, { id: 'c2', label: 'Convert BGR to HSV' }, { id: 'c3', label: 'Count masked pixels' }]
   },
@@ -1642,7 +1750,14 @@ void loop() {
     pinoutNotes: 'SIM800L runs at 3.7–4.2 V (NOT 5 V!) and draws up to 2 A TX bursts.',
     specifications: [{ key: 'Baud Rate', val: '9600 bps (8N1)' }, { key: 'Supply', val: '4.0V @ 2A peak' }, { key: 'Bands', val: 'Quad-band GSM' }],
     sketch: `// Send diagnostic AT sequence over Serial1\nvoid setup() {\n  Serial.begin(9600); Serial1.begin(9600);\n  Serial1.println("AT");\n  Serial1.println("AT+CPIN?");\n  Serial1.println("AT+CSQ");\n  Serial1.println("AT+CREG?");\n}\nvoid loop() { while (Serial1.available()) Serial.write(Serial1.read()); }`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_38', color: 0x10b981, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_38', resistance: 220, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#ef4444' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-g38', anchorId: 'uno-d13', label: 'UART TX/RX', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Verify AT → OK response' }, { id: 'c2', label: 'Read AT+CSQ signal quality' }, { id: 'c3', label: 'Confirm AT+CREG? home net' }]
   },
@@ -1657,7 +1772,15 @@ void loop() {
     pinoutNotes: 'Always close the HTTP session (AT+HTTPTERM) to prevent modem memory leaks.',
     specifications: [{ key: 'Mode', val: 'GPRS Class 12' }, { key: 'Command', val: 'AT+HTTPACTION=0' }, { key: 'Max Data', val: '85.6 kbps' }],
     sketch: `// Minimal GPRS HTTP GET sequence\n// AT+SAPBR=3,1,"APN","internet"\n// AT+SAPBR=1,1\n// AT+HTTPINIT\n// AT+HTTPPARA="URL","http://example.com/api?t=26"\n// AT+HTTPACTION=0\nvoid setup() { Serial.begin(9600); }\nvoid loop() {}`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'potentiometer', id: 'pot_39', pinAnchors: ['bb-i-18', 'bb-i-19', 'bb-i-20'] },
+      { type: 'led', id: 'led_39', color: 0xf59e0b, pinAnchors: ['bb-e-14', 'bb-e-16'] }
+    ],
+    defaultWires: [
+      { from: 'uno-5v', to: 'bb-i-18', color: '#ef4444' },
+      { from: 'uno-d13', to: 'bb-a-14', color: '#f59e0b' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-g39', anchorId: 'uno-d13', label: 'GPRS HTTP', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Set carrier APN' }, { id: 'c2', label: 'Open SAPBR bearer' }, { id: 'c3', label: 'Send HTTPACTION=0' }]
   },
@@ -1672,7 +1795,15 @@ void loop() {
     pinoutNotes: 'Trailing semicolon `;` in ATD selects voice call mode instead of data call.',
     specifications: [{ key: 'Dial Command', val: 'ATD<num>;' }, { key: 'Hangup', val: 'ATH' }, { key: 'Speaker Out', val: 'SPKP / SPKN' }],
     sketch: `void placeAlertCall() {\n  Serial1.println("ATD+911234567890;");\n  delay(15000);\n  Serial1.println("ATH");\n}\nvoid setup() { Serial1.begin(9600); }\nvoid loop() {}`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'button', id: 'btn_40', pinAnchors: ['bb-e-20', 'bb-e-22', 'bb-f-20', 'bb-f-22'] },
+      { type: 'buzzer', id: 'buz_40', pinAnchors: ['bb-h-12', 'bb-h-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d2', to: 'bb-a-20', color: '#ef4444' },
+      { from: 'uno-d13', to: 'bb-h-12', color: '#f59e0b' },
+      { from: 'uno-gnd-top', to: 'bb-h-14', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-g40', anchorId: 'uno-d13', label: 'ATD CALL', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Format E.164 phone number' }, { id: 'c2', label: 'Keep trailing semicolon' }, { id: 'c3', label: 'Hang up safely with ATH' }]
   },
@@ -1687,7 +1818,15 @@ void loop() {
     pinoutNotes: 'Keep GPS patch antenna facing upward away from the GSM helical coil.',
     specifications: [{ key: 'GPS Format', val: 'NMEA 0183 ($GPRMC)' }, { key: 'Alert Link', val: 'Maps URL via SMS' }, { key: 'Update Rate', val: '1 Hz fix' }],
     sketch: `void sendLocationSms(float lat, float lon) {\n  Serial1.println("AT+CMGF=1");\n  Serial1.println("AT+CMGS=\\"+911234567890\\"");\n  Serial1.print("https://maps.google.com/?q=");\n  Serial1.print(lat, 5); Serial1.print(","); Serial1.println(lon, 5);\n  Serial1.write(26); // Ctrl+Z to send\n}\nvoid setup() { Serial1.begin(9600); }\nvoid loop() {}`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_41', color: 0x3b82f6, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_41', resistance: 220, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#3b82f6' },
+      { from: 'uno-d2', to: 'bb-a-14', color: '#10b981' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-g41', anchorId: 'uno-d13', label: 'GPS + GSM', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Parse lat/lon coordinates' }, { id: 'c2', label: 'Build Maps URL string' }, { id: 'c3', label: 'Terminate SMS with Ctrl+Z (26)' }]
   },
@@ -1702,7 +1841,14 @@ void loop() {
     pinoutNotes: 'Always verify the sender phone number before driving high-power relays.',
     specifications: [{ key: 'Mode', val: 'AT+CMGF=1 (Text)' }, { key: 'Push Mode', val: 'AT+CNMI=2,2' }, { key: 'Security', val: 'Whitelist sender' }],
     sketch: `void setup() {\n  Serial1.begin(9600); pinMode(13, OUTPUT);\n  Serial1.println("AT+CMGF=1");\n  Serial1.println("AT+CNMI=2,2,0,0,0");\n}\nvoid loop() {\n  if (Serial1.available()) {\n    String msg = Serial1.readString();\n    if (msg.indexOf("ON") >= 0) digitalWrite(13, HIGH);\n    if (msg.indexOf("OFF") >= 0) digitalWrite(13, LOW);\n  }\n}`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_42', color: 0x10b981, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_42', resistance: 220, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-10', color: '#10b981' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-g42', anchorId: 'uno-d13', label: 'SMS CMD', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Enable AT+CMGF=1 text mode' }, { id: 'c2', label: 'Enable live CNMI push' }, { id: 'c3', label: 'Parse ON / OFF keywords' }]
   },
@@ -1717,7 +1863,14 @@ void loop() {
     pinoutNotes: 'Target 4.0 V nominal (operating window 3.4 V – 4.4 V).',
     specifications: [{ key: 'Burst Current', val: '2.0 A / 577 µs' }, { key: 'Bulk Cap', val: '1000 µF low-ESR' }, { key: 'Bypass Cap', val: '100 nF ceramic' }],
     sketch: `// Hardware lab: monitor modem uptime after adding 1000uF cap\nunsigned long startMs;\nvoid setup() { Serial.begin(9600); startMs = millis(); }\nvoid loop() {\n  Serial.print("Uptime (s): ");\n  Serial.println((millis() - startMs) / 1000);\n  delay(5000);\n}`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'led', id: 'led_43', color: 0xef4444, pinAnchors: ['bb-e-14', 'bb-e-16'] },
+      { type: 'resistor', id: 'res_43', resistance: 330, pinAnchors: ['bb-d-10', 'bb-d-14'] }
+    ],
+    defaultWires: [
+      { from: 'uno-5v', to: 'bb-a-10', color: '#ef4444' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-g43', anchorId: 'uno-gnd-top', label: '1000µF CAP', align: 'left', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Use dedicated 4.0V 2A rail' }, { id: 'c2', label: 'Add 1000 µF bulk capacitor' }, { id: 'c3', label: 'Verify zero brownout resets' }]
   },
@@ -1732,7 +1885,14 @@ void loop() {
     pinoutNotes: 'Drive SIM800L RST pin through a transistor or open-drain output.',
     specifications: [{ key: 'Timeout', val: '3 failed heartbeats' }, { key: 'Reset Pulse', val: '200 ms active-LOW' }, { key: 'Recovery', val: 'Automatic re-reg' }],
     sketch: `int failCount = 0;\nconst int RST_PIN = 7;\nvoid resetModem() {\n  digitalWrite(RST_PIN, LOW); delay(200);\n  digitalWrite(RST_PIN, HIGH); failCount = 0;\n}\nvoid setup() { pinMode(RST_PIN, OUTPUT); digitalWrite(RST_PIN, HIGH); }\nvoid loop() { if (failCount >= 3) resetModem(); delay(5000); }`,
-    defaultWires: [], defaultComponents: [],
+    defaultComponents: [
+      { type: 'button', id: 'btn_44', pinAnchors: ['bb-e-20', 'bb-e-22', 'bb-f-20', 'bb-f-22'] },
+      { type: 'led', id: 'led_44', color: 0xf59e0b, pinAnchors: ['bb-e-14', 'bb-e-16'] }
+    ],
+    defaultWires: [
+      { from: 'uno-d13', to: 'bb-a-14', color: '#f59e0b' },
+      { from: 'uno-gnd-top', to: 'bb-a-16', color: '#334155' }
+    ],
     recommendedBadges: [{ id: 'b-g44', anchorId: 'uno-d13', label: 'RST WATCHDOG', align: 'right', yOffset: 0.1 }],
     checks: [{ id: 'c1', label: 'Track AT heartbeat failures' }, { id: 'c2', label: 'Pulse RST LOW 200 ms' }, { id: 'c3', label: 'Re-register after recovery' }]
   }
