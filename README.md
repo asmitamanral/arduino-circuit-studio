@@ -1,4 +1,8 @@
-# ⌁ Ardence — 3D Multi-Board Electronics Studio & Digital Lab
+<div align="center">
+  <img src="./public/ardence-logo.svg" alt="Ardence Logo" width="76" height="76" />
+  <h1>Ardence — 3D Multi-Board Electronics Studio &amp; Digital Lab</h1>
+  <p><strong>Live Demo:</strong> <a href="https://ardence-the-build-studio.vercel.app/">ardence-the-build-studio.vercel.app</a></p>
+</div>
 
 **Ardence** is an interactive, browser-based 3D electronics studio, microcontroller simulator, and digital logic laboratory built with **Three.js** and **Vite**. It unifies three learning environments in a single zero-backend web app:
 

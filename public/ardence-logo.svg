@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="14" y="14" width="36" height="36" rx="7" stroke="#e2e8f0" stroke-width="2.4"/>
+  <g stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 14v-3h4v3M23 11V7M29 14v-3h4v3M31 11V7M37 14v-3h4v3M39 11V7"/>
+    <path d="M21 50v3h4v-3M23 53v4M29 50v3h4v-3M31 53v4M37 50v3h4v-3M39 53v4"/>
+    <path d="M14 21h-3v4h3M11 23H7M14 29h-3v4h3M11 31H7M14 37h-3v4h3M11 39H7"/>
+    <path d="M50 21h3v4h-3M53 23h4M50 29h3v4h-3M53 31h4M50 37h3v4h-3M53 39h4"/>
+  </g>
+  <path d="M21 28V22a1 1 0 0 1 1-1h20a1 1 0 0 1 1 1v4" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <path d="M43 36v6a1 1 0 0 1-1 1H22a1 1 0 0 1-1-1v-4" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="21" cy="33" r="1.2" fill="#cbd5e1"/>
+  <circle cx="43" cy="31" r="1.2" fill="#cbd5e1"/>
+  <g stroke="#f59e0b" stroke-width="2.3" stroke-linecap="round">
+    <path d="M25.5 21v7M31 21v10M36 21v5M39.5 21v6.5M28.5 43v-5.5M33.5 43v-9M38 43v-4M41 43v-5"/>
+  </g>
+  <g fill="none" stroke="#f59e0b" stroke-width="2">
+    <circle cx="25.5" cy="30" r="2.1"/>
+    <circle cx="31" cy="33" r="2.1"/>
+    <circle cx="28.5" cy="35.5" r="2.1"/>
+    <circle cx="33.5" cy="32" r="2.1"/>
+  </g>
+</svg>
